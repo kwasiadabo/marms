@@ -12,14 +12,23 @@ DB="${RESTORE_AS:-${DB_NAME:-marms}}"
 
 echo "1/3 Checking the manifest"
 ( cd "$SET" && shasum -a 256 -c MANIFEST.sha256 --quiet )
+if [ -f "$SET/FILES.txt" ]; then
+  # Sets from incremental backups list every file with its size.
+  ( cd "$SET" && while read -r size path; do
+      [ -f "$path" ] && [ "$(wc -c < "$path" | tr -d ' ')" = "$size" ] || { echo "Missing or changed: $path" >&2; exit 1; }
+    done < FILES.txt )
+fi
 
 BAK="$(ls "$SET"/*.bak | head -1)"
 NAME="$(basename "$BAK")"
 echo "2/3 Restoring $NAME as database $DB"
 docker compose exec -T mssql mkdir -p /var/opt/mssql/backup
 docker compose cp "$BAK" "mssql:/var/opt/mssql/backup/$NAME"
+# docker compose cp keeps the host's owner and mode, which SQL Server (running as mssql) cannot read.
+docker compose exec -T -u 0 mssql chown mssql:mssql "/var/opt/mssql/backup/$NAME"
 LOGICAL=$(docker compose exec -T mssql /opt/mssql-tools18/bin/sqlcmd -C -b -h -1 -W -S localhost -U sa -P "$MSSQL_SA_PASSWORD" \
-  -Q "SET NOCOUNT ON; RESTORE FILELISTONLY FROM DISK = N'/var/opt/mssql/backup/$NAME'" | awk '{print $1}' | head -2 | tr '\n' ' ')
+  -Q "SET NOCOUNT ON; RESTORE FILELISTONLY FROM DISK = N'/var/opt/mssql/backup/$NAME'" | awk '{print $1}' | head -2 | tr '\n' ' ') \
+  || { echo "SQL Server cannot read $NAME" >&2; exit 1; }
 DATA_NAME=$(echo "$LOGICAL" | awk '{print $1}')
 LOG_NAME=$(echo "$LOGICAL" | awk '{print $2}')
 docker compose exec -T mssql /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -Q "

@@ -2,8 +2,17 @@
 # Back up the SQL Server database and the file store (scans and delivered copies) together, so they can be restored
 # consistently. Run from the repository root while the stack is running.
 #   MSSQL_SA_PASSWORD=... [BACKUP_ENCRYPTION_PASSPHRASE=...] infrastructure/scripts/backup.sh /path/to/backup-root
+#
+# The file store is copied incrementally: each set is a complete folder, but files unchanged since the previous set
+# in the same destination are hard links to it, so recordings and scans already backed up take no new space or time.
+# Deleting an old set never affects the others. The copy runs rsync in a small container
+# (BACKUP_RSYNC_IMAGE, default alpine, which installs rsync on first use and so needs internet access then).
+# MANIFEST.sha256 holds the checksum of the database backup; FILES.txt lists every file with its size. The checksum
+# of each scan and recording is also kept in the database itself.
+#
 # With BACKUP_ENCRYPTION_PASSPHRASE set, the backup set is packed and encrypted (AES-256, PBKDF2) and the
-# plaintext copy is removed. Store the passphrase separately from the backups.
+# plaintext copy is removed; such sets are always full copies, so use them for the off-site copy rather than nightly.
+# Store the passphrase separately from the backups.
 set -euo pipefail
 DEST="${1:?backup destination required}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
@@ -20,11 +29,18 @@ docker compose exec -T mssql /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U
 docker compose cp "mssql:/var/opt/mssql/backup/$DB-$STAMP.bak" "$OUT/"
 docker compose exec -T mssql rm -f "/var/opt/mssql/backup/$DB-$STAMP.bak"
 
-echo "2/4 File store copy (scans and delivered copies)"
-docker compose cp api:/app/storage "$OUT/files"
+echo "2/4 File store copy (scans, recordings and delivered copies), incremental"
+PREV="$(cd "$DEST" && ls -1d 2*/files 2>/dev/null | grep -v "^$STAMP/" | sort | tail -1 || true)"
+[ -n "$PREV" ] && echo "    unchanged files are linked to ${PREV%/files}"
+docker run --rm --volumes-from "$(docker compose ps -q api)":ro -v "$DEST":/backup \
+  -e STAMP="$STAMP" -e PREV="$PREV" -e OWNER="$(id -u):$(id -g)" "${BACKUP_RSYNC_IMAGE:-alpine:3.22}" sh -euc '
+    command -v rsync >/dev/null || apk add --no-cache -q rsync
+    rsync -a --delete --chown="$OWNER" ${PREV:+--link-dest="/backup/$PREV"} /app/storage/ "/backup/$STAMP/files/"
+    cd "/backup/$STAMP" && find files -type f -exec stat -c "%s %n" {} + | sort -k2 > FILES.txt
+    chown "$OWNER" FILES.txt "/backup/$STAMP/files"'
 
-echo "3/4 Manifest with checksums"
-( cd "$OUT" && find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 shasum -a 256 > MANIFEST.sha256 )
+echo "3/4 Manifest: checksum of the database backup"
+( cd "$OUT" && shasum -a 256 ./*.bak > MANIFEST.sha256 )
 
 if [ -n "${BACKUP_ENCRYPTION_PASSPHRASE:-}" ]; then
   echo "4/4 Encrypting backup set"

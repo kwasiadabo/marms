@@ -14,7 +14,9 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Marms_Dev#2026}
-      MSSQL_PID: Developer
+      # Developer edition for development only; set MSSQL_PID=Express in production (free, licensed for production,
+      # 10 GB per database: MARMS keeps files on disk, so the database stays far below that).
+      MSSQL_PID: ${MSSQL_PID:-Developer}
     ports: ["127.0.0.1:1440:1433"]
     volumes: [mssql-data:/var/opt/mssql]
     healthcheck:
