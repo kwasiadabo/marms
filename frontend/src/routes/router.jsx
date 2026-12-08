@@ -115,6 +115,10 @@ const Missing = lazyComponent(() => import('../features/safeguarding/MissingPage
 const Stocktakes = lazyComponent(() => import('../features/safeguarding/StocktakesPage.jsx'));
 const Stocktake = lazyComponent(() => import('../features/safeguarding/StocktakePage.jsx'));
 const SearcherHistory = lazyComponent(() => import('../features/safeguarding/HistoryPage.jsx'));
+const Accessions = lazyComponent(() => import('../features/accessions/AccessionsPage.jsx'));
+const Accession = lazyComponent(() => import('../features/accessions/AccessionPage.jsx'));
+const AccessionReceipt = lazyComponent(() => import('../features/accessions/AccessionReceiptPage.jsx'));
+const DepositingBodies = lazyComponent(() => import('../features/accessions/DepositingBodiesPage.jsx'));
 const Digitisation = lazyComponent(() => import('../features/digitisation/DigitisationPage.jsx'));
 const DigProject = lazyComponent(() => import('../features/digitisation/ProjectDetailPage.jsx'));
 const DigBatch = lazyComponent(() => import('../features/digitisation/BatchDetailPage.jsx'));
@@ -163,6 +167,7 @@ const DIG = ['digitisation.manage', 'digitisation.capture', 'digitisation.qa'];
 // Search-room staff, and everyone who handles payments.
 const ROOM = ['searchers.register', 'searchers.approve', 'searchroom.desk', 'access.approve'];
 const PAY = ['payments.receive', 'payments.report', 'payments.void'];
+const ACC = ['accessions.create', 'accessions.approve'];
 
 export const router = createBrowserRouter([
   {
@@ -223,6 +228,10 @@ export const router = createBrowserRouter([
           { path: 'users', element: pageElement(Users, ['users.manage']) },
           { path: 'users/:id', element: pageElement(UserDetail, ['users.manage']) },
           { path: 'roles', element: pageElement(Roles, ['users.manage', 'roles.manage']) },
+          { path: 'accessions', element: pageElement(Accessions, ACC) },
+          { path: 'accessions/bodies', element: pageElement(DepositingBodies, ACC) },
+          { path: 'accessions/:id', element: pageElement(Accession, ACC) },
+          { path: 'accessions/:id/receipt', element: pageElement(AccessionReceipt, ACC) },
           { path: 'shelves', element: pageElement(Shelves, ['shelves.manage']) },
           { path: 'units', element: pageElement(Units, ['units.manage']) },
           { path: 'units/:id', element: pageElement(RecordGroup, ['items.read']) },

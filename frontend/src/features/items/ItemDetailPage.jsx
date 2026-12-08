@@ -524,6 +524,17 @@ export default function ItemDetailPage() {
               <span className="text-xs text-ink-soft">Closed until {item.closedUntil}</span>
             )}
             {item.requestCount > 0 && <Badge>{item.requestCount} request(s)</Badge>}
+            {item.accession &&
+              (canAny('accessions.create', 'accessions.approve') ? (
+                <Link
+                  to={`/staff/accessions/${item.accession.id}?tab=lines`}
+                  className="text-xs font-semibold text-brand-700 hover:underline"
+                >
+                  From accession {item.accession.number}
+                </Link>
+              ) : (
+                <span className="text-xs text-ink-soft">From accession {item.accession.number}</span>
+              ))}
           </>
         }
         actions={

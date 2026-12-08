@@ -139,6 +139,35 @@ export default function DashboardPage() {
             more="/staff/items?status=digitisation"
           />
         )}
+        {d.accessions && (
+          <Card>
+            <CardHeader
+              title="Accessions"
+              description="Transfers and donations received, from recording to records in the catalogue."
+              actions={
+                <Link to="/staff/accessions" className="text-sm font-semibold text-brand-700 hover:underline">
+                  See all
+                </Link>
+              }
+            />
+            <div className="grid grid-cols-3 gap-3 px-5 pb-5">
+              {[
+                ['submitted', 'To approve'],
+                ['queried', 'Queried back'],
+                ['approved', 'Records to make'],
+              ].map(([s, label]) => (
+                <Link
+                  key={s}
+                  to={`/staff/accessions?status=${s}`}
+                  className="rounded-lg border border-line p-3 text-center hover:bg-canvas"
+                >
+                  <p className="text-2xl font-extrabold">{d.accessions[s] || 0}</p>
+                  <p className="text-xs text-ink-soft">{label}</p>
+                </Link>
+              ))}
+            </div>
+          </Card>
+        )}
         {d.openRequests && (
           <Card>
             <CardHeader
@@ -188,7 +217,7 @@ export default function DashboardPage() {
             </div>
           </Card>
         )}
-        {!d.queues.approval && !d.queues.cataloguing && !d.queues.digitisation && !d.openRequests && (
+        {!d.queues.approval && !d.queues.cataloguing && !d.queues.digitisation && !d.openRequests && !d.accessions && (
           <Card>
             <CardHeader title="Administration" description="Use the menu to manage accounts, roles and settings." />
             <div className="px-5 pb-5">
