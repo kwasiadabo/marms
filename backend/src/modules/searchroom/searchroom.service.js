@@ -21,6 +21,7 @@ import { models, sequelize } from '../../database/models/index.js';
 import { badRequest, conflict, forbidden, notFound, validationError } from '../../utils/errors.js';
 import { audit } from '../../services/audit.service.js';
 import { getSetting } from '../../services/settings.service.js';
+import { openMissing, recordCondition } from '../safeguarding/safeguarding.service.js';
 import { nextReference } from '../../services/referenceCode.service.js';
 import { notifyPermissionHolders, notifyUsers } from '../../services/notification.service.js';
 import { PUBLIC_ROLE } from '../../config/permissions.js';
@@ -430,6 +431,8 @@ export async function requestProduction(userId, itemId, { forDate, purpose, requ
   const access = effectiveAccess(item);
   if (access === 'staff_only') throw notFound('Record');
   if (access === 'closed') throw conflict(`This record is closed until ${item.closedUntil} under the thirty-year rule`);
+  if (await openMissing(item.id))
+    throw conflict('This record cannot be produced at present: it is in the missing register');
   const pending = await models.Production.findOne({
     where: { userId, itemId, status: ['requested', 'awaiting_approval', 'approved', 'issued'] },
   });
@@ -457,7 +460,7 @@ export async function requestProduction(userId, itemId, { forDate, purpose, requ
           eventType: 'production.approval',
           title: `Restricted record asked for: ${item.archivalReference || item.referenceCode}`,
           body: item.title,
-          link: '/staff/search-room?tab=approvals',
+          link: '/staff/searchroom',
           entityType: 'Production',
           entityId: p.id,
         },
@@ -560,6 +563,8 @@ export async function issueProduction(id, { condition, notes }, staff) {
       transaction: t,
     });
     if (elsewhere) throw conflict('This record is out to another searcher');
+    if (await openMissing(p.itemId, { transaction: t }))
+      throw conflict('This record is in the missing register. Close the entry once it is found.');
     await p.update(
       {
         status: productionWorkflow.next(p.status, 'issue'),
@@ -580,6 +585,10 @@ export async function issueProduction(id, { condition, notes }, staff) {
       },
       { transaction: t },
     );
+    if (condition)
+      await recordCondition(p.itemId, { condition, notes, source: 'issue', productionId: p.id }, staff, {
+        transaction: t,
+      });
     return p;
   });
 }
@@ -607,6 +616,10 @@ export async function returnProduction(id, { condition, notes }, staff) {
       },
       { transaction: t },
     );
+    if (condition)
+      await recordCondition(p.itemId, { condition, notes, source: 'return', productionId: p.id }, staff, {
+        transaction: t,
+      });
     const worse =
       condition === 'damaged' ||
       (p.conditionOut && condition && condition !== p.conditionOut && ['poor', 'damaged'].includes(condition));
@@ -704,12 +717,20 @@ export async function desk(day = clock().day) {
   ]);
   const { time } = clock();
   const closing = String(await getSetting('searchRoom.closingTime'));
+  const missing = new Set(
+    (
+      await models.MissingRecord.findAll({
+        where: { status: 'open', itemId: [...new Set(waiting.map((p) => p.itemId))] },
+        attributes: ['itemId'],
+      })
+    ).map((m) => m.itemId),
+  );
   return {
     day,
     closingTime: closing,
     pastClosing: day === clock().day && time >= closing,
     visits,
-    waiting,
+    waiting: waiting.map((p) => ({ ...p.toJSON(), missing: missing.has(p.itemId) })),
     out,
     approvals,
     maxFilesOut: Number(await getSetting('searchRoom.maxFilesOut')),

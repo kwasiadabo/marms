@@ -17,7 +17,7 @@
  * - GET /desk: the day's visitors' book, records waiting, records out and restricted records awaiting approval.
  * - POST /searchers/:userId/sign-in and POST /visits/:id/sign-out: the visitors' book ("searchroom.desk").
  * - POST /searchers/:userId/productions: ask for a record on a searcher's behalf; POST /productions/:id/issue,
- *   /return and /cancel ("searchroom.desk"); POST /productions/:id/decision approves or refuses a restricted record
+ *   /return and /cancel, and /not-found when the record cannot be found in the repository ("searchroom.desk"); POST /productions/:id/decision approves or refuses a restricted record
  *   ("access.approve").
  *
  * @author Kwasi Adabo Boakye
@@ -40,6 +40,7 @@ import {
   CONDITIONS_AT_DESK,
 } from '../../database/models/searchroom.js';
 import * as svc from './searchroom.service.js';
+import { notFoundAtDesk } from '../safeguarding/safeguarding.service.js';
 
 const router = Router();
 router.use(authenticate);
@@ -249,6 +250,15 @@ router.post(
   validate({ params: idParams, body: deskBody }),
   async (req, res) => {
     res.json({ data: await svc.returnProduction(req.params.id, req.body, req.user) });
+  },
+);
+
+router.post(
+  '/productions/:id/not-found',
+  requirePermission('searchroom.desk'),
+  validate({ params: idParams, body: z.object({ note: optionalText(2000) }) }),
+  async (req, res) => {
+    res.json({ data: await notFoundAtDesk(req.params.id, req.body.note, req.user) });
   },
 );
 

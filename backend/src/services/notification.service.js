@@ -36,6 +36,9 @@ export const EVENT_TYPES = [
   'production.decided',
   'production.damaged',
   'payment.received',
+  'missing.reported',
+  'stocktake.completed',
+  'searchroom.still_out',
   'system.alert',
 ];
 

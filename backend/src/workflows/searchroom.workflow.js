@@ -47,6 +47,8 @@ export const productionWorkflow = defineMachine({
     refuse: { from: ['awaiting_approval'], to: 'refused', perm: 'access.approve', noteRequired: true },
     issue: { from: ['approved'], to: 'issued', perm: 'searchroom.desk' },
     return: { from: ['issued'], to: 'returned', perm: 'searchroom.desk' },
+    // The record could not be found in the repository: the request is cancelled and the record is reported missing.
+    not_found: { from: ['approved'], to: 'cancelled', perm: 'searchroom.desk' },
     cancel: { from: ['requested', 'awaiting_approval', 'approved'], to: 'cancelled' },
   },
 });

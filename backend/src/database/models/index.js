@@ -13,6 +13,7 @@ import defineSystem from './system.js';
 import defineLibrary from './library.js';
 import defineDigitisation from './digitisation.js';
 import defineSearchRoom from './searchroom.js';
+import defineSafeguarding from './safeguarding.js';
 import { applyAssociations } from '../associations.js';
 
 export const models = {
@@ -21,6 +22,7 @@ export const models = {
   ...defineLibrary(sequelize),
   ...defineDigitisation(sequelize),
   ...defineSearchRoom(sequelize),
+  ...defineSafeguarding(sequelize),
 };
 
 applyAssociations(models);

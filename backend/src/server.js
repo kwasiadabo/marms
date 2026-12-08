@@ -16,6 +16,7 @@ import { createApp } from './app.js';
 import { resumeUnfinished } from './services/processing.service.js';
 import { checkDiskCapacity } from './services/disk.service.js';
 import { captureException } from './services/errorTracking.service.js';
+import { closingTimeAlert } from './modules/safeguarding/safeguarding.service.js';
 
 process.on('unhandledRejection', (err) => captureException(err, { source: 'unhandledRejection' }));
 
@@ -31,6 +32,12 @@ const diskTimer = setInterval(
   3600_000,
 );
 diskTimer.unref();
+// After closing time, tell the desk staff once a day about records still out.
+const closingTimer = setInterval(
+  () => closingTimeAlert().catch((err) => logger.warn({ err: err.message }, 'Closing-time check failed')),
+  300_000,
+);
+closingTimer.unref();
 
 /**
  * Stops the server gracefully when the process receives a termination signal.

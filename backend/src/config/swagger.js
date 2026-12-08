@@ -73,6 +73,7 @@ const TAGS = {
   '/units': 'Units',
   '/searchroom': 'Search room',
   '/payments': 'Payments',
+  '/safeguarding': 'Safeguarding',
   '/digitisation': 'Digitisation',
   '/ocr': 'OCR',
   '/requests': 'Requests',

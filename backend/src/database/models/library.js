@@ -75,7 +75,7 @@ export const CASE_NATURES = [
   'other',
 ];
 export const ACQUISITION_METHODS = ['purchase', 'donation', 'deposit', 'exchange', 'transfer', 'unknown'];
-export const CONDITIONS = ['good', 'fair', 'poor', 'fragile'];
+export const CONDITIONS = ['good', 'fair', 'poor', 'fragile', 'damaged'];
 
 export const FILE_STATUSES = ['processing', 'ready', 'failed', 'quarantined'];
 export const OCR_STATUSES = ['not_applicable', 'pending', 'running', 'succeeded', 'failed'];

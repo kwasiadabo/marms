@@ -156,4 +156,22 @@ export function applyAssociations(m) {
   has(m.OcrPage, m.OcrRevision, 'pageId', 'revisions');
   belongs(m.OcrRevision, m.OcrPage, 'pageId', 'page');
   userRefs(m.OcrRevision, 'editedById');
+
+  // Safeguarding: the missing register, stocktaking and condition notes.
+  belongs(m.MissingRecord, m.Item, 'itemId', 'item');
+  has(m.Item, m.MissingRecord, 'itemId', 'missingRecords');
+  belongs(m.MissingRecord, m.Stocktake, 'stocktakeId', 'stocktake');
+  belongs(m.MissingRecord, m.Production, 'productionId', 'production');
+  userRefs(m.MissingRecord, 'reportedById', 'resolvedById');
+  belongs(m.Stocktake, m.Unit, 'unitId', 'unit');
+  belongs(m.Stocktake, m.RecordClass, 'classId', 'recordClass');
+  belongs(m.Stocktake, m.Shelf, 'shelfId', 'shelf');
+  userRefs(m.Stocktake, 'startedById', 'completedById');
+  has(m.Stocktake, m.StocktakeEntry, 'stocktakeId', 'entries');
+  belongs(m.StocktakeEntry, m.Stocktake, 'stocktakeId', 'stocktake');
+  belongs(m.StocktakeEntry, m.Item, 'itemId', 'item');
+  userRefs(m.StocktakeEntry, 'checkedById');
+  belongs(m.ConditionNote, m.Item, 'itemId', 'item');
+  has(m.Item, m.ConditionNote, 'itemId', 'conditionNotes');
+  userRefs(m.ConditionNote, 'recordedById');
 }
