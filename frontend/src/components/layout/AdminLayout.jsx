@@ -285,7 +285,7 @@ export function AdminLayout() {
       </a>
       <aside
         className={cn(
-          'sticky top-0 hidden h-screen shrink-0 flex-col bg-night transition-[width] lg:flex',
+          'sticky top-0 hidden h-screen shrink-0 flex-col bg-night transition-[width] lg:flex print:hidden',
           sidebarCollapsed ? 'w-[72px]' : 'w-64',
         )}
       >
@@ -339,7 +339,7 @@ export function AdminLayout() {
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur sm:px-6 print:hidden">
           <Button
             variant="ghost"
             size="icon"

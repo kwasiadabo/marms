@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { Lock } from 'lucide-react';
 import { useApiMutation, post } from '../../lib/query.js';
+import { BINDING, cedis } from '../searchroom/labels.js';
 import { Button, Card, CardBody, CardHeader, MetaList, Textarea, Checkbox } from '../../components/ui/index.js';
 import { fmtDate, fmtDateTime } from '../../utils/format.js';
 import { REQUEST_TYPES } from '../items/labels.js';
@@ -35,7 +36,31 @@ export function RequestSummary({ request: r }) {
             },
             { label: 'Booked for', value: r.scheduledFor && fmtDateTime(r.scheduledFor) },
             { label: 'Pages or parts wanted', value: r.copyDetails, wide: true },
-            { label: 'Format', value: r.copyFormat?.toUpperCase() },
+            { label: 'Format', value: r.type === 'copy' ? r.copyFormat?.toUpperCase() : null },
+            {
+              label: 'Pages',
+              value:
+                r.pagesA4 || r.pagesA3
+                  ? [r.pagesA4 ? `${r.pagesA4} A4` : '', r.pagesA3 ? `${r.pagesA3} A3` : ''].filter(Boolean).join(', ')
+                  : null,
+            },
+            { label: 'Binding', value: r.binding && r.binding !== 'none' ? BINDING[r.binding] : null },
+            {
+              label: 'Price',
+              value:
+                r.quoteAmount !== null && r.quoteAmount !== undefined
+                  ? `${cedis(r.quoteAmount)}${r.quoteNote ? ` (${r.quoteNote})` : ''}`
+                  : null,
+            },
+            {
+              label: 'Payment',
+              value:
+                r.quoteAmount > 0
+                  ? r.paidAt
+                    ? `Paid ${fmtDateTime(r.paidAt)}`
+                    : 'Not paid yet: pay at the Cashier'
+                  : null,
+            },
             { label: 'Message', value: r.message, wide: true },
             { label: 'Submitted', value: fmtDateTime(r.createdAt) },
             { label: 'Handled by', value: r.handledBy?.fullName },

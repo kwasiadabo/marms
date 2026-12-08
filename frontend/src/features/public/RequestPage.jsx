@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarDays, Copy, MessageCircleQuestion, Plus, X } from 'lucide-react';
+import { BadgeCheck, CalendarDays, Copy, MessageCircleQuestion, Plus, Search, X } from 'lucide-react';
 import { api, fieldErrors } from '../../lib/api.js';
 import { useApiMutation, post } from '../../lib/query.js';
 import { useAuth } from '../../store/auth.js';
@@ -17,8 +17,31 @@ import { useInstitution } from '../../store/institution.js';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { Alert, Button, Card, CardBody, Field, Input, Select, Textarea } from '../../components/ui/index.js';
 import { ITEM_TYPES, REQUEST_TYPES } from '../items/labels.js';
+import { BINDING, cedis } from '../searchroom/labels.js';
 
-const TYPE_ICONS = { visit: CalendarDays, copy: Copy, enquiry: MessageCircleQuestion };
+const TYPE_ICONS = {
+  visit: CalendarDays,
+  copy: Copy,
+  certification: BadgeCheck,
+  research: Search,
+  enquiry: MessageCircleQuestion,
+};
+const BINDING_FEE = { none: null, comb_small: 'bindingCombSmall', comb_large: 'bindingCombLarge', full: 'bindingFull' };
+
+/**
+ * The price of a copy or certified copy from the fees list, as the server will work it out on approval.
+ *
+ * @param {string} type "copy" or "certification".
+ * @param {object} f The form values.
+ * @param {object|null} fees The fees list.
+ * @returns {number|null}
+ */
+function estimate(type, f, fees) {
+  if (!fees || !['copy', 'certification'].includes(type)) return null;
+  const pages = Number(f.pagesA4 || 0) * fees.copyA4 + Number(f.pagesA3 || 0) * fees.copyA3;
+  if (type === 'certification') return pages + fees.authentication;
+  return pages + (BINDING_FEE[f.binding] ? fees[BINDING_FEE[f.binding]] : 0);
+}
 
 /**
  * The items chosen for a request, with a search to add more.
@@ -110,7 +133,7 @@ function ItemPicker({ items, onChange, max, copiesOnly = false }) {
 export default function RequestPage() {
   const navigate = useNavigate();
   const [search, setSearch] = useSearchParams();
-  const type = ['visit', 'copy', 'enquiry'].includes(search.get('type')) ? search.get('type') : 'visit';
+  const type = Object.keys(REQUEST_TYPES).includes(search.get('type')) ? search.get('type') : 'visit';
   const startItem = search.get('item');
   const user = useAuth((s) => s.user);
   const inst = useInstitution();
@@ -123,6 +146,9 @@ export default function RequestPage() {
     copyDetails: '',
     copyFormat: 'pdf',
     subject: '',
+    pagesA4: '',
+    pagesA3: '',
+    binding: 'none',
   });
   const [errors, setErrors] = useState({});
   useEffect(() => {
@@ -165,29 +191,39 @@ export default function RequestPage() {
         purpose: f.purpose,
         message: f.message || null,
       };
+    const pages = { pagesA4: Number(f.pagesA4 || 0), pagesA3: Number(f.pagesA3 || 0) };
     if (type === 'copy')
       return {
         type,
         itemIds,
         copyDetails: f.copyDetails,
         copyFormat: f.copyFormat,
+        ...pages,
+        binding: f.binding,
         purpose: f.purpose,
         message: f.message || null,
       };
+    if (type === 'certification')
+      return { type, itemIds, copyDetails: f.copyDetails, ...pages, purpose: f.purpose, message: f.message || null };
+    if (type === 'research') return { type, itemIds, subject: f.subject, message: f.message, purpose: f.purpose };
     return { type, itemIds, subject: f.subject, message: f.message };
   };
+  const free = type === 'enquiry' || type === 'research';
   const ready =
     type === 'enquiry'
       ? f.subject.trim().length >= 3 && f.message.trim().length >= 3
-      : items.length > 0 &&
-        f.purpose.trim().length >= 3 &&
-        (type === 'visit' ? Boolean(f.preferredDate) : f.copyDetails.trim().length >= 3);
+      : type === 'research'
+        ? f.subject.trim().length >= 3 && f.message.trim().length >= 10 && f.purpose.trim().length >= 3
+        : items.length > 0 &&
+          f.purpose.trim().length >= 3 &&
+          (type === 'visit' ? Boolean(f.preferredDate) : f.copyDetails.trim().length >= 3);
+  const price = estimate(type, f, inst.fees);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <p className="label-eyebrow">Make a request</p>
       <h1 className="mt-1 text-3xl font-extrabold">{REQUEST_TYPES[type]}</h1>
-      <div className="mt-6 grid grid-cols-3 gap-2" role="tablist" aria-label="Kind of request">
+      <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5" role="tablist" aria-label="Kind of request">
         {Object.entries(REQUEST_TYPES).map(([t, label]) => {
           const Icon = TYPE_ICONS[t];
           return (
@@ -229,8 +265,21 @@ export default function RequestPage() {
               </Alert>
             )}
             {type === 'copy' && inst.copiesNotice && <Alert tone="brand">{inst.copiesNotice}</Alert>}
+            {type === 'certification' && (
+              <Alert tone="brand">
+                Certified copies are authenticated by the Archivist
+                {inst.fees ? ` for ${cedis(inst.fees.authentication)} plus copying` : ''}. You pay at the Cashier once
+                the request is approved.
+              </Alert>
+            )}
+            {type === 'research' && (
+              <Alert tone="brand">
+                If you cannot come to Kumasi, the archive staff can search the records for you. The Archivist will send
+                you a quote first; the work starts once you have paid it.
+              </Alert>
+            )}
 
-            {type !== 'enquiry' ? (
+            {!free ? (
               <Field
                 label={type === 'visit' ? 'Records you want to see' : 'Records to copy'}
                 required
@@ -249,9 +298,9 @@ export default function RequestPage() {
                 <Field label="Subject" required error={errors.subject}>
                   <Input value={f.subject} onChange={set('subject')} maxLength={255} />
                 </Field>
-                {items.length > 0 && (
-                  <Field label="About">
-                    <ItemPicker items={items} onChange={setItems} max={5} />
+                {(items.length > 0 || type === 'research') && (
+                  <Field label={type === 'research' ? 'Records you already know of' : 'About'}>
+                    <ItemPicker items={items} onChange={setItems} max={type === 'research' ? 20 : 5} />
                   </Field>
                 )}
               </>
@@ -272,7 +321,29 @@ export default function RequestPage() {
               </div>
             )}
 
-            {type === 'copy' && (
+            {(type === 'copy' || type === 'certification') && (
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Field label="A4 pages" error={errors.pagesA4}>
+                  <Input type="number" min="0" value={f.pagesA4} onChange={set('pagesA4')} />
+                </Field>
+                <Field label="A3 pages" error={errors.pagesA3}>
+                  <Input type="number" min="0" value={f.pagesA3} onChange={set('pagesA3')} />
+                </Field>
+                {type === 'copy' && (
+                  <Field label="Binding">
+                    <Select value={f.binding} onChange={set('binding')}>
+                      {Object.entries(BINDING).map(([k, label]) => (
+                        <option key={k} value={k}>
+                          {label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                )}
+              </div>
+            )}
+
+            {(type === 'copy' || type === 'certification') && (
               <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
                 <Field
                   label="Which pages or parts"
@@ -282,13 +353,22 @@ export default function RequestPage() {
                 >
                   <Input value={f.copyDetails} onChange={set('copyDetails')} maxLength={1000} />
                 </Field>
-                <Field label="Format">
-                  <Select value={f.copyFormat} onChange={set('copyFormat')}>
-                    <option value="pdf">PDF</option>
-                    <option value="jpeg">Images (JPEG)</option>
-                  </Select>
-                </Field>
+                {type === 'copy' && (
+                  <Field label="Format">
+                    <Select value={f.copyFormat} onChange={set('copyFormat')}>
+                      <option value="pdf">PDF</option>
+                      <option value="jpeg">Images (JPEG)</option>
+                    </Select>
+                  </Field>
+                )}
               </div>
+            )}
+
+            {price !== null && (Number(f.pagesA4) > 0 || Number(f.pagesA3) > 0 || type === 'certification') && (
+              <p className="rounded-lg bg-canvas px-4 py-3 text-sm">
+                Estimated cost <span className="font-bold">{cedis(price)}</span>. The Archivist confirms the price when
+                approving; pay at the Cashier in cash or by Mobile Money.
+              </p>
             )}
 
             {type !== 'enquiry' && (
@@ -303,8 +383,14 @@ export default function RequestPage() {
             )}
 
             <Field
-              label={type === 'enquiry' ? 'Your question' : 'Anything else we should know'}
-              required={type === 'enquiry'}
+              label={
+                type === 'enquiry'
+                  ? 'Your question'
+                  : type === 'research'
+                    ? 'What should we look for?'
+                    : 'Anything else we should know'
+              }
+              required={free}
               error={errors.message}
             >
               <Textarea rows={5} value={f.message} onChange={set('message')} maxLength={4000} />

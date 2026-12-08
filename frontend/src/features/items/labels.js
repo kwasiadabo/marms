@@ -78,7 +78,13 @@ export const ACQUISITION_METHODS = {
   unknown: 'Unknown',
 };
 
-export const REQUEST_TYPES = { visit: 'Search-room visit', copy: 'Copy or scan', enquiry: 'Enquiry' };
+export const REQUEST_TYPES = {
+  visit: 'Search-room visit',
+  copy: 'Copies',
+  certification: 'Certified copy',
+  research: 'Remote research',
+  enquiry: 'Enquiry',
+};
 
 // What each workflow action is called on its button, and whether it asks for a note.
 export const ITEM_ACTIONS = {

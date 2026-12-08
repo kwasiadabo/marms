@@ -6,7 +6,7 @@
  * @author Kwasi Adabo Boakye
  */
 
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { models } from '../src/database/models/index.js';
 import { clearSettingsCache } from '../src/services/settings.service.js';
 import { loginAs, publishedItem, createActiveUser, searcherWithPass, uniq } from './helpers.js';
@@ -126,7 +126,25 @@ describe('payments', () => {
   });
 });
 
+/**
+ * Sets the last time of day records are fetched, so the tests do not depend on when they run.
+ *
+ * @param {string|null} value "HH:MM", or null for the default.
+ */
+async function setLastRequestTime(value) {
+  if (value === null) await models.SystemSetting.destroy({ where: { key: 'searchRoom.lastRequestTime' } });
+  else {
+    const row = await models.SystemSetting.findOne({ where: { key: 'searchRoom.lastRequestTime' } });
+    if (row) await row.update({ value });
+    else await models.SystemSetting.create({ key: 'searchRoom.lastRequestTime', value, category: 'searchRoom' });
+  }
+  clearSettingsCache();
+}
+
 describe('the search room', () => {
+  beforeAll(() => setLastRequestTime('23:59'));
+  afterAll(() => setLastRequestTime(null));
+
   it('produces open records to a signed-in searcher, three at a time, and keeps them until returned', async () => {
     const searcher = await searcherWithPass('Desk');
     const items = [];
@@ -196,8 +214,7 @@ describe('the search room', () => {
   it('fetches nothing from the repository after the last request time', async () => {
     const searcher = await searcherWithPass('Late');
     const item = await publishedItem(archivist, head);
-    await models.SystemSetting.upsert({ key: 'searchRoom.lastRequestTime', value: '00:00', category: 'searchRoom' });
-    clearSettingsCache();
+    await setLastRequestTime('00:00');
     try {
       const today = await searcher.post('/api/v1/searchroom/me/productions').send({ itemId: item.id });
       expect(today.status).toBe(409);
@@ -206,8 +223,7 @@ describe('the search room', () => {
         (await searcher.post('/api/v1/searchroom/me/productions').send({ itemId: item.id, forDate: tomorrow })).status,
       ).toBe(201);
     } finally {
-      await models.SystemSetting.destroy({ where: { key: 'searchRoom.lastRequestTime' } });
-      clearSettingsCache();
+      await setLastRequestTime('23:59');
     }
   });
 });

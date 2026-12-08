@@ -106,6 +106,11 @@ const Roles = lazyComponent(() => import('../features/settings/RolesPage.jsx'));
 const Shelves = lazyComponent(() => import('../features/shelves/ShelvesPage.jsx'));
 const Units = lazyComponent(() => import('../features/units/UnitsPage.jsx'));
 const RecordGroup = lazyComponent(() => import('../features/units/RecordGroupPage.jsx'));
+const Desk = lazyComponent(() => import('../features/searchroom/DeskPage.jsx'));
+const Searchers = lazyComponent(() => import('../features/searchroom/SearchersPage.jsx'));
+const Searcher = lazyComponent(() => import('../features/searchroom/SearcherPage.jsx'));
+const Cashier = lazyComponent(() => import('../features/payments/CashierPage.jsx'));
+const Receipt = lazyComponent(() => import('../features/payments/ReceiptPage.jsx'));
 const Digitisation = lazyComponent(() => import('../features/digitisation/DigitisationPage.jsx'));
 const DigProject = lazyComponent(() => import('../features/digitisation/ProjectDetailPage.jsx'));
 const DigBatch = lazyComponent(() => import('../features/digitisation/BatchDetailPage.jsx'));
@@ -151,6 +156,9 @@ function NotFound() {
 
 // Anyone who takes part in digitisation.
 const DIG = ['digitisation.manage', 'digitisation.capture', 'digitisation.qa'];
+// Search-room staff, and everyone who handles payments.
+const ROOM = ['searchers.register', 'searchers.approve', 'searchroom.desk', 'access.approve'];
+const PAY = ['payments.receive', 'payments.report', 'payments.void'];
 
 export const router = createBrowserRouter([
   {
@@ -173,6 +181,14 @@ export const router = createBrowserRouter([
           { path: '/request', element: <RequireAuth>{pageElement(Request)}</RequireAuth> },
           { path: '/my', element: <RequireAuth>{pageElement(MyRequests)}</RequireAuth> },
           { path: '/my/requests/:id', element: <RequireAuth>{pageElement(MyRequest)}</RequireAuth> },
+          {
+            path: '/my/receipts/:id',
+            element: (
+              <RequireAuth>
+                <div className="px-4">{pageElement(Receipt)}</div>
+              </RequireAuth>
+            ),
+          },
           {
             path: '/account',
             element: (
@@ -206,6 +222,11 @@ export const router = createBrowserRouter([
           { path: 'shelves', element: pageElement(Shelves, ['shelves.manage']) },
           { path: 'units', element: pageElement(Units, ['units.manage']) },
           { path: 'units/:id', element: pageElement(RecordGroup, ['items.read']) },
+          { path: 'searchroom', element: pageElement(Desk, ['searchroom.desk', 'access.approve']) },
+          { path: 'searchers', element: pageElement(Searchers, ROOM) },
+          { path: 'searchers/:id', element: pageElement(Searcher, ROOM) },
+          { path: 'cashier', element: pageElement(Cashier, PAY) },
+          { path: 'receipts/:id', element: pageElement(Receipt, PAY) },
           { path: 'digitisation', element: pageElement(Digitisation, DIG) },
           { path: 'digitisation/projects/:id', element: pageElement(DigProject, DIG) },
           { path: 'digitisation/batches/:id', element: pageElement(DigBatch, DIG) },

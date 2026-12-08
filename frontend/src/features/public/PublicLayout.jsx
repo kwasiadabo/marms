@@ -128,7 +128,7 @@ export function PublicLayout() {
         Skip to content
       </a>
       <div className="h-1 bg-gradient-to-r from-brand-700 via-brand-600 to-accent-500" aria-hidden />
-      <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur print:hidden">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6">
           <Logo to="/" />
           <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
@@ -232,7 +232,7 @@ export function PublicLayout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
-      <footer className="mt-16 border-t border-line bg-brand-900 text-brand-100">
+      <footer className="mt-16 border-t border-line bg-brand-900 text-brand-100 print:hidden">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
           <div>
             <Logo to="/" inverted />
@@ -262,7 +262,8 @@ export function PublicLayout() {
             <p className="text-sm font-bold text-white">Visiting the search room</p>
             {openingHours && <p className="mt-2 text-sm text-brand-100/70">{openingHours}</p>}
             <p className="mt-2 text-sm text-brand-100/70">
-              Book a visit from any item's page. Create a free account to make and follow your requests.
+              Ask for records from any record's page. Create an account to apply for a Searcher's Ticket and follow your
+              requests.
             </p>
             {contactEmail && (
               <p className="mt-2 text-sm text-brand-100/70">

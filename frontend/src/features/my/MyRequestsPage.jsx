@@ -12,6 +12,7 @@ import { useAuth } from '../../store/auth.js';
 import { Button, EmptyState, ErrorState, Skeleton, StatusBadge } from '../../components/ui/index.js';
 import { fmtDate, fmtDateTime } from '../../utils/format.js';
 import { REQUEST_TYPES } from '../items/labels.js';
+import { MySearchRoom } from './MySearchRoom.jsx';
 
 /**
  * Renders the member's requests.
@@ -37,6 +38,7 @@ export default function MyRequestsPage() {
           Account and password
         </Button>
       </div>
+      <MySearchRoom />
       <h2 className="mt-10 text-xl font-extrabold">My requests</h2>
       {error && <ErrorState error={error} onRetry={refetch} />}
       {isLoading && <Skeleton className="mt-4 h-40" />}

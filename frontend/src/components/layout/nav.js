@@ -19,6 +19,9 @@ import {
   Building2,
   ScanLine,
   ScanText,
+  Armchair,
+  IdCard,
+  Wallet,
 } from 'lucide-react';
 
 export const NAV = [
@@ -48,8 +51,23 @@ export const NAV = [
     ],
   },
   {
-    group: 'Public',
-    items: [{ label: 'Requests', to: '/staff/requests', icon: Inbox, any: ['requests.manage'] }],
+    group: 'Search room',
+    items: [
+      { label: 'Desk', to: '/staff/searchroom', icon: Armchair, any: ['searchroom.desk', 'access.approve'] },
+      {
+        label: 'Searchers',
+        to: '/staff/searchers',
+        icon: IdCard,
+        any: ['searchers.register', 'searchers.approve', 'searchroom.desk'],
+      },
+      { label: 'Requests', to: '/staff/requests', icon: Inbox, any: ['requests.manage'] },
+      {
+        label: 'Cashier',
+        to: '/staff/cashier',
+        icon: Wallet,
+        any: ['payments.receive', 'payments.report', 'payments.void'],
+      },
+    ],
   },
   {
     group: 'Administration',

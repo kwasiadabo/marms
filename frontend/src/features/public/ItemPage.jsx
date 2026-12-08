@@ -8,10 +8,22 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CalendarDays, ChevronLeft, ChevronRight, Copy, ExternalLink, MessageCircleQuestion, Type } from 'lucide-react';
+import {
+  BookOpen,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  ExternalLink,
+  MessageCircleQuestion,
+  Type,
+} from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, apiUrl } from '../../lib/api.js';
-import { useApi } from '../../lib/query.js';
+import { useApi, useApiMutation, post } from '../../lib/query.js';
+import { useAuth } from '../../store/auth.js';
+import { fmtDate } from '../../utils/format.js';
+import { firstRequestDay } from '../searchroom/labels.js';
 import { useInstitution } from '../../store/institution.js';
 import { PdfViewer } from '../../components/viewer/PdfViewer.jsx';
 import {
@@ -22,6 +34,7 @@ import {
   CardBody,
   CardHeader,
   ErrorState,
+  Input,
   MetaList,
   PageLoader,
 } from '../../components/ui/index.js';
@@ -147,6 +160,101 @@ function ScanViewer({ files }) {
   );
 }
 
+const ACCESS_TEXT = {
+  open: 'Open',
+  restricted: "Restricted: the Archivist's approval is needed",
+  closed: 'Closed',
+};
+
+const IMAGE_REASONS = {
+  sign_in: {
+    title: 'Sign in to see the digitised images',
+    body: "Digitised images are shown to registered searchers with a Searcher's Ticket or Visitor's Pass.",
+  },
+  ticket: {
+    title: "A Searcher's Ticket or Visitor's Pass is needed",
+    body: 'Apply from your account page, then collect and pay for a ticket or pass at the search room.',
+  },
+  restricted: {
+    title: 'This record is restricted',
+    body: 'Its images are shown once the Archivist has approved your request to see it. Ask for it below.',
+  },
+  closed: {
+    title: 'This record is closed',
+    body: 'It cannot be consulted until it opens.',
+  },
+};
+
+/**
+ * Explains why the digitised images of a record are not shown, and what to do.
+ *
+ * @param {object} props
+ * @param {string|null} props.reason Why ("sign_in", "ticket", "restricted" or "closed").
+ * @param {object} props.item The record.
+ * @returns {JSX.Element}
+ */
+function ImagesNotice({ reason, item }) {
+  const r = IMAGE_REASONS[reason] || {
+    title: 'Digitised images are not shown online',
+    body: 'You can ask for a copy or see the original in the search room.',
+  };
+  return (
+    <Alert tone="info" title={r.title}>
+      {r.body}
+      {reason === 'closed' && item.closedUntil ? ` It opens on ${fmtDate(item.closedUntil)}.` : ''}{' '}
+      {reason === 'sign_in' && (
+        <Link className="font-semibold underline" to={`/login?next=/items/${item.id}`}>
+          Sign in
+        </Link>
+      )}
+      {reason === 'ticket' && (
+        <Link className="font-semibold underline" to="/my">
+          Your account
+        </Link>
+      )}
+    </Alert>
+  );
+}
+
+/**
+ * For an approved searcher: asks for the record to be fetched for a day in the search room. Restricted records go
+ * to the Archivist first; closed records cannot be asked for.
+ *
+ * @param {object} props
+ * @param {object} props.item The record.
+ * @returns {JSX.Element|null}
+ */
+function AskForRecord({ item }) {
+  const user = useAuth((s) => s.user);
+  const { lastRequestTime } = useInstitution();
+  const me = useApi('my-searchroom', user ? '/searchroom/me' : null);
+  const [day, setDay] = useState(() => firstRequestDay(lastRequestTime));
+  const ask = useApiMutation(() => post('/searchroom/me/productions', { itemId: item.id, forDate: day }), {
+    success: (r) =>
+      r.data.status === 'awaiting_approval'
+        ? 'Asked for: the Archivist will decide on this restricted record'
+        : 'Asked for: collect it at the search-room desk',
+    invalidate: ['my-searchroom'],
+  });
+  if (item.accessLevel === 'closed' || me.data?.data?.searcherProfile?.status !== 'approved') return null;
+  return (
+    <div className="space-y-2 rounded-lg border border-line p-3">
+      <p className="text-sm font-semibold">Ask for it in the search room</p>
+      <Input
+        type="date"
+        aria-label="Day"
+        min={firstRequestDay(lastRequestTime)}
+        value={day}
+        onChange={(e) => setDay(e.target.value)}
+      />
+      <Button className="w-full" icon={BookOpen} loading={ask.isPending} onClick={() => ask.mutate()}>
+        Ask for this record
+      </Button>
+      <p className="text-xs text-ink-soft">Records are fetched until {lastRequestTime} on the day.</p>
+    </div>
+  );
+}
+
 /**
  * Renders the item page.
  *
@@ -167,7 +275,12 @@ export default function ItemPage() {
         <ErrorState error={error} onRetry={refetch} title="This record is not available" />
       </div>
     );
-  const citation = [item.creator, item.title, itemDates(item), `${name}, ${item.callNumber || item.referenceCode}`]
+  const citation = [
+    item.creator,
+    item.title,
+    itemDates(item),
+    `${name}, ${item.archivalReference || item.callNumber || item.referenceCode}`,
+  ]
     .filter(Boolean)
     .join('. ');
   return (
@@ -186,12 +299,7 @@ export default function ItemPage() {
             <p className="mt-2 text-ink-soft">{[item.creator, itemDates(item)].filter(Boolean).join(' · ')}</p>
           </header>
           {item.files.length > 0 && <ScanViewer files={item.files} />}
-          {item.files.length === 0 && item.scanCount > 0 && (
-            <Alert tone="info" title="Scans available on request">
-              This record has been scanned but the scans are not shown online. You can ask for a copy or see the
-              original in the search room.
-            </Alert>
-          )}
+          {item.files.length === 0 && item.scanCount > 0 && <ImagesNotice reason={item.imagesReason} item={item} />}
           {item.description && (
             <Card>
               <CardHeader title="Description" />
@@ -203,7 +311,8 @@ export default function ItemPage() {
             <CardBody>
               <MetaList
                 items={[
-                  { label: 'Reference', value: item.referenceCode },
+                  { label: 'Reference', value: item.archivalReference || item.referenceCode },
+                  { label: 'Access', value: ACCESS_TEXT[item.accessLevel] },
                   { label: 'Call number', value: item.callNumber },
                   { label: 'Creator', value: item.creator },
                   { label: 'Publisher', value: item.publisher },
@@ -231,8 +340,14 @@ export default function ItemPage() {
           <Card>
             <CardHeader title="Use this record" />
             <CardBody className="space-y-2">
-              <Button className="w-full" icon={CalendarDays} to={`/request?type=visit&item=${item.id}`}>
-                See it in the search room
+              <AskForRecord item={item} />
+              <Button
+                className="w-full"
+                variant="secondary"
+                icon={CalendarDays}
+                to={`/request?type=visit&item=${item.id}`}
+              >
+                Book a visit
               </Button>
               {item.canRequestCopy && (
                 <Button className="w-full" variant="secondary" icon={Copy} to={`/request?type=copy&item=${item.id}`}>
@@ -247,7 +362,9 @@ export default function ItemPage() {
               >
                 Ask about this record
               </Button>
-              <p className="pt-1 text-xs text-ink-soft">Requests need a free account.</p>
+              <p className="pt-1 text-xs text-ink-soft">
+                Requests need an account. Consulting records needs a Searcher&apos;s Ticket or Visitor&apos;s Pass.
+              </p>
             </CardBody>
           </Card>
           <Card>

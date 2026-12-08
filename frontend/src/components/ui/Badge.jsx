@@ -113,6 +113,9 @@ const STATUS_TONE = {
   rework: 'violet',
   not_reviewed: 'neutral',
   corrected: 'blue',
+  awaiting_payment: 'amber',
+  refused: 'red',
+  voided: 'neutral',
 };
 
 // Statuses whose label is not simply their code in words.

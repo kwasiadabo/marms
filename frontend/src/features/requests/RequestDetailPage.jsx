@@ -13,6 +13,7 @@ import { useApi, useApiMutation, post } from '../../lib/query.js';
 import { PageHeader } from '../../components/layout/PageHeader.jsx';
 import {
   Alert,
+  Badge,
   Button,
   Card,
   CardBody,
@@ -28,6 +29,7 @@ import {
 import { fmtDateTime } from '../../utils/format.js';
 import { REQUEST_TYPES, ITEM_TYPES } from '../items/labels.js';
 import { RequestSummary, MessageThread } from './RequestParts.jsx';
+import { cedis } from '../searchroom/labels.js';
 
 /**
  * Combines a preferred day and time of day into a suggested booking time.
@@ -51,6 +53,8 @@ export default function RequestDetailPage() {
   const [dialog, setDialog] = useState(null);
   const [text, setText] = useState('');
   const [when, setWhen] = useState('');
+  const [quote, setQuote] = useState('');
+  const [quoteNote, setQuoteNote] = useState('');
   const [file, setFile] = useState(null);
   const inval = [['request', id], 'requests', 'dashboard'];
   /**
@@ -60,6 +64,8 @@ export default function RequestDetailPage() {
     setDialog(null);
     setText('');
     setFile(null);
+    setQuote('');
+    setQuoteNote('');
   };
   const act = useApiMutation(({ path, body }) => post(`/requests/${id}/${path}`, body), {
     success: 'Request updated',
@@ -82,17 +88,24 @@ export default function RequestDetailPage() {
   const outstanding = r.requestItems.filter((ri) => ri.issuedAt && !ri.returnedAt).length;
   const dialogs = {
     approve: {
-      title: r.type === 'visit' ? 'Approve and book the visit' : 'Accept the copy request',
-      confirm: r.type === 'visit' ? 'Book visit' : 'Accept',
+      title:
+        r.type === 'visit'
+          ? 'Approve and book the visit'
+          : r.type === 'research'
+            ? 'Accept the research request and send a quote'
+            : `Approve the ${REQUEST_TYPES[r.type].toLowerCase()} request`,
+      confirm: r.type === 'visit' ? 'Book visit' : 'Approve',
       run: () =>
         act.mutate({
           path: 'approve',
           body: {
             response: text || undefined,
             scheduledFor: r.type === 'visit' ? new Date(when).toISOString() : undefined,
+            quoteAmount: quote !== '' ? Number(quote) : undefined,
+            quoteNote: quoteNote || undefined,
           },
         }),
-      blocked: r.type === 'visit' && !when,
+      blocked: (r.type === 'visit' && !when) || (r.type === 'research' && !(Number(quote) >= 0 && quote !== '')),
     },
     decline: {
       title: 'Decline the request',
@@ -126,7 +139,17 @@ export default function RequestDetailPage() {
         breadcrumbs={[{ label: 'Requests', to: '/staff/requests' }, { label: r.referenceNumber }]}
         eyebrow={`${r.referenceNumber} · ${REQUEST_TYPES[r.type]}`}
         title={r.subject || `${REQUEST_TYPES[r.type]} from ${r.requester.fullName}`}
-        meta={<StatusBadge status={r.status} />}
+        meta={
+          <>
+            <StatusBadge status={r.status} />
+            {r.quoteAmount > 0 &&
+              (r.paidAt ? (
+                <Badge tone="green">Paid {cedis(r.quoteAmount)}</Badge>
+              ) : (
+                <Badge tone="amber">Awaiting payment {cedis(r.quoteAmount)}</Badge>
+              ))}
+          </>
+        }
         actions={
           <>
             {has('approve') && (
@@ -274,6 +297,25 @@ export default function RequestDetailPage() {
             >
               <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
             </Field>
+          )}
+          {dialog === 'approve' && ['copy', 'certification', 'research'].includes(r.type) && (
+            <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
+              <Field
+                label="Price (GH¢)"
+                required={r.type === 'research'}
+                help={r.type === 'research' ? undefined : 'Leave empty to price from the fees list'}
+              >
+                <Input type="number" min="0" step="0.01" value={quote} onChange={(e) => setQuote(e.target.value)} />
+              </Field>
+              <Field label="What the price covers">
+                <Input value={quoteNote} onChange={(e) => setQuoteNote(e.target.value)} maxLength={1000} />
+              </Field>
+            </div>
+          )}
+          {dialog === 'deliver' && r.quoteAmount > 0 && !r.paidAt && (
+            <Alert tone="warning">
+              This request has not been paid for yet. It can be delivered once the Cashier records the payment.
+            </Alert>
           )}
           {dialog === 'complete' && outstanding > 0 && (
             <Alert tone="warning">

@@ -56,6 +56,7 @@ const PUBLIC_FIELDS = [
 const LIST_FIELDS = [
   'id',
   'referenceCode',
+  'archivalReference',
   'itemType',
   'title',
   'creator',

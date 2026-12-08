@@ -41,6 +41,10 @@ router.get('/public', async (req, res) => {
     'readingRoom.minNoticeDays',
     'copies.feesNotice',
     'privacy.registrationNotice',
+    'fees.schedule',
+    'searchRoom.maxFilesOut',
+    'searchRoom.lastRequestTime',
+    'searchRoom.closingTime',
   ];
   const rows = await models.SystemSetting.findAll({ where: { key: keys } });
   const out = Object.fromEntries(keys.map((k) => [k, DEFAULT_SETTINGS[k]?.value]));

@@ -1,6 +1,6 @@
 /**
  * Store of the archive's public settings (name, tagline, byline, address, contact email, reading-room and copy notices,
- * registration and privacy notice, idle sign-out time), loaded once at start-up, with sensible defaults until they
+ * registration and privacy notice, idle sign-out time, fees and search-room rules), loaded once at start-up, with sensible defaults until they
  * arrive.
  *
  * @author Kwasi Adabo Boakye
@@ -21,6 +21,10 @@ export const useInstitution = create((set) => ({
   publicRegistration: true,
   registrationNotice: '',
   idleTimeoutMinutes: 25,
+  fees: null,
+  maxFilesOut: 3,
+  lastRequestTime: '15:00',
+  closingTime: '16:00',
   setFromSettings: (s) =>
     set({
       name: s['institution.name'] || 'Manhyia Archives',
@@ -35,5 +39,9 @@ export const useInstitution = create((set) => ({
       publicRegistration: s['security.publicRegistration'] !== false,
       registrationNotice: s['privacy.registrationNotice'] || '',
       idleTimeoutMinutes: Number(s['security.idleTimeoutMinutes'] ?? 25),
+      fees: s['fees.schedule'] || null,
+      maxFilesOut: Number(s['searchRoom.maxFilesOut'] ?? 3),
+      lastRequestTime: s['searchRoom.lastRequestTime'] || '15:00',
+      closingTime: s['searchRoom.closingTime'] || '16:00',
     }),
 }));
