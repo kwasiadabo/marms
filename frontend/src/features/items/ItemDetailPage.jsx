@@ -524,6 +524,14 @@ export default function ItemDetailPage() {
               <span className="text-xs text-ink-soft">Closed until {item.closedUntil}</span>
             )}
             {item.requestCount > 0 && <Badge>{item.requestCount} request(s)</Badge>}
+            {item.recording && canAny('av.manage', 'av.transcribe', 'av.translate', 'av.review') && (
+              <Link
+                to={`/staff/recordings/${item.recording.id}`}
+                className="text-xs font-semibold text-brand-700 hover:underline"
+              >
+                Transcription and translation
+              </Link>
+            )}
             {item.accession &&
               (canAny('accessions.create', 'accessions.approve') ? (
                 <Link

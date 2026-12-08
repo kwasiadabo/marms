@@ -71,6 +71,7 @@ function Queue({ title, description, items, more }) {
  */
 export default function DashboardPage() {
   const user = useAuth((s) => s.user);
+  const canManageUsers = useAuth((s) => s.can('users.manage'));
   const { data, isLoading, error, refetch } = useApi('dashboard', '/dashboard');
   if (isLoading) return <PageLoader />;
   if (error) return <ErrorState error={error} onRetry={refetch} />;
@@ -138,6 +139,37 @@ export default function DashboardPage() {
             items={d.queues.digitisation}
             more="/staff/items?status=digitisation"
           />
+        )}
+        {d.recordings && (
+          <Card>
+            <CardHeader
+              title="Recordings"
+              description="Transcription in Twi and translation into English."
+              actions={
+                <Link to="/staff/recordings" className="text-sm font-semibold text-brand-700 hover:underline">
+                  See all
+                </Link>
+              }
+            />
+            <div className="grid grid-cols-3 gap-3 px-5 pb-5">
+              {[
+                ['mine', 'My work', d.recordings.mine],
+                ['review', 'To review', d.recordings.toReview],
+                ['awaiting_transcriber', 'To assign', d.recordings.unassigned],
+              ]
+                .filter(([, , n]) => n !== null)
+                .map(([view, label, n]) => (
+                  <Link
+                    key={view}
+                    to={`/staff/recordings?view=${view}`}
+                    className="rounded-lg border border-line p-3 text-center hover:bg-canvas"
+                  >
+                    <p className="text-2xl font-extrabold">{n}</p>
+                    <p className="text-xs text-ink-soft">{label}</p>
+                  </Link>
+                ))}
+            </div>
+          </Card>
         )}
         {d.accessions && (
           <Card>
@@ -217,7 +249,7 @@ export default function DashboardPage() {
             </div>
           </Card>
         )}
-        {!d.queues.approval && !d.queues.cataloguing && !d.queues.digitisation && !d.openRequests && !d.accessions && (
+        {canManageUsers && !d.queues.approval && !d.queues.cataloguing && !d.queues.digitisation && !d.openRequests && !d.accessions && !d.recordings && (
           <Card>
             <CardHeader title="Administration" description="Use the menu to manage accounts, roles and settings." />
             <div className="px-5 pb-5">

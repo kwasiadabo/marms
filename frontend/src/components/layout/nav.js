@@ -26,6 +26,7 @@ import {
   ClipboardCheck,
   History,
   PackageOpen,
+  Clapperboard,
 } from 'lucide-react';
 
 export const NAV = [
@@ -58,6 +59,17 @@ export const NAV = [
         any: ['digitisation.manage', 'digitisation.capture', 'digitisation.qa'],
       },
       { label: 'OCR review', to: '/staff/ocr', icon: ScanText, any: ['ocr.review'] },
+    ],
+  },
+  {
+    group: 'Audio-visual',
+    items: [
+      {
+        label: 'Recordings',
+        to: '/staff/recordings',
+        icon: Clapperboard,
+        any: ['av.manage', 'av.transcribe', 'av.translate', 'av.review'],
+      },
     ],
   },
   {

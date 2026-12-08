@@ -119,6 +119,8 @@ const Accessions = lazyComponent(() => import('../features/accessions/Accessions
 const Accession = lazyComponent(() => import('../features/accessions/AccessionPage.jsx'));
 const AccessionReceipt = lazyComponent(() => import('../features/accessions/AccessionReceiptPage.jsx'));
 const DepositingBodies = lazyComponent(() => import('../features/accessions/DepositingBodiesPage.jsx'));
+const Recordings = lazyComponent(() => import('../features/audiovisual/RecordingsPage.jsx'));
+const RecordingDetail = lazyComponent(() => import('../features/audiovisual/RecordingPage.jsx'));
 const Digitisation = lazyComponent(() => import('../features/digitisation/DigitisationPage.jsx'));
 const DigProject = lazyComponent(() => import('../features/digitisation/ProjectDetailPage.jsx'));
 const DigBatch = lazyComponent(() => import('../features/digitisation/BatchDetailPage.jsx'));
@@ -168,6 +170,7 @@ const DIG = ['digitisation.manage', 'digitisation.capture', 'digitisation.qa'];
 const ROOM = ['searchers.register', 'searchers.approve', 'searchroom.desk', 'access.approve'];
 const PAY = ['payments.receive', 'payments.report', 'payments.void'];
 const ACC = ['accessions.create', 'accessions.approve'];
+const AV = ['av.manage', 'av.transcribe', 'av.translate', 'av.review'];
 
 export const router = createBrowserRouter([
   {
@@ -244,6 +247,8 @@ export const router = createBrowserRouter([
           { path: 'stocktakes', element: pageElement(Stocktakes, ['stock.audit']) },
           { path: 'stocktakes/:id', element: pageElement(Stocktake, ['stock.audit']) },
           { path: 'history', element: pageElement(SearcherHistory, ['stock.audit', 'audit.read']) },
+          { path: 'recordings', element: pageElement(Recordings, AV) },
+          { path: 'recordings/:id', element: pageElement(RecordingDetail, AV) },
           { path: 'digitisation', element: pageElement(Digitisation, DIG) },
           { path: 'digitisation/projects/:id', element: pageElement(DigProject, DIG) },
           { path: 'digitisation/batches/:id', element: pageElement(DigBatch, DIG) },
