@@ -71,6 +71,7 @@ const detailInclude = [
   { model: models.User, as: 'submittedBy', attributes: userAttrs },
   { model: models.User, as: 'approvedBy', attributes: userAttrs },
   { model: models.User, as: 'withdrawnBy', attributes: userAttrs },
+  { model: models.Accession, as: 'accession', attributes: ['id', 'number', 'title', 'status'] },
 ];
 
 /**
@@ -345,31 +346,34 @@ async function assertPlacement(data, { exceptId, transaction } = {}) {
 /**
  * Registers a newly arrived item. It receives the next reference code, such as MA/2026/0007.
  *
- * @param {object} data Validated registration details.
+ * @param {object} input Validated registration details.
  * @param {object} user The principal.
+ * @param {{ transaction?: import('sequelize').Transaction, event?: object }} [options] Work in the caller's
+ *   transaction (registering the records of an accession is all or nothing), and details for the history entry.
  * @returns {Promise<object>} The new item.
  */
-export async function registerItem(input, user) {
+export async function registerItem(input, user, { transaction, event } = {}) {
   const data = withArchivalDefaults(input);
-  await assertShelfUsable(data.shelfId);
-  await assertUnitUsable(data.unitId, { required: true });
-  await assertPlacement(data);
+  await assertShelfUsable(data.shelfId, transaction);
+  await assertUnitUsable(data.unitId, { required: true, transaction });
+  await assertPlacement(data, { transaction });
   const prefix = String((await getSetting('institution.referencePrefix')) || 'MA')
     .replace(/[^A-Za-z0-9-]/g, '')
     .slice(0, 12);
-  return sequelize.transaction(async (t) => {
+  const run = async (t) => {
     const referenceCode = await nextReference(prefix || 'MA', { transaction: t });
     const item = await models.Item.create(
       { ...data, referenceCode, status: 'registered', registeredById: user.id },
       { transaction: t },
     );
-    await recordEvent(item, 'registered', { toStatus: 'registered' }, t, user.id);
+    await recordEvent(item, 'registered', { toStatus: 'registered', ...event }, t, user.id);
     await audit(
       { action: 'item.register', resourceType: 'Item', resourceId: item.id, after: { referenceCode, ...data } },
       { transaction: t },
     );
     return item;
-  });
+  };
+  return transaction ? run(transaction) : sequelize.transaction(run);
 }
 
 /**

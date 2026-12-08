@@ -22,6 +22,7 @@ import units from '../modules/units/units.routes.js';
 import searchroom from '../modules/searchroom/searchroom.routes.js';
 import payments from '../modules/payments/payments.routes.js';
 import safeguarding from '../modules/safeguarding/safeguarding.routes.js';
+import accessions from '../modules/accessions/accessions.routes.js';
 import digitisation from '../modules/digitisation/digitisation.routes.js';
 import ocrRoutes from '../modules/digitisation/ocr.routes.js';
 import requests from '../modules/requests/requests.routes.js';
@@ -43,6 +44,7 @@ export const MOUNTS = [
   ['/searchroom', searchroom],
   ['/payments', payments],
   ['/safeguarding', safeguarding],
+  ['/accessions', accessions],
   ['/digitisation', digitisation],
   ['/ocr', ocrRoutes],
   ['/requests', requests],

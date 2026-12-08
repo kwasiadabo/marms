@@ -45,6 +45,15 @@ router.get('/', async (req, res) => {
   if (can('items.approve')) data.queues.approval = await queue(['awaiting_approval']);
   if (can('files.manage'))
     data.failedScans = await models.ItemFile.count({ where: { status: ['failed', 'quarantined'], deletedAt: null } });
+  if (can('accessions.create') || can('accessions.approve')) {
+    const rows = await models.Accession.findAll({
+      where: { status: ['draft', 'submitted', 'queried', 'approved'] },
+      attributes: ['status', [sequelize.fn('COUNT', sequelize.col('id')), 'n']],
+      group: ['status'],
+      raw: true,
+    });
+    data.accessions = Object.fromEntries(rows.map((r) => [r.status, Number(r.n)]));
+  }
   if (can('requests.manage')) {
     const start = new Date();
     start.setUTCHours(0, 0, 0, 0);

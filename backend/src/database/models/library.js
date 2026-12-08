@@ -181,6 +181,8 @@ export default function defineLibrary(sequelize) {
       division: str(255),
       informant: str(255),
       recorder: str(255),
+      // The accession the record came in with.
+      accessionId: fk(),
       acquisitionMethod: enumStr(ACQUISITION_METHODS),
       acquiredFrom: str(255),
       acquisitionDate: dateOnly(),
@@ -212,6 +214,7 @@ export default function defineLibrary(sequelize) {
         { fields: ['shelfId'] },
         { fields: ['unitId'] },
         { fields: ['classId'] },
+        { fields: ['accessionId'] },
         { fields: ['archivalReference'] },
         { fields: ['plaintiff'] },
         { fields: ['defendant'] },

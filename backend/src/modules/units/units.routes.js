@@ -33,6 +33,7 @@ import { idParams, optionalText, requiredText, boolish, uuid } from '../../valid
 import { conflict, notFound, validationError } from '../../utils/errors.js';
 import { audit, diff } from '../../services/audit.service.js';
 import { classListDocx } from './classList.service.js';
+import { nextArchivalReference } from './units.service.js';
 
 const router = Router();
 router.use(authenticate);
@@ -354,21 +355,8 @@ router.get(
   requirePermission('items.catalogue'),
   validate({ params: classParams }),
   async (req, res) => {
-    const cls = await models.RecordClass.findByPk(req.params.classId, {
-      include: [{ model: models.Unit, as: 'unit' }],
-    });
-    if (!cls) throw notFound('Class');
-    const prefix = `${cls.unit.code}/${cls.code}/`;
-    const rows = await models.Item.findAll({
-      where: { archivalReference: { [Op.like]: `${prefix}%` } },
-      attributes: ['archivalReference'],
-      raw: true,
-    });
-    const numbers = rows
-      .map((r) => r.archivalReference.slice(prefix.length))
-      .filter((rest) => /^\d+$/.test(rest))
-      .map(Number);
-    res.json({ data: { reference: `${prefix}${numbers.length ? Math.max(...numbers) + 1 : 1}` } });
+    const { reference } = await nextArchivalReference(req.params.classId);
+    res.json({ data: { reference } });
   },
 );
 

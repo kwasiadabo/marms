@@ -174,4 +174,18 @@ export function applyAssociations(m) {
   belongs(m.ConditionNote, m.Item, 'itemId', 'item');
   has(m.Item, m.ConditionNote, 'itemId', 'conditionNotes');
   userRefs(m.ConditionNote, 'recordedById');
+
+  // Accessions: what was received, from whom, and the records made from it.
+  belongs(m.DepositingBody, m.Unit, 'unitId', 'unit');
+  belongs(m.Accession, m.DepositingBody, 'depositingBodyId', 'depositingBody');
+  has(m.DepositingBody, m.Accession, 'depositingBodyId', 'accessions');
+  belongs(m.Accession, m.Unit, 'unitId', 'unit');
+  userRefs(m.Accession, 'createdById', 'receivedById', 'submittedById', 'decidedById');
+  has(m.Accession, m.AccessionItem, 'accessionId', 'items');
+  belongs(m.AccessionItem, m.Accession, 'accessionId', 'accession');
+  belongs(m.AccessionItem, m.Item, 'itemId', 'item');
+  has(m.Accession, m.AccessionDocument, 'accessionId', 'documents');
+  userRefs(m.AccessionDocument, 'uploadedById');
+  belongs(m.Item, m.Accession, 'accessionId', 'accession');
+  has(m.Accession, m.Item, 'accessionId', 'records');
 }

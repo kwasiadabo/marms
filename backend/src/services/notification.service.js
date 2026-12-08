@@ -39,6 +39,8 @@ export const EVENT_TYPES = [
   'missing.reported',
   'stocktake.completed',
   'searchroom.still_out',
+  'accession.submitted',
+  'accession.decided',
   'system.alert',
 ];
 

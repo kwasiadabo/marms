@@ -8,8 +8,9 @@
  * @author Kwasi Adabo Boakye
  */
 
+import { Op } from 'sequelize';
 import { models } from '../../database/models/index.js';
-import { validationError } from '../../utils/errors.js';
+import { notFound, validationError } from '../../utils/errors.js';
 
 /**
  * Checks a chosen unit.
@@ -35,3 +36,33 @@ export async function assertUnitUsable(unitId, { required = false, transaction }
 }
 
 export const unitInclude = { model: models.Unit, as: 'unit', attributes: ['id', 'code', 'name', 'active'] };
+
+/**
+ * The next free archival reference in a class: the class's prefix (such as "MAG 1/6/") followed by one more than the
+ * highest number in use, or 1 in an empty class.
+ *
+ * @param {string} classId The class.
+ * @param {{ transaction?: import('sequelize').Transaction }} [options]
+ * @returns {Promise<{ prefix: string, next: number, reference: string, recordClass: object }>}
+ * @throws {AppError} 404 when the class does not exist.
+ */
+export async function nextArchivalReference(classId, { transaction } = {}) {
+  const cls = await models.RecordClass.findByPk(classId, {
+    include: [{ model: models.Unit, as: 'unit' }],
+    transaction,
+  });
+  if (!cls) throw notFound('Class');
+  const prefix = `${cls.unit.code}/${cls.code}/`;
+  const rows = await models.Item.findAll({
+    where: { archivalReference: { [Op.like]: `${prefix}%` } },
+    attributes: ['archivalReference'],
+    raw: true,
+    transaction,
+  });
+  const numbers = rows
+    .map((r) => r.archivalReference.slice(prefix.length))
+    .filter((rest) => /^\d+$/.test(rest))
+    .map(Number);
+  const next = numbers.length ? Math.max(...numbers) + 1 : 1;
+  return { prefix, next, reference: `${prefix}${next}`, recordClass: cls };
+}
