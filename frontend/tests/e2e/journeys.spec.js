@@ -3,7 +3,7 @@
  *
  * - a visitor searches the catalogue and reads an open item's scans;
  * - an item goes all the way from registration to the portal: the Archivist registers, catalogues and uploads a
- *   scan, sends it for approval, and the Head Librarian approves it;
+ *   scan, sends it for approval, and the Senior Archivist approves it;
  * - a member books a visit to see it, and the Archivist approves the visit, issues and takes back the item and
  *   completes the visit;
  * - each role sees only its own part of the staff menu.
@@ -77,9 +77,9 @@ test('an item goes from registration to the portal, and a member books a visit t
   await expect(page.getByText('Now awaiting approval')).toBeVisible();
   const itemUrl = page.url();
 
-  // The Head Librarian approves it.
+  // The Senior Archivist approves it.
   await signOut(page);
-  await login(page, 'head.librarian@marms.local');
+  await login(page, 'senior.archivist@marms.local');
   await page.goto(itemUrl);
   await page.getByRole('button', { name: 'Approve and publish' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Approve and publish' }).click();

@@ -19,7 +19,7 @@
     "audit:deps": "npm audit --omit=dev",
     "setup:dev": "node scripts/setup-dev-env.mjs",
     "admin:reset": "node scripts/reset-admin.mjs",
-    "index:import": "node scripts/import-archives-index.mjs",
+    "classlist:import": "node scripts/import-class-list.mjs",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.js\" \"scripts/**/*.mjs\" \"tests/**/*.js\" \"*.config.js\"",
     "format:check": "prettier --check \"src/**/*.js\" \"scripts/**/*.mjs\" \"tests/**/*.js\" \"*.config.js\""

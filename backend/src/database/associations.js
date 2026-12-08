@@ -83,6 +83,10 @@ export function applyAssociations(m) {
   belongs(m.Item, m.Shelf, 'shelfId', 'shelf');
   has(m.Shelf, m.Item, 'shelfId', 'items');
   belongs(m.Item, m.Unit, 'unitId', 'unit');
+  belongs(m.Item, m.RecordClass, 'classId', 'recordClass');
+  has(m.RecordClass, m.Item, 'classId', 'items');
+  belongs(m.RecordClass, m.Unit, 'unitId', 'unit');
+  has(m.Unit, m.RecordClass, 'unitId', 'classes');
   has(m.Unit, m.Item, 'unitId', 'items');
   userRefs(m.Item, 'registeredById', 'cataloguedById', 'submittedById', 'approvedById', 'withdrawnById');
   has(m.Item, m.ItemFile, 'itemId', 'files');

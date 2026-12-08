@@ -8,7 +8,7 @@
  * - An item is registered with its basic details and moves to cataloguing the first time its description is saved.
  * - From cataloguing it is either sent to the Digitisation Officers to be scanned, or sent straight for approval.
  * - When digitisation is finished it goes for approval if the catalogue is complete, otherwise back to cataloguing.
- * - The Head Librarian approves it (it then appears on the public portal) or returns it with a note. By default the
+ * - The Senior Archivist approves it (it then appears on the public portal) or returns it with a note. By default the
  *   person who sent an item for approval cannot approve it themselves.
  * - A published item can be withdrawn from the portal with a reason, and later reopened for cataloguing.
  *
@@ -31,16 +31,17 @@ import { containsPattern, searchWords } from '../../utils/search.js';
 import { openEntryFor } from '../digitisation/digitisation.service.js';
 import { assertUnitUsable, unitInclude } from '../units/units.service.js';
 import { itemWorkflow } from '../../workflows/item.workflow.js';
+import { closedUntilFor, defaultAccessLevel, normaliseReference } from './access.js';
 
 // Fields that must be filled in before an item can be approved for the public portal.
+// Fields that must be filled in before a record can be released into the finding aids.
 export const REQUIRED_FOR_APPROVAL = [
   ['title', 'Title'],
-  ['itemType', 'Type'],
+  ['itemType', 'Kind of record'],
+  ['unitId', 'Record group'],
+  ['archivalReference', 'Archival reference'],
   ['dates', 'Date or year'],
-  ['description', 'Description'],
-  ['extent', 'Extent'],
-  ['language', 'Language'],
-  ['shelfId', 'Shelf location'],
+  ['shelfId', 'Location'],
 ];
 
 /**
@@ -60,9 +61,11 @@ export const FILE_EDIT_STATUSES = ['registered', 'cataloguing', 'digitisation'];
 
 const userAttrs = ['id', 'fullName'];
 const shelfInclude = { model: models.Shelf, as: 'shelf', attributes: ['id', 'name', 'area', 'active'] };
+const classInclude = { model: models.RecordClass, as: 'recordClass', attributes: ['id', 'code', 'title', 'active'] };
 const detailInclude = [
   shelfInclude,
   unitInclude,
+  classInclude,
   { model: models.User, as: 'registeredBy', attributes: userAttrs },
   { model: models.User, as: 'cataloguedBy', attributes: userAttrs },
   { model: models.User, as: 'submittedBy', attributes: userAttrs },
@@ -201,16 +204,21 @@ export async function listItems(query) {
         { callNumber: like },
         { '$shelf.name$': like },
         { '$unit.name$': like },
+        { archivalReference: like },
+        { identifier: like },
+        { plaintiff: like },
+        { defendant: like },
       ],
     });
   }
   if (query.itemType) base.itemType = query.itemType;
   if (query.shelfId) base.shelfId = query.shelfId;
   if (query.unitId) base.unitId = query.unitId;
+  if (query.classId) base.classId = query.classId;
   if (query.accessLevel) base.accessLevel = query.accessLevel;
   if (query.needsDigitisation !== undefined) base.needsDigitisation = query.needsDigitisation;
   const where = query.status ? { ...base, status: query.status } : base;
-  const sortable = ['referenceCode', 'title', 'status', 'yearStart', 'createdAt', 'updatedAt'];
+  const sortable = ['referenceCode', 'archivalReference', 'title', 'status', 'yearStart', 'createdAt', 'updatedAt'];
   const [result, counts] = await Promise.all([
     models.Item.findAndCountAll({
       where,
@@ -226,11 +234,15 @@ export async function listItems(query) {
         'accessLevel',
         'shelfId',
         'unitId',
+        'classId',
+        'archivalReference',
+        'volumes',
+        'closedUntil',
         'needsDigitisation',
         'updatedAt',
         'createdAt',
       ],
-      include: [shelfInclude, unitInclude],
+      include: [shelfInclude, unitInclude, classInclude],
       limit: query.pageSize,
       offset: (query.page - 1) * query.pageSize,
       order: [[sortable.includes(query.sort) ? query.sort : 'updatedAt', query.order === 'asc' ? 'ASC' : 'DESC']],
@@ -281,15 +293,67 @@ async function assertShelfUsable(shelfId, transaction) {
 }
 
 /**
+ * Fills in what the thirty-year rule implies: a record whose access was not chosen is closed while it is under thirty
+ * years old, and a closed record without an opening date opens thirty years after its last date. The archival
+ * reference is written in its standard form.
+ *
+ * @param {object} data Record fields.
+ * @returns {object} The fields with the defaults applied.
+ */
+function withArchivalDefaults(data) {
+  const out = { ...data };
+  if ('archivalReference' in out) out.archivalReference = normaliseReference(out.archivalReference);
+  if (!out.accessLevel) out.accessLevel = defaultAccessLevel(out);
+  if (out.accessLevel === 'closed' && !out.closedUntil) out.closedUntil = closedUntilFor(out);
+  return out;
+}
+
+/**
+ * Checks where a record is placed in the arrangement: its class must belong to its record group, and no other record
+ * may have the same archival reference.
+ *
+ * @param {{ unitId?: string|null, classId?: string|null, archivalReference?: string|null }} data The placement.
+ * @param {{ exceptId?: string, transaction?: import('sequelize').Transaction }} [options]
+ * @returns {Promise<void>}
+ * @throws {AppError} 422 on the classId or archivalReference field.
+ */
+async function assertPlacement(data, { exceptId, transaction } = {}) {
+  if (data.classId) {
+    const cls = await models.RecordClass.findByPk(data.classId, { transaction });
+    if (!cls) throw validationError([{ path: 'classId', message: 'Choose a class from the list' }]);
+    if (data.unitId && cls.unitId !== data.unitId)
+      throw validationError([{ path: 'classId', message: 'This class belongs to another record group' }]);
+    if (!cls.active)
+      throw validationError([{ path: 'classId', message: `Class ${cls.code} has been retired. Choose another.` }]);
+  }
+  if (data.archivalReference) {
+    const clash = await models.Item.findOne({
+      where: { archivalReference: data.archivalReference, ...(exceptId && { id: { [Op.ne]: exceptId } }) },
+      attributes: ['id', 'referenceCode'],
+      transaction,
+    });
+    if (clash)
+      throw validationError([
+        {
+          path: 'archivalReference',
+          message: `${data.archivalReference} is already the reference of ${clash.referenceCode}`,
+        },
+      ]);
+  }
+}
+
+/**
  * Registers a newly arrived item. It receives the next reference code, such as MA/2026/0007.
  *
  * @param {object} data Validated registration details.
  * @param {object} user The principal.
  * @returns {Promise<object>} The new item.
  */
-export async function registerItem(data, user) {
+export async function registerItem(input, user) {
+  const data = withArchivalDefaults(input);
   await assertShelfUsable(data.shelfId);
   await assertUnitUsable(data.unitId, { required: true });
+  await assertPlacement(data);
   const prefix = String((await getSetting('institution.referencePrefix')) || 'MA')
     .replace(/[^A-Za-z0-9-]/g, '')
     .slice(0, 12);
@@ -334,6 +398,22 @@ export async function updateItem(id, { version, ...changes }, user) {
     if (changes.shelfId !== undefined && changes.shelfId !== item.shelfId) await assertShelfUsable(changes.shelfId, t);
     if (changes.unitId !== undefined && changes.unitId !== item.unitId)
       await assertUnitUsable(changes.unitId, { required: true, transaction: t });
+    if ('archivalReference' in changes) changes.archivalReference = normaliseReference(changes.archivalReference);
+    if (
+      changes.classId !== undefined ||
+      changes.unitId !== undefined ||
+      (changes.archivalReference !== undefined && changes.archivalReference !== item.archivalReference)
+    )
+      await assertPlacement(
+        {
+          unitId: changes.unitId !== undefined ? changes.unitId : item.unitId,
+          classId: changes.classId !== undefined ? changes.classId : item.classId,
+          archivalReference: changes.archivalReference !== undefined ? changes.archivalReference : null,
+        },
+        { exceptId: item.id, transaction: t },
+      );
+    const next = { ...item.toJSON(), ...changes };
+    if (next.accessLevel === 'closed' && !next.closedUntil) changes.closedUntil = closedUntilFor(next);
     const before = item.toJSON();
     const fromStatus = item.status;
     if (item.status === 'registered') item.status = itemWorkflow.next(item.status, 'start_cataloguing');

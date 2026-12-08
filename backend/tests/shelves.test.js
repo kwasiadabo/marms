@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';
-import { loginAs, catalogueItem, anon } from './helpers.js';
+import { loginAs, catalogueItem, anon, rec } from './helpers.js';
 
 let archivist;
 let head;
@@ -19,7 +19,7 @@ beforeAll(async () => {
 const uniqueName = (label) => `${label} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 /**
- * Adds a shelf as the Head Librarian.
+ * Adds a shelf as the Senior Archivist.
  *
  * @param {object} [body] Fields to send.
  * @returns {Promise<object>} The new shelf.
@@ -31,7 +31,7 @@ async function addShelf(body = {}) {
 }
 
 describe('managing shelves', () => {
-  it('lets the Head Librarian add, rename and regroup a shelf, and lists it for every staff member', async () => {
+  it('lets the Senior Archivist add, rename and regroup a shelf, and lists it for every staff member', async () => {
     const shelf = await addShelf({ notes: 'Top shelf, by the window' });
     const renamed = uniqueName('Stack Y, shelf');
     const upd = await head.patch(`/api/v1/shelves/${shelf.id}`).send({ name: renamed, area: 'Stack Y' });
@@ -111,7 +111,7 @@ describe("an item's shelf", () => {
 
     const unknown = await archivist
       .post('/api/v1/items')
-      .send({ itemType: 'book', title: 'Nowhere', shelfId: '00000000-0000-4000-8000-000000000000' });
+      .send(await rec({ title: 'Nowhere', shelfId: '00000000-0000-4000-8000-000000000000' }));
     expect(unknown.status).toBe(422);
   });
 });

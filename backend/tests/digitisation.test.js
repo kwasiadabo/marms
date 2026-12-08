@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';
-import { loginAs, catalogueItem, act, pngPage, createActiveUser, anon } from './helpers.js';
+import { loginAs, catalogueItem, act, pngPage, createActiveUser, anon, rec, testUnitId } from './helpers.js';
 import { models } from '../src/database/models/index.js';
 import { storeOcrRun } from '../src/services/ocrReview.service.js';
 
@@ -23,7 +23,7 @@ beforeAll(async () => {
     loginAs('digitisation'),
     loginAs('admin'),
   ]);
-  const second = await createActiveUser('Head2', 'head_librarian');
+  const second = await createActiveUser('Head2', 'senior_archivist');
   head2 = await loginAs(second.email);
 });
 
@@ -51,7 +51,9 @@ async function batchAct(client, id, action, reason) {
  * @returns {Promise<{ project: object, batch: object }>}
  */
 async function plannedBatch() {
-  const p = await head.post('/api/v1/digitisation/projects').send({ title: 'Pamphlets of the 1950s' });
+  const p = await head
+    .post('/api/v1/digitisation/projects')
+    .send({ title: 'Pamphlets of the 1950s', unitId: await testUnitId() });
   expect(p.status).toBe(201);
   expect(
     (await head2.post(`/api/v1/digitisation/projects/${p.body.data.id}/status`).send({ status: 'approved' })).status,
@@ -68,7 +70,9 @@ const entriesOf = async (batchId) => (await head.get(`/api/v1/digitisation/batch
 describe('digitisation projects', () => {
   it('gives projects a code, needs a different person to approve, and plans batches only once approved', async () => {
     expect((await archivist.post('/api/v1/digitisation/projects').send({ title: 'Not allowed' })).status).toBe(403);
-    const p = await head.post('/api/v1/digitisation/projects').send({ title: 'Photograph albums', priority: 'high' });
+    const p = await head
+      .post('/api/v1/digitisation/projects')
+      .send({ title: 'Photograph albums', priority: 'high', unitId: await testUnitId() });
     expect(p.status).toBe(201);
     expect(p.body.data.code).toMatch(/^DP\/\d{4}\/\d{4}$/);
     expect((await head.post(`/api/v1/digitisation/projects/${p.body.data.id}/batches`).send({})).status).toBe(400);
@@ -105,8 +109,8 @@ describe('digitisation batches', () => {
   it('drives its items from capture through quality review to approval or back to cataloguing', async () => {
     const { batch } = await plannedBatch();
     const complete = await catalogueItem(archivist);
-    const incomplete = (await archivist.post('/api/v1/items').send({ itemType: 'letter', title: 'Undescribed letter' }))
-      .body.data;
+    const incomplete = (await archivist.post('/api/v1/items').send(await rec({ title: 'Undescribed letter' }))).body
+      .data;
 
     const add = await digitiser
       .post(`/api/v1/digitisation/batches/${batch.id}/items`)
@@ -191,7 +195,7 @@ describe('digitisation batches', () => {
     ).toBe(403);
     await batchAct(head, batch.id, 'complete');
 
-    // The complete item goes for approval, sent by the operator, so the Head Librarian who completed the batch can
+    // The complete item goes for approval, sent by the operator, so the Senior Archivist who completed the batch can
     // approve it; the incomplete one goes back to cataloguing.
     const done = (await archivist.get(`/api/v1/items/${complete.id}`)).body.data;
     expect(done.status).toBe('awaiting_approval');
@@ -336,7 +340,7 @@ describe('project and batch status changes leave a record', () => {
   });
 
   it('lists the statuses the viewer may move a project to', async () => {
-    const p = await head.post('/api/v1/digitisation/projects').send({ title: 'Maps' });
+    const p = await head.post('/api/v1/digitisation/projects').send({ title: 'Maps', unitId: await testUnitId() });
     const own = await head.get(`/api/v1/digitisation/projects/${p.body.data.id}`);
     expect(own.body.data.availableStatuses).toEqual(['cancelled']);
     const other = await head2.get(`/api/v1/digitisation/projects/${p.body.data.id}`);

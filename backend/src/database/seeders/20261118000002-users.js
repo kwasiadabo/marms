@@ -15,10 +15,15 @@ import { env } from '../../config/env.js';
 import { hashPassword } from '../../modules/auth/auth.service.js';
 
 const DEMO_USERS = [
-  ['head.librarian@marms.local', 'Ama Mensah', 'head_librarian', 'staff'],
+  ['senior.archivist@marms.local', 'Ama Mensah', 'senior_archivist', 'staff'],
   ['archivist@marms.local', 'Kofi Boateng', 'archivist', 'staff'],
   ['digitisation@marms.local', 'Yaw Owusu', 'digitisation_officer', 'staff'],
-  ['member@marms.local', 'Esi Quaye', 'member', 'member'],
+  ['attendant@marms.local', 'Abena Serwaa', 'search_room_attendant', 'staff'],
+  ['cashier@marms.local', 'Kojo Antwi', 'cashier', 'staff'],
+  ['transcriber@marms.local', 'Afia Pokuaa', 'transcriber', 'staff'],
+  ['translator@marms.local', 'Kwabena Agyei', 'translator', 'staff'],
+  ['management@marms.local', 'Adwoa Frimpong', 'management', 'staff'],
+  ['searcher@marms.local', 'Esi Quaye', 'searcher', 'member'],
 ];
 
 /**

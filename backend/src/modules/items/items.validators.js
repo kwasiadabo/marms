@@ -16,6 +16,7 @@ import {
   ACCESS_LEVELS,
   ACQUISITION_METHODS,
   CONDITIONS,
+  CASE_NATURES,
 } from '../../database/models/library.js';
 
 const thisYear = new Date().getUTCFullYear();
@@ -64,7 +65,31 @@ const catalogueFields = {
     .optional()
     .nullable()
     .or(z.literal('').transform(() => null)),
+  classId: uuid
+    .optional()
+    .nullable()
+    .or(z.literal('').transform(() => null)),
+  archivalReference: optionalText(60),
   identifier: optionalText(120),
+  volumes: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .max(100000)
+    .optional()
+    .nullable()
+    .or(z.literal('').transform(() => null)),
+  remarks: optionalText(2000),
+  closedUntil: isoDate,
+  court: optionalText(60),
+  caseNumber: optionalText(60),
+  plaintiff: optionalText(500),
+  defendant: optionalText(500),
+  caseNature: optionalChoice(CASE_NATURES),
+  stool: optionalText(255),
+  division: optionalText(255),
+  informant: optionalText(255),
+  recorder: optionalText(255),
   acquisitionMethod: optionalChoice(ACQUISITION_METHODS),
   acquiredFrom: optionalText(255),
   acquisitionDate: isoDate,
@@ -89,7 +114,8 @@ const yearsMessage = { message: 'The end year cannot be before the start year', 
 export const registerSchema = z
   .object({
     ...catalogueFields,
-    accessLevel: catalogueFields.accessLevel.default('description_only'),
+    // Left out, the thirty-year rule decides: closed while the record is under thirty years old, otherwise open.
+    accessLevel: catalogueFields.accessLevel.optional(),
     copiesAllowed: catalogueFields.copiesAllowed.default(true),
     needsDigitisation: catalogueFields.needsDigitisation.default(false),
   })
@@ -120,6 +146,7 @@ export const listQuery = paginationSchema.extend({
   needsDigitisation: boolish.optional(),
   shelfId: uuid.optional(),
   unitId: uuid.optional(),
+  classId: uuid.optional(),
 });
 
 export const fileUpdateSchema = z

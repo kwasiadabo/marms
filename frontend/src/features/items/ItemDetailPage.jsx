@@ -495,7 +495,7 @@ export default function ItemDetailPage() {
           ? 'The item is staff only, so it will not appear on the public portal.'
           : 'The description will appear on the public portal; the scans will not.',
     send_to_digitisation: 'The Digitisation Officers will be told the item is ready to scan.',
-    submit_for_approval: 'The Head Librarian will be asked to approve it.',
+    submit_for_approval: 'The Senior Archivist will be asked to approve it.',
     finish_digitisation: item.missing.length
       ? 'The catalogue is not complete yet, so the item will go back for cataloguing.'
       : 'The item will go for approval.',

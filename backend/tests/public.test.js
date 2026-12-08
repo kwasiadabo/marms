@@ -72,13 +72,13 @@ describe('search', () => {
     const res = await anon().get(`/api/v1/public/items?q=${encodeURIComponent(`congress ${word}`)}`);
     expect(res.status).toBe(200);
     expect(res.body.data.map((r) => r.id)).toContain(item.id);
-    expect(res.body.meta.typeCounts.book).toBeGreaterThan(0);
+    expect(res.body.meta.typeCounts.file).toBeGreaterThan(0);
   });
 
   it('finds words inside the OCR text of open scans only', async () => {
     const word = uniq('ocrword').toLowerCase();
     const open = await publishedWithScan('open', `the minutes mention ${word} twice`);
-    const closed = await publishedWithScan('description_only', `also mentions ${word}`);
+    const closed = await publishedWithScan('restricted', `also mentions ${word}`);
     const ids = (await anon().get(`/api/v1/public/items?q=${word}`)).body.data.map((r) => r.id);
     expect(ids).toContain(open.item.id);
     expect(ids).not.toContain(closed.item.id);
@@ -91,9 +91,9 @@ describe('search', () => {
   });
 
   it('filters by type, years and scans', async () => {
-    const res = await anon().get('/api/v1/public/items?itemType=book&yearFrom=1950&yearTo=1970&hasScans=true');
+    const res = await anon().get('/api/v1/public/items?itemType=file&yearFrom=1950&yearTo=1970&hasScans=true');
     expect(res.status).toBe(200);
-    expect(res.body.data.every((r) => r.itemType === 'book' && r.scanCount > 0)).toBe(true);
+    expect(res.body.data.every((r) => r.itemType === 'file' && r.scanCount > 0)).toBe(true);
   });
 
   it('summarises the collection for the home page', async () => {

@@ -25,7 +25,7 @@ let secondItem;
 const daysAhead = (days) => new Date(Date.now() + days * 86400_000).toISOString().slice(0, 10);
 
 beforeAll(async () => {
-  [archivist, head, member] = await Promise.all([loginAs('archivist'), loginAs('head'), loginAs('member')]);
+  [archivist, head, member] = await Promise.all([loginAs('archivist'), loginAs('head'), loginAs('searcher')]);
   openItem = await publishedItem(archivist, head, { accessLevel: 'open' });
   secondItem = await publishedItem(archivist, head);
 });
@@ -150,7 +150,7 @@ describe('enquiries', () => {
     expect(body.data.availableActions).not.toContain('approve');
     await archivist
       .post(`/api/v1/requests/${id}/messages`)
-      .send({ body: 'Check with the Head Librarian', internal: true });
+      .send({ body: 'Check with the Senior Archivist', internal: true });
     expect((await member.post(`/api/v1/requests/${id}/messages`).send({ body: 'Hello', internal: true })).status).toBe(
       403,
     );

@@ -28,7 +28,7 @@ export const useAuth = create((set, get) => ({
 
 /**
  * Tells whether a user should see the staff interface: a staff account holding at least one staff permission.
- * Library members use the public portal and their own requests page instead.
+ * Searchers use the public portal and their own requests page instead.
  *
  * @param {object|null} user The signed-in user.
  * @returns {boolean}

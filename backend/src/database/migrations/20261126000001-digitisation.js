@@ -31,10 +31,10 @@ const NEW_MODELS = [
 ];
 
 const GRANTS = {
-  'digitisation.manage': ['head_librarian'],
+  'digitisation.manage': ['senior_archivist'],
   'digitisation.capture': ['digitisation_officer'],
-  'digitisation.qa': ['head_librarian', 'digitisation_officer', 'archivist'],
-  'ocr.review': ['head_librarian', 'digitisation_officer', 'archivist'],
+  'digitisation.qa': ['senior_archivist', 'digitisation_officer', 'archivist'],
+  'ocr.review': ['senior_archivist', 'digitisation_officer', 'archivist'],
 };
 const DESCRIPTIONS = {
   'digitisation.manage': 'Propose and approve digitisation projects, plan batches, and complete or fail them',

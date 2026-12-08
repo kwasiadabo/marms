@@ -10,7 +10,7 @@
 import { inflateRawSync } from 'node:zlib';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { models } from '../src/database/models/index.js';
-import { loginAs, uniq, testShelfId } from './helpers.js';
+import { loginAs, uniq, rec } from './helpers.js';
 
 let admin;
 let head;
@@ -29,7 +29,8 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (!made.length) return;
-  await models.Item.update({ unitId: null }, { where: { unitId: made } });
+  await models.Item.update({ unitId: null, classId: null }, { where: { unitId: made } });
+  await models.RecordClass.destroy({ where: { unitId: made } });
   await models.DigitisationProject.update({ unitId: null }, { where: { unitId: made } });
   await models.Unit.destroy({ where: { id: made } });
 });
@@ -50,7 +51,7 @@ async function addUnit(client = head, body = {}) {
 }
 
 describe('setting up units', () => {
-  it('lets the Administrator and the Head Librarian add units, and lists them for staff', async () => {
+  it('lets the Administrator and the Senior Archivist add units, and lists them for staff', async () => {
     const a = await addUnit(admin, { description: 'Rare books and manuscripts' });
     const h = await addUnit(head);
     expect(a.code).toBe(a.code.toUpperCase());
@@ -65,7 +66,7 @@ describe('setting up units', () => {
     expect((await digitiser.post('/api/v1/units').send({ code: 'NOPE', name: 'Not allowed' })).status).toBe(403);
   });
 
-  it('refuses a duplicate name or code, and a code with spaces', async () => {
+  it('refuses a duplicate name or code, and a code with other characters', async () => {
     const u = await addUnit();
     const byName = await head.post('/api/v1/units').send({ code: uniq('x').slice(-10), name: u.name.toUpperCase() });
     expect(byName.status).toBe(422);
@@ -73,17 +74,17 @@ describe('setting up units', () => {
     const byCode = await head.post('/api/v1/units').send({ code: u.code.toLowerCase(), name: uniq('Other') });
     expect(byCode.status).toBe(422);
     expect(byCode.body.error.details[0]).toMatchObject({ path: 'code' });
-    expect((await head.post('/api/v1/units').send({ code: 'A B', name: uniq('Spaced') })).status).toBe(422);
+    expect((await head.post('/api/v1/units').send({ code: 'A!B', name: uniq('Odd') })).status).toBe(422);
   });
 });
 
 describe('the unit of an item', () => {
   it('requires a unit for a new item once units exist, and filters items by unit', async () => {
     const u = await addUnit();
-    const without = await archivist.post('/api/v1/items').send({ itemType: 'book', title: 'No unit' });
+    const without = await archivist.post('/api/v1/items').send(await rec({ title: 'No unit', unitId: null }));
     expect(without.status).toBe(422);
     expect(without.body.error.details[0]).toMatchObject({ path: 'unitId' });
-    const reg = await archivist.post('/api/v1/items').send({ itemType: 'book', title: 'In a unit', unitId: u.id });
+    const reg = await archivist.post('/api/v1/items').send(await rec({ title: 'In a unit', unitId: u.id }));
     expect(reg.status).toBe(201);
     const detail = await archivist.get(`/api/v1/items/${reg.body.data.id}`);
     expect(detail.body.data.unit).toMatchObject({ id: u.id, name: u.name });
@@ -95,7 +96,7 @@ describe('the unit of an item', () => {
   it('keeps a retired unit on its items but offers it no longer, and will not delete a unit in use', async () => {
     const u = await addUnit();
     const other = await addUnit();
-    const reg = await archivist.post('/api/v1/items').send({ itemType: 'book', title: 'Retired unit', unitId: u.id });
+    const reg = await archivist.post('/api/v1/items').send(await rec({ title: 'Retired unit', unitId: u.id }));
     expect((await head.delete(`/api/v1/units/${u.id}`)).status).toBe(409);
     expect((await head.patch(`/api/v1/units/${u.id}`).send({ active: false })).status).toBe(200);
     expect((await archivist.get('/api/v1/units')).body.data.some((x) => x.id === u.id)).toBe(false);
@@ -104,9 +105,7 @@ describe('the unit of an item', () => {
     // Saving other changes keeps the retired unit; choosing it again is refused.
     const keep = await archivist.patch(`/api/v1/items/${item.id}`).send({ version: item.version, extent: '2 vols' });
     expect(keep.status).toBe(200);
-    const again = await archivist
-      .post('/api/v1/items')
-      .send({ itemType: 'book', title: 'Retired again', unitId: u.id });
+    const again = await archivist.post('/api/v1/items').send(await rec({ title: 'Retired again', unitId: u.id }));
     expect(again.status).toBe(422);
     const moved = await archivist
       .patch(`/api/v1/items/${item.id}`)
@@ -160,7 +159,7 @@ function unzipEntry(buf, wanted) {
 }
 
 /**
- * Downloads the archives index and returns the text of its body, paragraph by paragraph.
+ * Downloads the class list and returns the text of its body, paragraph by paragraph.
  *
  * @param {object} client Logged-in client.
  * @param {object} [query] Query string.
@@ -168,7 +167,7 @@ function unzipEntry(buf, wanted) {
  */
 async function downloadIndex(client, query = {}) {
   const res = await client
-    .get('/api/v1/units/archives-index')
+    .get('/api/v1/units/class-list')
     .query(query)
     .buffer(true)
     .parse((r, cb) => {
@@ -185,40 +184,124 @@ async function downloadIndex(client, query = {}) {
   return { res, text };
 }
 
-describe('the archives index', () => {
-  it('lists the items of each unit shelf by shelf, numbered within the unit, as a Word document', async () => {
-    const a = await addUnit(head, { name: `Aardvark Papers ${uniq('n')}` });
-    const b = await addUnit(head);
-    const shelfId = await testShelfId();
-    const add = (unitId, title, identifier, extra = {}) =>
-      archivist.post('/api/v1/items').send({ itemType: 'letter', title, identifier, unitId, shelfId, ...extra });
-    await add(a.id, 'First letter', 'AP/1', { yearStart: 1958, yearEnd: 1960, condition: 'fragile' });
-    await add(a.id, 'Second letter', 'AP/2', { dateExpression: '1961' });
-    await add(b.id, 'Other unit item', 'OU/1');
-
-    const { res, text } = await downloadIndex(digitiser);
+describe('record groups and classes', () => {
+  it('shows a record group with its classes in reference order, as set up from the published lists', async () => {
+    const mag2 = await models.Unit.findOne({ where: { code: 'MAG 2' } });
+    const res = await archivist.get(`/api/v1/units/${mag2.id}`);
     expect(res.status).toBe(200);
-    expect(res.headers['content-type']).toContain('wordprocessingml');
-    expect(res.headers['content-disposition']).toMatch(/archives-index-\d{4}\.docx/);
-    expect(text).toContain('ARCHIVES INDEX');
-    expect(text).toContain(a.name.toUpperCase());
-    expect(text).toContain(b.name.toUpperCase());
-    // Former reference numbers in order, the shelf and the unit's range on the first row only.
-    const section = text.slice(text.indexOf(a.name.toUpperCase()));
-    expect(section.indexOf('AP/1')).toBeLessThan(section.indexOf('AP/2'));
-    expect(section).toContain(`${a.code}  1 - 2`);
-    expect(section).toContain('1958-1960');
-    expect(section).toContain('Fragile');
-    expect(section).toContain('Test shelf');
-
-    const one = await downloadIndex(digitiser, { unitId: b.id });
-    expect(one.res.headers['content-disposition']).toContain(`archives-index-${b.code}-`);
-    expect(one.text).toContain('Other unit item');
-    expect(one.text).not.toContain('First letter');
+    expect(res.body.data.classes.map((c) => c.reference)).toEqual([
+      'MAG 2/1',
+      'MAG 2/2',
+      'MAG 2/2/1',
+      'MAG 2/2/2',
+      'MAG 2/2/3',
+      'MAG 2/3',
+      'MAG 2/4',
+      'MAG 2/5',
+    ]);
   });
 
-  it('is refused to members of the public', async () => {
-    const member = await loginAs('member');
-    expect((await member.get('/api/v1/units/archives-index')).status).toBe(403);
+  it('adds classes, refuses a duplicate code, and suggests the next reference in a class', async () => {
+    const u = await addUnit(head, { code: `MAG T${uniq('').slice(-4)}`.toUpperCase() });
+    const cls = await head
+      .post(`/api/v1/units/${u.id}/classes`)
+      .send({ code: '6', title: 'Land and Boundary Disputes' });
+    expect(cls.status).toBe(201);
+    expect(cls.body.data.reference).toBe(`${u.code}/6`);
+    expect((await head.post(`/api/v1/units/${u.id}/classes`).send({ code: '6', title: 'Again' })).status).toBe(422);
+    expect((await archivist.post(`/api/v1/units/${u.id}/classes`).send({ code: '7', title: 'No' })).status).toBe(403);
+
+    let next = await archivist.get(`/api/v1/units/classes/${cls.body.data.id}/next-reference`);
+    expect(next.body.data.reference).toBe(`${u.code}/6/1`);
+    const reg = await archivist.post('/api/v1/items').send({
+      itemType: 'file',
+      title: 'Boundary papers',
+      unitId: u.id,
+      classId: cls.body.data.id,
+      archivalReference: `${u.code.toLowerCase()} / 6 / 4`,
+    });
+    expect(reg.status).toBe(201);
+    expect(reg.body.data.archivalReference).toBe(`${u.code}/6/4`);
+    next = await archivist.get(`/api/v1/units/classes/${cls.body.data.id}/next-reference`);
+    expect(next.body.data.reference).toBe(`${u.code}/6/5`);
+
+    // The same reference twice, or a class from another group, is refused.
+    const dup = await archivist
+      .post('/api/v1/items')
+      .send({ itemType: 'file', title: 'Copy', unitId: u.id, archivalReference: `${u.code}/6/4` });
+    expect(dup.status).toBe(422);
+    expect(dup.body.error.details[0]).toMatchObject({ path: 'archivalReference' });
+    const mag2 = await models.Unit.findOne({ where: { code: 'MAG 2' } });
+    const wrong = await archivist
+      .post('/api/v1/items')
+      .send({ itemType: 'file', title: 'Wrong', unitId: mag2.id, classId: cls.body.data.id });
+    expect(wrong.status).toBe(422);
+    expect(wrong.body.error.details[0]).toMatchObject({ path: 'classId' });
+    expect((await head.delete(`/api/v1/units/classes/${cls.body.data.id}`)).status).toBe(409);
+  });
+});
+
+describe('the thirty-year rule', () => {
+  it('closes a record under thirty years old until thirty years after its last date, and opens older ones', async () => {
+    const u = await addUnit();
+    const recent = await archivist
+      .post('/api/v1/items')
+      .send({ itemType: 'minute_book', title: 'Recent minutes', unitId: u.id, yearStart: 2001, yearEnd: 2003 });
+    expect(recent.body.data).toMatchObject({ accessLevel: 'closed', closedUntil: '2034-01-01' });
+    const old = await archivist
+      .post('/api/v1/items')
+      .send({ itemType: 'file', title: 'Old file', unitId: u.id, yearStart: 1946 });
+    expect(old.body.data).toMatchObject({ accessLevel: 'open', closedUntil: null });
+    const chosen = await archivist
+      .post('/api/v1/items')
+      .send({ itemType: 'file', title: 'Restricted file', unitId: u.id, yearStart: 1950, accessLevel: 'restricted' });
+    expect(chosen.body.data.accessLevel).toBe('restricted');
+  });
+});
+
+describe('the class list', () => {
+  it('lists each record group class by class, in reference order, with access, as a Word document', async () => {
+    const u = await addUnit(head, { name: `Aardvark Council ${uniq('n')}` });
+    const c1 = (
+      await head
+        .post(`/api/v1/units/${u.id}/classes`)
+        .send({ code: '2', title: 'Native Affairs', dateRange: '1935-59' })
+    ).body.data;
+    const c2 = (await head.post(`/api/v1/units/${u.id}/classes`).send({ code: '10', title: 'Reports' })).body.data;
+    const add = (fields) => archivist.post('/api/v1/items').send({ itemType: 'file', unitId: u.id, ...fields });
+    await add({ title: 'Tenth report', classId: c2.id, archivalReference: `${u.code}/10/1`, yearStart: 1950 });
+    await add({
+      title: 'Second native affairs file',
+      classId: c1.id,
+      archivalReference: `${u.code}/2/10`,
+      yearStart: 1946,
+      volumes: 3,
+      identifier: '0079',
+    });
+    await add({
+      title: 'First native affairs file',
+      classId: c1.id,
+      archivalReference: `${u.code}/2/2`,
+      yearStart: 1945,
+      accessLevel: 'restricted',
+    });
+
+    const { res, text } = await downloadIndex(digitiser, { unitId: u.id });
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('wordprocessingml');
+    expect(text).toContain('CLASS LIST');
+    expect(text).toContain(`RECORD GROUP ${u.code}`);
+    expect(text).toContain(`${u.code}/2  Native Affairs, 1935-59`);
+    // Classes and records in reference order: 2 before 10, 2/2 before 2/10.
+    expect(text.indexOf(`${u.code}/2  Native`)).toBeLessThan(text.indexOf(`${u.code}/10  Reports`));
+    expect(text.indexOf(`${u.code}/2/2\n`)).toBeLessThan(text.indexOf(`${u.code}/2/10\n`));
+    expect(text).toContain('Former ref. 0079');
+    expect(text).toContain('Restricted');
+    expect(text).toContain('Not yet released');
+  });
+
+  it('is refused to searchers', async () => {
+    const searcher = await loginAs('searcher');
+    expect((await searcher.get('/api/v1/units/class-list')).status).toBe(403);
   });
 });

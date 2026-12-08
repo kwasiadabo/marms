@@ -5,7 +5,7 @@
  *   from this list instead of typing it, so the same shelf is always written the same way. Shelves are grouped by
  *   area (a room or a run of stacks) and retired rather than deleted once items have been placed on them.
  * - A Unit is one of the library's units (sections or departments, such as a special collection). Every item and
- *   digitisation project belongs to one. The Administrator and Head Librarian set them up; a unit in use is retired
+ *   digitisation project belongs to one. The Administrator and Senior Archivist set them up; a unit in use is retired
  *   rather than deleted.
  * - An Item is one physical holding of the Manhyia Archives (a book, pamphlet, manuscript, photograph and so on) with
  *   its catalogue description, shelf location and access level. It moves through a short workflow: registered,
@@ -33,22 +33,47 @@ export const ITEM_STATUSES = [
   'published',
   'withdrawn',
 ];
+// Kinds of record held by the Manhyia Archives.
 export const ITEM_TYPES = [
-  'book',
-  'pamphlet',
-  'manuscript',
-  'letter',
+  'file',
+  'volume',
+  'court_docket',
+  'record_book',
+  'minute_book',
+  'correspondence',
+  'stool_history',
+  'account_book',
+  'report',
+  'map_plan',
   'photograph',
-  'map',
+  'publication',
   'newspaper',
-  'periodical',
-  'poster',
-  'audio_visual',
+  'recording',
   'other',
 ];
-// open: description and scans are public; description_only: the description is public and copies can be requested;
-// staff_only: hidden from the public portal.
-export const ACCESS_LEVELS = ['open', 'description_only', 'staff_only'];
+// Access to a record:
+// - open: described in the public finding aids, produced in the search room, and its digitised images are shown to
+//   registered searchers with a valid ticket or pass;
+// - closed: described publicly but not produced or shown until `closedUntil` (by default thirty years after the
+//   record's last date), after which it is treated as open;
+// - restricted: described publicly, but each production or viewing needs the Archivist's approval;
+// - staff_only: not in the public finding aids at all.
+export const ACCESS_LEVELS = ['open', 'closed', 'restricted', 'staff_only'];
+// The nature of a case in a court docket or record book.
+export const CASE_NATURES = [
+  'land',
+  'cocoa_farm',
+  'debt',
+  'trespass',
+  'inheritance',
+  'marriage',
+  'adultery',
+  'defamation',
+  'chieftaincy',
+  'stool_property',
+  'assault',
+  'other',
+];
 export const ACQUISITION_METHODS = ['purchase', 'donation', 'deposit', 'exchange', 'transfer', 'unknown'];
 export const CONDITIONS = ['good', 'fair', 'poor', 'fragile'];
 
@@ -97,13 +122,29 @@ export default function defineLibrary(sequelize) {
     },
   );
 
+  // A class (or sub-class) within a record group, such as MAG 1/6 "Land and Boundary Disputes". `code` is the part
+  // of the reference after the group's code ("6", or "2/1" for a sub-class).
+  const RecordClass = sequelize.define(
+    'RecordClass',
+    {
+      id: pk(),
+      unitId: fk(false),
+      code: req(40),
+      title: req(500),
+      dateRange: str(60),
+      notes: str(2000),
+      active: bool(true),
+    },
+    { tableName: 'RecordClasses', indexes: [{ unique: true, fields: ['unitId', 'code'] }] },
+  );
+
   const Item = sequelize.define(
     'Item',
     {
       id: pk(),
       referenceCode: req(40),
       status: status(ITEM_STATUSES, 'registered'),
-      itemType: status(ITEM_TYPES, 'book'),
+      itemType: status(ITEM_TYPES, 'file'),
       title: req(1000),
       creator: str(500),
       publisher: str(500),
@@ -119,13 +160,31 @@ export default function defineLibrary(sequelize) {
       callNumber: str(120),
       shelfId: fk(),
       unitId: fk(),
+      classId: fk(),
+      // The archival reference, such as "MAG 1/6/23": record group, class, then the record's number in the class.
+      archivalReference: str(60),
+      // The former reference written on the record, such as "(0079)" or "No. 26/30-32".
       identifier: str(120),
+      volumes: int(),
+      remarks: str(2000),
+      closedUntil: dateOnly(),
+      // Court dockets and record books.
+      court: str(60),
+      caseNumber: str(60),
+      plaintiff: str(500),
+      defendant: str(500),
+      caseNature: enumStr(CASE_NATURES),
+      // Stool histories.
+      stool: str(255),
+      division: str(255),
+      informant: str(255),
+      recorder: str(255),
       acquisitionMethod: enumStr(ACQUISITION_METHODS),
       acquiredFrom: str(255),
       acquisitionDate: dateOnly(),
       acquisitionNote: str(2000),
       rightsStatement: str(1000),
-      accessLevel: status(ACCESS_LEVELS, 'description_only'),
+      accessLevel: status(ACCESS_LEVELS, 'open'),
       copiesAllowed: bool(true),
       needsDigitisation: bool(false),
       internalNotes: str(4000),
@@ -149,6 +208,11 @@ export default function defineLibrary(sequelize) {
         { fields: ['accessLevel'] },
         { fields: ['yearStart'] },
         { fields: ['shelfId'] },
+        { fields: ['unitId'] },
+        { fields: ['classId'] },
+        { fields: ['archivalReference'] },
+        { fields: ['plaintiff'] },
+        { fields: ['defendant'] },
       ],
     },
   );
@@ -270,5 +334,5 @@ export default function defineLibrary(sequelize) {
     { updatedAt: false, indexes: [{ fields: ['requestId', 'createdAt'] }] },
   );
 
-  return { Unit, Shelf, Item, ItemFile, ItemEvent, Request, RequestItem, RequestMessage };
+  return { Unit, RecordClass, Shelf, Item, ItemFile, ItemEvent, Request, RequestItem, RequestMessage };
 }

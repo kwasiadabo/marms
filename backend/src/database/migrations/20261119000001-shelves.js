@@ -5,7 +5,7 @@
  * - Replaces the free-text Items.shelfLocation with Items.shelfId, a reference to a shelf. Every distinct shelf
  *   location already typed in becomes a shelf (spaces trimmed; spellings that differ only in capital letters become
  *   one shelf), and each item is linked to it before the old column is dropped.
- * - Grants the new "shelves.manage" permission to the Administrator and Head Librarian roles of an existing
+ * - Grants the new "shelves.manage" permission to the Administrator and Senior Archivist roles of an existing
  *   database. (On a new database the roles seeder grants it.)
  *
  * The baseline migration builds tables from the current models, so on a new database the Shelves table and the
@@ -94,7 +94,7 @@ export async function up({ queryInterface: qi }) {
       INSERT INTO RolePermissions (id, roleId, permissionId, createdAt, updatedAt)
       SELECT NEWID(), r.id, p.id, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET()
       FROM Roles r CROSS JOIN Permissions p
-      WHERE r.code IN ('administrator', 'head_librarian') AND p.code = 'shelves.manage'
+      WHERE r.code IN ('administrator', 'senior_archivist') AND p.code = 'shelves.manage'
         AND NOT EXISTS (SELECT 1 FROM RolePermissions rp WHERE rp.roleId = r.id AND rp.permissionId = p.id)`);
   }
 }

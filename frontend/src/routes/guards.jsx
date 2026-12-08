@@ -37,7 +37,7 @@ function signInPath(location) {
 }
 
 /**
- * Shows the staff interface only to staff. Library members are sent to their own area, and staff who must change a
+ * Shows the staff interface only to staff. Searchers are sent to their own area, and staff who must change a
  * temporary password are sent to the password page first.
  *
  * @param {object} props

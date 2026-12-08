@@ -192,7 +192,7 @@ export default function UsersPage() {
           <Field label="Account type">
             <Select value={f.userType} onChange={(e) => setF({ ...f, userType: e.target.value })}>
               <option value="staff">Staff</option>
-              <option value="member">Library member</option>
+              <option value="member">Searcher</option>
             </Select>
           </Field>
           <div className="sm:col-span-2">

@@ -7,7 +7,17 @@
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';
-import { loginAs, catalogueItem, act, publishedItem, pngPage, createActiveUser, anon, COMPLETE } from './helpers.js';
+import {
+  loginAs,
+  catalogueItem,
+  act,
+  publishedItem,
+  pngPage,
+  createActiveUser,
+  anon,
+  COMPLETE,
+  rec,
+} from './helpers.js';
 import { models } from '../src/database/models/index.js';
 
 let archivist;
@@ -30,18 +40,18 @@ const upload = async (client, id) =>
 
 describe('registering and cataloguing', () => {
   it('registers an item with the next reference code and records it in the history', async () => {
-    const res = await archivist.post('/api/v1/items').send({ itemType: 'pamphlet', title: 'Registered pamphlet' });
+    const res = await archivist.post('/api/v1/items').send(await rec({ title: 'Registered pamphlet' }));
     expect(res.status).toBe(201);
     expect(res.body.data.referenceCode).toMatch(/^MA\/\d{4}\/\d{4}$/);
     expect(res.body.data.status).toBe('registered');
     expect(res.body.data.events.map((e) => e.action)).toContain('registered');
-    const next = await archivist.post('/api/v1/items').send({ itemType: 'book', title: 'Another' });
+    const next = await archivist.post('/api/v1/items').send(await rec({ title: 'Another' }));
     const n = (code) => Number(code.split('/')[2]);
     expect(n(next.body.data.referenceCode)).toBe(n(res.body.data.referenceCode) + 1);
   });
 
   it('moves to cataloguing on the first save and refuses a save based on an old version', async () => {
-    const reg = await archivist.post('/api/v1/items').send({ itemType: 'book', title: 'Versioned' });
+    const reg = await archivist.post('/api/v1/items').send(await rec({ title: 'Versioned' }));
     const first = await archivist
       .patch(`/api/v1/items/${reg.body.data.id}`)
       .send({ version: reg.body.data.version, extent: '1 vol' });
@@ -56,14 +66,14 @@ describe('registering and cataloguing', () => {
   it('refuses an end year before the start year', async () => {
     const res = await archivist
       .post('/api/v1/items')
-      .send({ itemType: 'book', title: 'Bad years', yearStart: 1970, yearEnd: 1960 });
+      .send(await rec({ title: 'Bad years', yearStart: 1970, yearEnd: 1960 }));
     expect(res.status).toBe(422);
   });
 
   it('lists the missing required fields and refuses to send an incomplete item for approval', async () => {
-    const reg = await archivist.post('/api/v1/items').send({ itemType: 'book', title: 'Incomplete' });
+    const reg = await archivist.post('/api/v1/items').send(await rec({ title: 'Incomplete' }));
     expect(reg.body.data.missing.map((m) => m.field)).toEqual(
-      expect.arrayContaining(['dates', 'description', 'extent', 'language', 'shelfId']),
+      expect.arrayContaining(['archivalReference', 'dates', 'shelfId']),
     );
     const res = await archivist
       .post(`/api/v1/items/${reg.body.data.id}/transition`)
@@ -77,7 +87,7 @@ describe('registering and cataloguing', () => {
     expect(
       (await digitiser.patch(`/api/v1/items/${item.id}`).send({ version: item.version, extent: 'x' })).status,
     ).toBe(403);
-    expect((await digitiser.post('/api/v1/items').send({ itemType: 'book', title: 'No' })).status).toBe(403);
+    expect((await digitiser.post('/api/v1/items').send(await rec({ title: 'No' }))).status).toBe(403);
     expect(
       (await digitiser.post(`/api/v1/items/${item.id}/transition`).send({ action: 'submit_for_approval' })).status,
     ).toBe(403);
@@ -85,7 +95,7 @@ describe('registering and cataloguing', () => {
 });
 
 describe('approval', () => {
-  it('lets the Head Librarian approve, and publishes the item', async () => {
+  it('lets the Senior Archivist approve, and publishes the item', async () => {
     const item = await catalogueItem(archivist);
     const sent = await act(archivist, item.id, 'submit_for_approval');
     expect(sent.status).toBe('awaiting_approval');
@@ -105,7 +115,7 @@ describe('approval', () => {
     const res = await head.post(`/api/v1/items/${item.id}/transition`).send({ action: 'approve' });
     expect(res.status).toBe(403);
     expect(res.body.error.message).toMatch(/Another person/);
-    const second = await createActiveUser('head2', 'head_librarian');
+    const second = await createActiveUser('head2', 'senior_archivist');
     const other = await loginAs(second.email);
     expect((await act(other, item.id, 'approve')).status).toBe('published');
   });
@@ -168,7 +178,7 @@ describe('digitisation and scans', () => {
   });
 
   it('sends an item whose catalogue is incomplete back to cataloguing when digitisation finishes', async () => {
-    const reg = await archivist.post('/api/v1/items').send({ itemType: 'letter', title: 'Scan first' });
+    const reg = await archivist.post('/api/v1/items').send(await rec({ title: 'Scan first' }));
     await act(archivist, reg.body.data.id, 'send_to_digitisation');
     await upload(digitiser, reg.body.data.id);
     const done = await act(digitiser, reg.body.data.id, 'finish_digitisation');
@@ -192,7 +202,7 @@ describe('digitisation and scans', () => {
   });
 
   it('serves the scan to staff, keeps it from the public unless the item is open, and saves its label', async () => {
-    const item = await catalogueItem(archivist, { accessLevel: 'description_only' });
+    const item = await catalogueItem(archivist, { accessLevel: 'restricted' });
     await upload(archivist, item.id);
     const file = (await archivist.get(`/api/v1/items/${item.id}`)).body.data.files[0];
     const view = await archivist.get(`/api/v1/items/${item.id}/files/${file.id}/view`);
@@ -250,7 +260,7 @@ describe('staff lists', () => {
   });
 
   it('is closed to members of the public', async () => {
-    const member = await loginAs('member');
+    const member = await loginAs('searcher');
     expect((await member.get('/api/v1/items')).status).toBe(403);
   });
 });

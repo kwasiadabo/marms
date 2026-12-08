@@ -4,7 +4,7 @@
  * - Creates the Units table (code, name, description, active) with unique names and codes.
  * - Adds Items.unitId and DigitisationProjects.unitId, references to a unit. Existing records have no unit until
  *   staff choose one; once a unit is set up, new items and projects must name theirs.
- * - Adds the "units.manage" permission and grants it to the Administrator and Head Librarian roles of an existing
+ * - Adds the "units.manage" permission and grants it to the Administrator and Senior Archivist roles of an existing
  *   database. (On a new database the roles seeder grants it.)
  *
  * The baseline migration builds tables from the current models, so on a new database the table and columns already
@@ -82,7 +82,7 @@ export async function up({ queryInterface: qi }) {
       INSERT INTO RolePermissions (id, roleId, permissionId, createdAt, updatedAt)
       SELECT NEWID(), r.id, p.id, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET()
       FROM Roles r CROSS JOIN Permissions p
-      WHERE r.code IN ('administrator', 'head_librarian') AND p.code = 'units.manage'
+      WHERE r.code IN ('administrator', 'senior_archivist') AND p.code = 'units.manage'
         AND NOT EXISTS (SELECT 1 FROM RolePermissions rp WHERE rp.roleId = r.id AND rp.permissionId = p.id)`);
   }
 }

@@ -1,6 +1,6 @@
 /**
  * Units page: the library's units (sections or departments) that items and digitisation projects belong to. Those
- * who manage units (the Administrator and the Head Librarian) add them, rename or recode them, retire units no longer
+ * who manage units (the Administrator and the Senior Archivist) add them, rename or recode them, retire units no longer
  * in use (they disappear from the dropdowns, but records already in them keep them) and delete units nothing has
  * ever belonged to.
  *

@@ -15,10 +15,15 @@ export const PASSWORD = 'ChangeMe!2026';
 
 export const USERS = {
   admin: 'admin@marms.local',
-  head: 'head.librarian@marms.local',
+  head: 'senior.archivist@marms.local',
   archivist: 'archivist@marms.local',
   digitisation: 'digitisation@marms.local',
-  member: 'member@marms.local',
+  attendant: 'attendant@marms.local',
+  cashier: 'cashier@marms.local',
+  transcriber: 'transcriber@marms.local',
+  translator: 'translator@marms.local',
+  management: 'management@marms.local',
+  searcher: 'searcher@marms.local',
 };
 
 /**
@@ -83,7 +88,7 @@ export const uniq = (p = 'T') => `${p}${Date.now().toString(36)}${(counter += 1)
  * @param {string} [roleCode] Role to give the account.
  * @returns {Promise<{ id: string, email: string }>}
  */
-export async function createActiveUser(label, roleCode = 'member') {
+export async function createActiveUser(label, roleCode = 'searcher') {
   const email = `${uniq(label)}@marms.local`.toLowerCase();
   const user = await models.User.create({
     email,
@@ -91,7 +96,7 @@ export async function createActiveUser(label, roleCode = 'member') {
     passwordHash: await hashPassword(PASSWORD),
     status: 'active',
     emailVerifiedAt: new Date(),
-    userType: roleCode === 'member' ? 'member' : 'staff',
+    userType: roleCode === 'searcher' ? 'member' : 'staff',
   });
   const role = await models.Role.findOne({ where: { code: roleCode } });
   await models.UserRole.create({ userId: user.id, roleId: role.id });
@@ -106,6 +111,35 @@ export const COMPLETE = {
   dateExpression: '1960',
   yearStart: 1960,
 };
+
+let unitId;
+
+/**
+ * Returns the record group test records are placed in (MAG 1, set up by the record-groups seeder).
+ *
+ * @returns {Promise<string>} Identifier of the record group.
+ */
+export async function testUnitId() {
+  if (!unitId) unitId = (await models.Unit.findOne({ where: { code: 'MAG 1' } })).id;
+  return unitId;
+}
+
+/**
+ * Builds the body for registering a record: a file in the test record group, with the given fields.
+ *
+ * @param {object} [fields={}] Fields to set or override, such as title.
+ * @returns {Promise<object>}
+ */
+export async function rec(fields = {}) {
+  return { itemType: 'file', title: `Test record ${uniq('R')}`, unitId: await testUnitId(), ...fields };
+}
+
+/**
+ * A unique archival reference in the test record group, such as "MAG 1/1/T1abc".
+ *
+ * @returns {string}
+ */
+export const uniqRef = () => `MAG 1/1/${uniq('T')}`;
 
 let shelfId;
 
@@ -131,11 +165,15 @@ export async function testShelfId() {
  * @throws {Error} When a step fails.
  */
 export async function catalogueItem(client, overrides = {}) {
-  const reg = await client.post('/api/v1/items').send({ itemType: 'book', title: `Test item ${uniq('I')}` });
+  const reg = await client.post('/api/v1/items').send(await rec());
   if (reg.status !== 201) throw new Error(`register failed: ${reg.status} ${JSON.stringify(reg.body)}`);
-  const upd = await client
-    .patch(`/api/v1/items/${reg.body.data.id}`)
-    .send({ version: reg.body.data.version, ...COMPLETE, shelfId: await testShelfId(), ...overrides });
+  const upd = await client.patch(`/api/v1/items/${reg.body.data.id}`).send({
+    version: reg.body.data.version,
+    ...COMPLETE,
+    shelfId: await testShelfId(),
+    archivalReference: uniqRef(),
+    ...overrides,
+  });
   if (upd.status !== 200) throw new Error(`catalogue failed: ${upd.status} ${JSON.stringify(upd.body)}`);
   return upd.body.data;
 }
@@ -156,10 +194,10 @@ export async function act(client, id, action, note) {
 }
 
 /**
- * Creates an item that is published on the portal: catalogued by the archivist and approved by the head librarian.
+ * Creates an item that is published on the portal: catalogued by the archivist and approved by the senior archivist.
  *
  * @param {object} archivist Logged-in archivist client.
- * @param {object} head Logged-in head librarian client.
+ * @param {object} head Logged-in senior archivist client.
  * @param {object} [overrides={}] Field values to change.
  * @returns {Promise<object>} The published item.
  */

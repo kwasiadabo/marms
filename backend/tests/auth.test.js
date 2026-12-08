@@ -7,7 +7,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { anon, loginAs, USERS, PASSWORD, app, createActiveUser, uniq } from './helpers.js';
+import { anon, loginAs, USERS, PASSWORD, app, createActiveUser, uniq, rec } from './helpers.js';
 import request from 'supertest';
 import { models, sequelize } from '../src/database/models/index.js';
 
@@ -23,13 +23,13 @@ describe('authentication', () => {
   });
 
   it('does not reveal through registration whether an email already has an account', async () => {
-    const before = await models.User.count({ where: { email: USERS.member } });
+    const before = await models.User.count({ where: { email: USERS.searcher } });
     const res = await anon()
       .post('/api/v1/auth/register')
-      .send({ email: USERS.member, password: 'Another-pass-123', fullName: 'Someone Else' });
+      .send({ email: USERS.searcher, password: 'Another-pass-123', fullName: 'Someone Else' });
     expect(res.status).toBe(201);
     expect(res.body.data.message).toMatch(/Check your email/);
-    expect(await models.User.count({ where: { email: USERS.member } })).toBe(before);
+    expect(await models.User.count({ where: { email: USERS.searcher } })).toBe(before);
   });
 
   it('rejects unsigned (alg "none") access tokens', async () => {
@@ -75,7 +75,7 @@ describe('authentication', () => {
 
   it('requires CSRF header for cookie-authenticated writes', async () => {
     const c = await loginAs('archivist');
-    const res = await c.agent.post('/api/v1/items').send({ itemType: 'book', title: 'x' });
+    const res = await c.agent.post('/api/v1/items').send(await rec({ title: 'x' }));
     expect(res.status).toBe(403);
     expect(res.body.error.message).toMatch(/CSRF/);
   });
@@ -197,8 +197,8 @@ describe('forced password change', () => {
 
 describe('authorisation', () => {
   it('denies routes without the permission and audits the denial', async () => {
-    const member = await loginAs('member');
-    const res = await member.post('/api/v1/items').send({ itemType: 'book', title: 'Nope' });
+    const member = await loginAs('searcher');
+    const res = await member.post('/api/v1/items').send(await rec({ title: 'Nope' }));
     expect(res.status).toBe(403);
     const denied = await models.AuditEvent.findOne({
       where: { action: 'authz.denied', actorUserId: member.user.id },
