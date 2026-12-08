@@ -1,0 +1,27 @@
+/**
+ * Model registry.
+ *
+ * Defines every model on the shared Sequelize connection, applies the associations between them and exports them as
+ * `models`. Services import models from here so they all share the same definitions and connection pool.
+ *
+ * @author Kwasi Adabo Boakye
+ */
+
+import { sequelize } from '../../config/database.js';
+import defineIdentity from './identity.js';
+import defineSystem from './system.js';
+import defineLibrary from './library.js';
+import defineDigitisation from './digitisation.js';
+import { applyAssociations } from '../associations.js';
+
+export const models = {
+  ...defineIdentity(sequelize),
+  ...defineSystem(sequelize),
+  ...defineLibrary(sequelize),
+  ...defineDigitisation(sequelize),
+};
+
+applyAssociations(models);
+
+export { sequelize };
+export default models;

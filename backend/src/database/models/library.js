@@ -1,0 +1,274 @@
+/**
+ * Sequelize model definitions for the library's holdings and the public's requests.
+ *
+ * - A Shelf is one place in the stacks where items are kept, such as "Stack B, shelf 4". Staff choose an item's shelf
+ *   from this list instead of typing it, so the same shelf is always written the same way. Shelves are grouped by
+ *   area (a room or a run of stacks) and retired rather than deleted once items have been placed on them.
+ * - A Unit is one of the library's units (sections or departments, such as a special collection). Every item and
+ *   digitisation project belongs to one. The Administrator and Head Librarian set them up; a unit in use is retired
+ *   rather than deleted.
+ * - An Item is one physical holding of the Manhyia Archives (a book, pamphlet, manuscript, photograph and so on) with
+ *   its catalogue description, shelf location and access level. It moves through a short workflow: registered,
+ *   cataloguing, digitisation (only when scans are wanted), awaiting approval and published, and can be withdrawn.
+ * - An ItemFile is one uploaded scan of an item. The original is kept untouched; a viewing copy, a thumbnail and the
+ *   OCR text are made from it after a malware scan.
+ * - An ItemEvent records each step of an item's workflow with who took it and any note, for the item's history.
+ * - A Request is something a registered member of the public asks for: a reading-room visit, a copy or scan of an
+ *   item, or an answer to an enquiry. RequestItems name the items involved and record their issue and return in the
+ *   reading room; RequestMessages hold the conversation between the member and staff.
+ *
+ * The status and type lists exported here are the single source of the allowed values; services and validators
+ * import them rather than repeating the values.
+ *
+ * @author Kwasi Adabo Boakye
+ */
+
+import { pk, fk, str, req, text, bool, int, big, date, dateOnly, dec, status, enumStr, json } from './_helpers.js';
+
+export const ITEM_STATUSES = [
+  'registered',
+  'cataloguing',
+  'digitisation',
+  'awaiting_approval',
+  'published',
+  'withdrawn',
+];
+export const ITEM_TYPES = [
+  'book',
+  'pamphlet',
+  'manuscript',
+  'letter',
+  'photograph',
+  'map',
+  'newspaper',
+  'periodical',
+  'poster',
+  'audio_visual',
+  'other',
+];
+// open: description and scans are public; description_only: the description is public and copies can be requested;
+// staff_only: hidden from the public portal.
+export const ACCESS_LEVELS = ['open', 'description_only', 'staff_only'];
+export const ACQUISITION_METHODS = ['purchase', 'donation', 'deposit', 'exchange', 'transfer', 'unknown'];
+export const CONDITIONS = ['good', 'fair', 'poor', 'fragile'];
+
+export const FILE_STATUSES = ['processing', 'ready', 'failed', 'quarantined'];
+export const OCR_STATUSES = ['not_applicable', 'pending', 'running', 'succeeded', 'failed'];
+export const MALWARE_STATUSES = ['pending', 'clean', 'infected', 'skipped', 'error'];
+export const QA_FILE_STATUSES = ['not_reviewed', 'passed', 'failed'];
+
+export const REQUEST_TYPES = ['visit', 'copy', 'enquiry'];
+export const REQUEST_STATUSES = ['submitted', 'approved', 'completed', 'declined', 'cancelled'];
+
+/**
+ * Defines the library models on the given connection.
+ *
+ * @param {import('sequelize').Sequelize} sequelize Connection to define the models on.
+ * @returns {Record<string, import('sequelize').ModelStatic>} The defined models keyed by name.
+ */
+export default function defineLibrary(sequelize) {
+  const Shelf = sequelize.define(
+    'Shelf',
+    {
+      id: pk(),
+      name: req(255),
+      area: str(120),
+      notes: str(500),
+      active: bool(true),
+    },
+    { tableName: 'Shelves', indexes: [{ unique: true, fields: ['name'] }, { fields: ['area'] }] },
+  );
+
+  const Unit = sequelize.define(
+    'Unit',
+    {
+      id: pk(),
+      code: req(20),
+      name: req(200),
+      description: str(1000),
+      active: bool(true),
+    },
+    {
+      tableName: 'Units',
+      indexes: [
+        { unique: true, fields: ['name'] },
+        { unique: true, fields: ['code'] },
+      ],
+    },
+  );
+
+  const Item = sequelize.define(
+    'Item',
+    {
+      id: pk(),
+      referenceCode: req(40),
+      status: status(ITEM_STATUSES, 'registered'),
+      itemType: status(ITEM_TYPES, 'book'),
+      title: req(1000),
+      creator: str(500),
+      publisher: str(500),
+      placeOfPublication: str(255),
+      dateExpression: str(255),
+      yearStart: int(),
+      yearEnd: int(),
+      language: str(100),
+      subjects: json('subjects', []),
+      description: text(),
+      extent: str(255),
+      condition: enumStr(CONDITIONS),
+      callNumber: str(120),
+      shelfId: fk(),
+      unitId: fk(),
+      identifier: str(120),
+      acquisitionMethod: enumStr(ACQUISITION_METHODS),
+      acquiredFrom: str(255),
+      acquisitionDate: dateOnly(),
+      acquisitionNote: str(2000),
+      rightsStatement: str(1000),
+      accessLevel: status(ACCESS_LEVELS, 'description_only'),
+      copiesAllowed: bool(true),
+      needsDigitisation: bool(false),
+      internalNotes: str(4000),
+      returnNote: str(2000),
+      withdrawalReason: str(2000),
+      registeredById: fk(),
+      cataloguedById: fk(),
+      submittedById: fk(),
+      submittedAt: date(),
+      approvedById: fk(),
+      publishedAt: date(),
+      withdrawnById: fk(),
+      withdrawnAt: date(),
+    },
+    {
+      version: true,
+      indexes: [
+        { unique: true, fields: ['referenceCode'] },
+        { fields: ['status'] },
+        { fields: ['itemType'] },
+        { fields: ['accessLevel'] },
+        { fields: ['yearStart'] },
+        { fields: ['shelfId'] },
+      ],
+    },
+  );
+
+  const ItemFile = sequelize.define(
+    'ItemFile',
+    {
+      id: pk(),
+      itemId: fk(false),
+      sequence: int(1),
+      label: str(255),
+      originalFilename: req(500),
+      mediaType: str(150),
+      sizeBytes: big(),
+      sha256: str(64),
+      storageKey: str(600),
+      accessKey: str(600),
+      thumbnailKey: str(600),
+      status: status(FILE_STATUSES, 'processing'),
+      malwareStatus: status(MALWARE_STATUSES, 'pending'),
+      ocrStatus: status(OCR_STATUSES, 'not_applicable'),
+      // The approved OCR text of the scan's pages, which is what search reads; empty until pages are approved.
+      ocrText: text(),
+      // Number of the latest OCR run, whose pages (OcrPages) are the current ones.
+      ocrRun: int(0),
+      ocrConfidence: dec(5, 2),
+      ocrEngine: str(120),
+      ocrCheckedById: fk(),
+      ocrCheckedAt: date(),
+      pageCount: int(),
+      width: int(),
+      height: int(),
+      processingError: str(2000),
+      // Outcome of digitisation quality review; a scan that failed review cannot be published.
+      qaStatus: status(QA_FILE_STATUSES, 'not_reviewed'),
+      uploadedById: fk(),
+      deletedAt: date(),
+      deletedById: fk(),
+    },
+    { indexes: [{ fields: ['itemId', 'sequence'] }, { fields: ['status'] }, { fields: ['sha256'] }] },
+  );
+
+  const ItemEvent = sequelize.define(
+    'ItemEvent',
+    {
+      id: pk(),
+      itemId: fk(false),
+      action: req(60),
+      fromStatus: str(40),
+      toStatus: str(40),
+      note: str(2000),
+      userId: fk(),
+      details: json('details', null),
+    },
+    { updatedAt: false, indexes: [{ fields: ['itemId', 'createdAt'] }] },
+  );
+
+  const Request = sequelize.define(
+    'Request',
+    {
+      id: pk(),
+      referenceNumber: req(40),
+      type: status(REQUEST_TYPES, 'enquiry'),
+      status: status(REQUEST_STATUSES, 'submitted'),
+      requesterId: fk(false),
+      subject: str(255),
+      message: text(),
+      purpose: str(1000),
+      preferredDate: dateOnly(),
+      preferredTime: str(40),
+      scheduledFor: date(),
+      copyDetails: str(1000),
+      copyFormat: enumStr(['pdf', 'jpeg']),
+      staffResponse: str(4000),
+      handledById: fk(),
+      decidedAt: date(),
+      completedAt: date(),
+      deliveredFileKey: str(600),
+      deliveredFilename: str(500),
+      deliveredMediaType: str(150),
+      deliveredSizeBytes: big(),
+    },
+    {
+      version: true,
+      indexes: [
+        { unique: true, fields: ['referenceNumber'] },
+        { fields: ['requesterId'] },
+        { fields: ['type', 'status'] },
+        { fields: ['scheduledFor'] },
+      ],
+    },
+  );
+
+  const RequestItem = sequelize.define(
+    'RequestItem',
+    {
+      id: pk(),
+      requestId: fk(false),
+      itemId: fk(false),
+      issuedAt: date(),
+      issuedById: fk(),
+      returnedAt: date(),
+      returnedById: fk(),
+      note: str(1000),
+    },
+    { indexes: [{ unique: true, fields: ['requestId', 'itemId'] }, { fields: ['itemId'] }] },
+  );
+
+  const RequestMessage = sequelize.define(
+    'RequestMessage',
+    {
+      id: pk(),
+      requestId: fk(false),
+      authorId: fk(false),
+      body: req(4000),
+      // Internal notes are seen by staff only; every other message is shared with the member.
+      internal: bool(false),
+    },
+    { updatedAt: false, indexes: [{ fields: ['requestId', 'createdAt'] }] },
+  );
+
+  return { Unit, Shelf, Item, ItemFile, ItemEvent, Request, RequestItem, RequestMessage };
+}

@@ -1,0 +1,70 @@
+name: marms
+
+# MARMS (Manhyia Archives Records Management System), built from the current code:
+#   docker compose up -d --build        # database, mail catcher, malware scanner, API and web
+#   open http://localhost:8082
+# Backing services only, for running the API and Vite outside Docker while developing:
+#   docker compose up -d mssql mailpit clamav
+#
+# Every port is published on this machine only. They differ from UG-ARMS's, so both systems can run side by side.
+
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Marms_Dev#2026}
+      MSSQL_PID: Developer
+    ports: ["127.0.0.1:1439:1433"]
+    volumes: [mssql-data:/var/opt/mssql]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      retries: 12
+
+  # Catches outgoing email in development: http://localhost:8030
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:1030:1025", "127.0.0.1:8030:8025"]
+
+  # Malware scanner: scans cannot be approved for the portal without a clean scan. It needs a few minutes to load
+  # its signatures after starting; scans uploaded before then fail processing and can be re-processed.
+  clamav:
+    image: clamav/clamav:stable
+    ports: ["127.0.0.1:3312:3310"]
+
+  # The API also processes uploaded scans (malware scan, viewing copies, OCR). It is reached through the web
+  # container (Nginx proxies /api), so it publishes no port.
+  api:
+    build: { context: ./backend }
+    env_file: backend/.env
+    environment:
+      # Production unless MARMS_NODE_ENV says otherwise (the root .env sets development on a developer's machine).
+      NODE_ENV: ${MARMS_NODE_ENV:-production}
+      LOG_FORMAT: json
+      DB_HOST: mssql
+      DB_PORT: 1433
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: 3310
+      STORAGE_LOCAL_ROOT: /app/storage
+      TRUST_PROXY: "true"
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8082}
+      CORS_ORIGINS: ${PUBLIC_APP_URL:-http://localhost:8082}
+    volumes: [files:/app/storage]
+    depends_on:
+      mssql: { condition: service_healthy }
+      mailpit: { condition: service_started }
+      clamav: { condition: service_started }
+
+  web:
+    build: { context: ./frontend }
+    ports: ["127.0.0.1:8082:8080"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  mssql-data:
+  # Scans and delivered copies. Back them up together with the database (infrastructure/scripts/backup.sh).
+  files:

@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Google Sans Flex', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Manhyia Archives: the icon's deep blue with a teal accent. */
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dce7fd;
+  --color-brand-200: #bfd3fb;
+  --color-brand-300: #93b5f7;
+  --color-brand-400: #6090f1;
+  --color-brand-500: #3a6feb;
+  --color-brand-600: #2764e7;
+  --color-brand-700: #1f50c2;
+  --color-brand-800: #1d43a0;
+  --color-brand-900: #1c3a7f;
+  --color-brand-950: #14244f;
+  --color-accent-50: #ecfdf9;
+  --color-accent-100: #d0f9f0;
+  --color-accent-200: #a4f2e3;
+  --color-accent-300: #6ce9d4;
+  --color-accent-400: #43dcc2;
+  --color-accent-500: #22c4ab;
+  /* 600 and 700 are for teal text on light backgrounds (WCAG AA). */
+  --color-accent-600: #0d7a6b;
+  --color-accent-700: #0b5f54;
+  --color-ink: #1a2233;
+  --color-ink-soft: #525b6b;
+  --color-line: #e2e6ee;
+  --color-canvas: #f4f6fa;
+  --radius-card: 0.875rem;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-white font-sans text-ink;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply tracking-tight text-ink;
+  }
+  ::selection {
+    background: var(--color-accent-100);
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-card)];
+  }
+  .label-eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.12em] text-brand-700;
+  }
+  .prose-archive p {
+    @apply mb-3 leading-relaxed;
+  }
+  .prose-archive p:last-child {
+    @apply mb-0;
+  }
+}
+
+/*
+ * Stacked tables (see hooks/useStackedTable.js): when a table's columns do not fit its container, each row becomes a
+ * block of "Column: value" pairs instead of scrolling sideways. Cells take their label from data-label; a cell
+ * without one (actions, selection) spans the row. Outside the layers on purpose, so these rules win over the cells'
+ * padding utilities while a table is stacked, and only then.
+ */
+table.table-stacked,
+table.table-stacked tbody,
+table.table-stacked tr,
+table.table-stacked td {
+  display: block;
+  width: 100%;
+}
+table.table-stacked thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* A row's pairs flow into as many columns as fit: two or three on a laptop, one on a phone. */
+table.table-stacked tr {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  column-gap: 1.5rem;
+  padding: 0.75rem 1rem;
+}
+table.table-stacked td {
+  padding: 0.2rem 0;
+}
+table.table-stacked td:not([data-label]) {
+  grid-column: 1 / -1;
+}
+table.table-stacked td[data-label] {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 40%) minmax(0, 1fr);
+  gap: 0.75rem;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+table.table-stacked td[data-label]::before {
+  content: attr(data-label);
+  padding-top: 0.1rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+/* Column widths set for the wide layout (min-w-[240px] and the like) would push a stacked row past the page. */
+table.table-stacked td[data-label] > * {
+  min-width: 0;
+  max-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

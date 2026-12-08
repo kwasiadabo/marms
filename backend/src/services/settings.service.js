@@ -1,0 +1,139 @@
+/**
+ * Institutional settings with built-in defaults.
+ *
+ * `DEFAULT_SETTINGS` lists every setting with its category, default value and description. The defaults are
+ * reasonable starting points, not confirmed Manhyia Archives policy, and administrators should review them. Values
+ * changed by administrators are stored in the database and take effect within 30 seconds through a small in-memory
+ * cache.
+ *
+ * @author Kwasi Adabo Boakye
+ */
+
+import { models } from '../database/models/index.js';
+
+export const DEFAULT_SETTINGS = {
+  'institution.name': {
+    category: 'institution',
+    value: 'Manhyia Archives',
+    description: 'Name of the library shown on the portal, in emails and on documents.',
+  },
+  'institution.tagline': {
+    category: 'institution',
+    value: 'Archives and special collections',
+    description: 'Line shown beneath the name in the header.',
+  },
+  'institution.address': {
+    category: 'institution',
+    value: 'Accra, Ghana',
+    description: 'Postal or street address shown on the portal for visitors.',
+  },
+  'institution.contactEmail': {
+    category: 'institution',
+    value: '',
+    description: 'Email address the public can write to, shown on the portal (leave empty to hide it).',
+  },
+  'institution.timezone': {
+    category: 'institution',
+    value: 'Africa/Accra',
+    description: 'IANA time zone for displaying dates and times (Ghana uses GMT, UTC+0, without daylight saving).',
+  },
+  'institution.referencePrefix': {
+    category: 'institution',
+    value: 'MA',
+    description: 'Prefix of item reference codes, for example MA/2026/0001. Changing it affects new items only.',
+  },
+  'security.lockoutMaxAttempts': {
+    category: 'security',
+    value: 5,
+    description: 'Failed sign-ins before the account is locked for a while.',
+  },
+  'security.lockoutMinutes': { category: 'security', value: 15, description: 'Lockout duration in minutes.' },
+  'security.idleTimeoutMinutes': {
+    category: 'security',
+    value: 25,
+    description: 'Minutes without activity before a signed-in staff member is signed out (0 = never).',
+  },
+  'security.publicRegistration': {
+    category: 'security',
+    value: true,
+    description: 'Allow members of the public to create an account on the portal.',
+  },
+  'workflow.separateApprover': {
+    category: 'workflow',
+    value: true,
+    description: 'The person who sent an item for approval cannot approve it themselves.',
+  },
+  'readingRoom.openingHours': {
+    category: 'readingRoom',
+    value: 'Monday to Friday, 9:00 to 16:00',
+    description: 'Reading-room opening hours shown to people booking a visit.',
+  },
+  'readingRoom.maxItemsPerVisit': {
+    category: 'readingRoom',
+    value: 10,
+    description: 'Most items a member can ask to see in one visit.',
+  },
+  'readingRoom.minNoticeDays': {
+    category: 'readingRoom',
+    value: 2,
+    description: 'Fewest days ahead a visit can be booked, so staff can fetch the items.',
+  },
+  'copies.feesNotice': {
+    category: 'copies',
+    value:
+      'Copies are provided for private study and research. Staff will tell you of any charge before preparing a copy.',
+    description: 'Notice shown to people requesting a copy or scan.',
+  },
+  'ocr.languages': {
+    category: 'ocr',
+    value: ['eng'],
+    description: 'Tesseract language packs used for OCR (for example eng, fra).',
+  },
+  'ocr.lowConfidenceThreshold': {
+    category: 'ocr',
+    value: 75,
+    description: 'Pages read with a confidence below this (0 to 100) are flagged for review.',
+  },
+  'privacy.registrationNotice': {
+    category: 'privacy',
+    value:
+      'We collect only what is needed to manage your account, your requests and your visits to the reading room. Requests and the decisions on them are recorded.',
+    description:
+      'Privacy notice shown when members of the public register. Replace with wording approved by the library.',
+  },
+  'uploads.maxSizeMb': { category: 'uploads', value: 500, description: 'Largest single scan that can be uploaded.' },
+};
+
+const cache = new Map();
+const TTL = 30_000;
+
+/**
+ * Returns the current value of a setting: the stored value if an administrator has set one, otherwise the default.
+ *
+ * Values are cached for 30 seconds. If the settings table cannot be read (for example while migrations are
+ * running), the default is returned.
+ *
+ * @param {string} key Setting key, for example "workflow.separateApprover".
+ * @returns {Promise<*>} The value, or undefined for an unknown key.
+ */
+export async function getSetting(key) {
+  const hit = cache.get(key);
+  if (hit && hit.at > Date.now() - TTL) return hit.value;
+  let value = DEFAULT_SETTINGS[key]?.value;
+  try {
+    const row = await models.SystemSetting.findOne({ where: { key } });
+    if (row) value = row.value;
+  } catch {
+    /* settings table unavailable (e.g. during migrations) – fall back to defaults */
+  }
+  cache.set(key, { value, at: Date.now() });
+  return value;
+}
+
+/**
+ * Empties the settings cache so a changed setting takes effect immediately in this process. Called after an
+ * administrator saves a setting.
+ */
+export function clearSettingsCache() {
+  cache.clear();
+}
