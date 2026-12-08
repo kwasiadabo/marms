@@ -44,6 +44,10 @@ const schema = z.object({
   // Scans and copies are kept on the local disk (a mounted volume in Docker). Back this folder up with the database.
   STORAGE_LOCAL_ROOT: z.string().default('./storage-local'),
   MAX_UPLOAD_MB: z.coerce.number().default(500),
+  // Recordings: the largest video or sound file accepted, and the largest sent to the malware scanner (clamd refuses
+  // streams above its StreamMaxLength; larger recordings are accepted only when their content is audio or video).
+  AV_MAX_UPLOAD_MB: z.coerce.number().default(2048),
+  AV_SCAN_MAX_MB: z.coerce.number().default(100),
 
   SMTP_HOST: z.string().default('localhost'),
   SMTP_PORT: z.coerce.number().default(1030),

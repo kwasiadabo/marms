@@ -41,6 +41,10 @@ export const EVENT_TYPES = [
   'searchroom.still_out',
   'accession.submitted',
   'accession.decided',
+  'av.assigned',
+  'av.review_ready',
+  'av.returned',
+  'av.approved',
   'system.alert',
 ];
 

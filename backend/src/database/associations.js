@@ -188,4 +188,16 @@ export function applyAssociations(m) {
   userRefs(m.AccessionDocument, 'uploadedById');
   belongs(m.Item, m.Accession, 'accessionId', 'accession');
   has(m.Accession, m.Item, 'accessionId', 'records');
+
+  // Audio-visual recordings and their transcription and translation.
+  belongs(m.Recording, m.Item, 'itemId', 'item');
+  m.Item.hasOne(m.Recording, { foreignKey: 'itemId', as: 'recording', ...SAFE });
+  userRefs(m.Recording, 'uploadedById', 'transcriberId', 'translatorId', 'assignedById');
+  has(m.Recording, m.RecordingSegment, 'recordingId', 'segments');
+  belongs(m.RecordingSegment, m.Recording, 'recordingId', 'recording');
+  userRefs(m.RecordingSegment, 'twiEditedById', 'englishEditedById');
+  has(m.RecordingSegment, m.SegmentRevision, 'segmentId', 'revisions');
+  belongs(m.SegmentRevision, m.RecordingSegment, 'segmentId', 'segment');
+  belongs(m.SegmentRevision, m.Recording, 'recordingId', 'recording');
+  userRefs(m.SegmentRevision, 'userId');
 }

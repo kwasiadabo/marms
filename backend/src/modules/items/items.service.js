@@ -72,6 +72,7 @@ const detailInclude = [
   { model: models.User, as: 'approvedBy', attributes: userAttrs },
   { model: models.User, as: 'withdrawnBy', attributes: userAttrs },
   { model: models.Accession, as: 'accession', attributes: ['id', 'number', 'title', 'status'] },
+  { model: models.Recording, as: 'recording', attributes: ['id', 'status'] },
 ];
 
 /**

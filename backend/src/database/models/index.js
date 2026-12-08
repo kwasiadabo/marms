@@ -15,6 +15,7 @@ import defineDigitisation from './digitisation.js';
 import defineSearchRoom from './searchroom.js';
 import defineSafeguarding from './safeguarding.js';
 import defineAccessions from './accessions.js';
+import defineAudiovisual from './audiovisual.js';
 import { applyAssociations } from '../associations.js';
 
 export const models = {
@@ -25,6 +26,7 @@ export const models = {
   ...defineSearchRoom(sequelize),
   ...defineSafeguarding(sequelize),
   ...defineAccessions(sequelize),
+  ...defineAudiovisual(sequelize),
 };
 
 applyAssociations(models);

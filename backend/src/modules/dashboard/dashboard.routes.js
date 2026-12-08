@@ -54,6 +54,34 @@ router.get('/', async (req, res) => {
     });
     data.accessions = Object.fromEntries(rows.map((r) => [r.status, Number(r.n)]));
   }
+  if (['av.manage', 'av.transcribe', 'av.translate', 'av.review'].some(can)) {
+    const me = req.user.id;
+    const [mine, toReview, unassigned] = await Promise.all([
+      models.Recording.count({
+        where: {
+          [Op.or]: [
+            { status: 'transcription', transcriberId: me },
+            { status: 'translation', translatorId: me },
+          ],
+        },
+      }),
+      can('av.review')
+        ? models.Recording.count({
+            where: {
+              [Op.or]: [
+                {
+                  status: 'transcription_review',
+                  [Op.or]: [{ transcriberId: { [Op.ne]: me } }, { transcriberId: null }],
+                },
+                { status: 'translation_review', [Op.or]: [{ translatorId: { [Op.ne]: me } }, { translatorId: null }] },
+              ],
+            },
+          })
+        : null,
+      can('av.manage') ? models.Recording.count({ where: { status: 'awaiting_transcriber' } }) : null,
+    ]);
+    data.recordings = { mine, toReview, unassigned };
+  }
   if (can('requests.manage')) {
     const start = new Date();
     start.setUTCHours(0, 0, 0, 0);
