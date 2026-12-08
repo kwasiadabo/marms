@@ -220,7 +220,8 @@ describe('digitisation and scans', () => {
     const pub = await anon().get(`/api/v1/public/items/${item.id}`);
     expect(pub.body.data.scanCount).toBe(1);
     expect(pub.body.data.files).toEqual([]);
-    expect((await anon().get(`/api/v1/public/files/${file.id}/view`)).status).toBe(404);
+    expect(pub.body.data.imagesReason).toBe('sign_in');
+    expect((await anon().get(`/api/v1/public/files/${file.id}/view`)).status).toBe(403);
   });
 
   it('refuses approval while a scan has failed processing', async () => {

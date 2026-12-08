@@ -30,6 +30,12 @@ export const EVENT_TYPES = [
   'request.submitted',
   'request.updated',
   'request.message',
+  'searcher.applied',
+  'searcher.decided',
+  'production.approval',
+  'production.decided',
+  'production.damaged',
+  'payment.received',
   'system.alert',
 ];
 

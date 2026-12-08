@@ -15,8 +15,32 @@ import { idParams, uuid, boolish } from '../../validators/common.js';
 import { ITEM_TYPES } from '../../database/models/library.js';
 import { sendStoredFile } from '../../services/fileDelivery.js';
 import * as portal from './public.service.js';
+import { optionalAuth } from '../../middleware/auth.js';
+import { forbidden } from '../../utils/errors.js';
+import { imageAccess, validTicket } from '../searchroom/searchroom.service.js';
 
 const router = Router();
+// Anyone may search; a signed-in searcher with a valid ticket or pass, and staff, also see digitised images.
+router.use(optionalAuth);
+
+/**
+ * Tells whether the viewer may see digitised images at all: staff, or a searcher with a ticket or pass valid today.
+ *
+ * @param {object|null} user The viewer.
+ * @returns {Promise<boolean>}
+ */
+const seesImages = async (user) =>
+  Boolean(user) && (user.permissions?.has('items.read') || Boolean(await validTicket(user.id)));
+
+/**
+ * Removes thumbnails from list rows for viewers who may not see images.
+ *
+ * @param {object[]} rows List rows.
+ * @param {object|null} user The viewer.
+ * @returns {Promise<object[]>}
+ */
+const withThumbnails = async (rows, user) =>
+  (await seesImages(user)) ? rows : rows.map((r) => ({ ...r, thumbnailFileId: null }));
 
 const year = z.coerce.number().int().min(1000).max(3000).optional();
 const searchQuery = z.object({
@@ -37,7 +61,8 @@ const searchQuery = z.object({
  *   get: { tags: [Public], security: [], summary: Figures and recent items for the portal home page, responses: { 200: { description: Summary } } }
  */
 router.get('/summary', async (req, res) => {
-  res.json({ data: await portal.portalSummary() });
+  const summary = await portal.portalSummary();
+  res.json({ data: { ...summary, recent: await withThumbnails(summary.recent, req.user) } });
 });
 
 /**
@@ -48,7 +73,10 @@ router.get('/summary', async (req, res) => {
 router.get('/items', validate({ query: searchQuery }), async (req, res) => {
   const { rows, count, typeCounts } = await portal.searchCatalogue(req.query);
   const { page, pageSize } = req.query;
-  res.json({ data: rows, meta: { page, pageSize, total: count, totalPages: Math.ceil(count / pageSize), typeCounts } });
+  res.json({
+    data: await withThumbnails(rows, req.user),
+    meta: { page, pageSize, total: count, totalPages: Math.ceil(count / pageSize), typeCounts },
+  });
 });
 
 /**
@@ -57,7 +85,17 @@ router.get('/items', validate({ query: searchQuery }), async (req, res) => {
  *   get: { tags: [Public], security: [], summary: A published item, with its scans when open, responses: { 200: { description: Item }, 404: { description: Not found or not public } } }
  */
 router.get('/items/:id', validate({ params: idParams }), async (req, res) => {
-  res.json({ data: await portal.getPublicItem(req.params.id) });
+  const item = await portal.getPublicItem(req.params.id);
+  const images = await imageAccess(req.user, item);
+  res.json({
+    data: {
+      ...item,
+      files: images.allowed ? item.files : [],
+      imagesAvailable: images.allowed,
+      // Why images are not shown: sign_in, ticket, closed, restricted (or nothing when they are).
+      imagesReason: images.reason ?? null,
+    },
+  });
 });
 
 /**
@@ -67,6 +105,8 @@ router.get('/items/:id', validate({ params: idParams }), async (req, res) => {
  */
 router.get('/files/:fileId/text', validate({ params: z.object({ fileId: uuid }) }), async (req, res) => {
   const file = await portal.getPublicFileOr404(req.params.fileId);
+  if (!(await imageAccess(req.user, file.item)).allowed)
+    throw forbidden('Sign in with a valid ticket or pass to read this record');
   res.json({ data: { id: file.id, text: file.ocrText || '' } });
 });
 
@@ -80,7 +120,9 @@ router.get(
   validate({ params: z.object({ fileId: uuid, variant: z.enum(['view', 'thumbnail']) }) }),
   async (req, res) => {
     const file = await portal.getPublicFileOr404(req.params.fileId);
-    await sendStoredFile(req, res, file, req.params.variant, { cache: 'public, max-age=600' });
+    if (!(await imageAccess(req.user, file.item)).allowed)
+      throw forbidden('Sign in with a valid ticket or pass to view this record');
+    await sendStoredFile(req, res, file, req.params.variant, { cache: 'private, max-age=600' });
   },
 );
 

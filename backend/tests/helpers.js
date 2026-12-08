@@ -218,3 +218,35 @@ export async function pngPage() {
     .png()
     .toBuffer();
 }
+
+const PROFILE = {
+  category: 'ghanaian',
+  nationality: 'Ghanaian',
+  idType: 'ghana_card',
+  idNumber: 'GHA-000000000-0',
+  phone: '0240000000',
+  purpose: 'Research on the history of the Asante kingdom',
+};
+
+/**
+ * Makes an approved searcher holding a paid Temporary Visitor's Pass valid today, through the same steps as the desk
+ * (apply, approve, issue the pass, pay at the Cashier), and returns them signed in to the API.
+ *
+ * @param {string} [label='Searcher'] Part of the account's email address.
+ * @returns {Promise<object>} The logged-in client of the searcher.
+ */
+export async function searcherWithPass(label = 'Searcher') {
+  const { email } = await createActiveUser(label, 'searcher');
+  const searcher = await loginAs(email);
+  const [archivist, cashier] = await Promise.all([loginAs('archivist'), loginAs('cashier')]);
+  const applied = await searcher.put('/api/v1/searchroom/me/profile').send(PROFILE);
+  if (applied.status !== 200) throw new Error(`apply failed: ${applied.status} ${JSON.stringify(applied.body)}`);
+  await archivist.post(`/api/v1/searchroom/searchers/${searcher.user.id}/decision`).send({ action: 'approve' });
+  const pass = await archivist.post(`/api/v1/searchroom/searchers/${searcher.user.id}/tickets`).send({ kind: 'pass' });
+  if (pass.status !== 201) throw new Error(`pass failed: ${pass.status} ${JSON.stringify(pass.body)}`);
+  const paid = await cashier
+    .post('/api/v1/payments')
+    .send({ refType: 'ticket', refId: pass.body.data.id, amount: Number(pass.body.data.fee), method: 'cash' });
+  if (paid.status !== 201) throw new Error(`payment failed: ${paid.status} ${JSON.stringify(paid.body)}`);
+  return searcher;
+}

@@ -84,6 +84,29 @@ export function applyAssociations(m) {
   has(m.Shelf, m.Item, 'shelfId', 'items');
   belongs(m.Item, m.Unit, 'unitId', 'unit');
   belongs(m.Item, m.RecordClass, 'classId', 'recordClass');
+
+  // Search room.
+  belongs(m.SearcherProfile, m.User, 'userId', 'user');
+  m.User.hasOne(m.SearcherProfile, { foreignKey: 'userId', as: 'searcherProfile' });
+  belongs(m.SearcherProfile, m.User, 'decidedById', 'decidedBy');
+  belongs(m.SearcherTicket, m.User, 'userId', 'user');
+  has(m.User, m.SearcherTicket, 'userId', 'tickets');
+  belongs(m.SearcherTicket, m.Payment, 'paymentId', 'payment');
+  belongs(m.SearcherTicket, m.User, 'issuedById', 'issuedBy');
+  belongs(m.SearchRoomVisit, m.User, 'userId', 'user');
+  belongs(m.SearchRoomVisit, m.SearcherTicket, 'ticketId', 'ticket');
+  belongs(m.Production, m.User, 'userId', 'user');
+  belongs(m.Production, m.Item, 'itemId', 'item');
+  has(m.Item, m.Production, 'itemId', 'productions');
+  belongs(m.Production, m.SearchRoomVisit, 'visitId', 'visit');
+  belongs(m.Production, m.Request, 'requestId', 'request');
+  belongs(m.Production, m.User, 'issuedById', 'issuedBy');
+  belongs(m.Production, m.User, 'returnedById', 'returnedBy');
+  belongs(m.Production, m.User, 'decidedById', 'decidedBy');
+  belongs(m.Payment, m.User, 'payerUserId', 'payer');
+  belongs(m.Payment, m.User, 'receivedById', 'receivedBy');
+  belongs(m.Payment, m.User, 'voidedById', 'voidedBy');
+  belongs(m.Request, m.Payment, 'paymentId', 'payment');
   has(m.RecordClass, m.Item, 'classId', 'items');
   belongs(m.RecordClass, m.Unit, 'unitId', 'unit');
   has(m.Unit, m.RecordClass, 'unitId', 'classes');

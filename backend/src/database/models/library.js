@@ -82,7 +82,9 @@ export const OCR_STATUSES = ['not_applicable', 'pending', 'running', 'succeeded'
 export const MALWARE_STATUSES = ['pending', 'clean', 'infected', 'skipped', 'error'];
 export const QA_FILE_STATUSES = ['not_reviewed', 'passed', 'failed'];
 
-export const REQUEST_TYPES = ['visit', 'copy', 'enquiry'];
+// visit: a booked visit with records fetched in advance; copy: copies of records; certification: certified copies
+// (authentication of documents); research: research done by staff for someone who cannot visit; enquiry: a question.
+export const REQUEST_TYPES = ['visit', 'copy', 'certification', 'research', 'enquiry'];
 export const REQUEST_STATUSES = ['submitted', 'approved', 'completed', 'declined', 'cancelled'];
 
 /**
@@ -294,6 +296,15 @@ export default function defineLibrary(sequelize) {
       deliveredFilename: str(500),
       deliveredMediaType: str(150),
       deliveredSizeBytes: big(),
+      // Copies and certification: pages wanted at each size, and binding.
+      pagesA4: int(0),
+      pagesA3: int(0),
+      binding: enumStr(['none', 'comb_small', 'comb_large', 'full']),
+      // What the searcher must pay before the request is delivered, as quoted by staff, and the payment.
+      quoteAmount: dec(10, 2),
+      quoteNote: str(1000),
+      paymentId: fk(),
+      paidAt: date(),
     },
     {
       version: true,

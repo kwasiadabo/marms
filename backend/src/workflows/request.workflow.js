@@ -1,9 +1,11 @@
 /**
  * The workflow of a request from the public as one table. Each request type follows its own path:
  *
- *   visit:    submitted ─▶ approved ─▶ completed
- *   copy:     submitted ─▶ approved ─▶ completed (when the copy is delivered)
- *   enquiry:  submitted ─▶ completed (when it is answered)
+ *   visit:          submitted ─▶ approved ─▶ completed
+ *   copy:           submitted ─▶ approved (with its price) ─▶ completed (when the copy is delivered, once paid)
+ *   certification:  submitted ─▶ approved (with its price) ─▶ completed (when the certified copy is delivered, once paid)
+ *   research:       submitted ─▶ approved (with a quote) ─▶ completed (when the results are delivered, once paid)
+ *   enquiry:        submitted ─▶ completed (when it is answered)
  *
  * and any open request (submitted or approved) can be declined by staff or cancelled by the member who made it.
  * `types` limits a step to the request types it applies to.
@@ -20,12 +22,17 @@ export const requestWorkflow = defineMachine({
   name: 'request',
   states: REQUEST_STATUSES,
   transitions: {
-    approve: { from: ['submitted'], to: 'approved', types: ['visit', 'copy'], staff: true },
+    approve: {
+      from: ['submitted'],
+      to: 'approved',
+      types: ['visit', 'copy', 'certification', 'research'],
+      staff: true,
+    },
     decline: { from: ['submitted', 'approved'], to: 'declined', staff: true },
     cancel: { from: ['submitted', 'approved'], to: 'cancelled', requester: true },
     complete: { from: ['approved'], to: 'completed', types: ['visit'], staff: true },
     answer: { from: ['submitted'], to: 'completed', types: ['enquiry'], staff: true },
-    deliver: { from: ['approved'], to: 'completed', types: ['copy'], staff: true },
+    deliver: { from: ['approved'], to: 'completed', types: ['copy', 'certification', 'research'], staff: true },
   },
 });
 

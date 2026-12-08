@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';
-import { anon, loginAs, catalogueItem, publishedItem, act, pngPage, uniq } from './helpers.js';
+import { anon, loginAs, catalogueItem, publishedItem, act, pngPage, uniq, searcherWithPass } from './helpers.js';
 import { models } from '../src/database/models/index.js';
 
 let archivist;
@@ -37,16 +37,26 @@ async function publishedWithScan(accessLevel, ocrText) {
 }
 
 describe('visibility', () => {
-  it('shows an open item with its scans and never internal details', async () => {
+  it('describes an open record to anyone, but shows its images only to a searcher with a valid pass', async () => {
     const { item, fileId } = await publishedWithScan('open', 'some text');
     const res = await anon().get(`/api/v1/public/items/${item.id}`);
     expect(res.status).toBe(200);
-    expect(res.body.data.files.map((f) => f.id)).toEqual([fileId]);
+    expect(res.body.data).toMatchObject({ scanCount: 1, files: [], imagesAvailable: false, imagesReason: 'sign_in' });
     for (const hidden of ['internalNotes', 'acquiredFrom', 'shelfId', 'shelf', 'acquisitionNote', 'registeredById'])
       expect(res.body.data).not.toHaveProperty(hidden);
-    const view = await anon().get(`/api/v1/public/files/${fileId}/view`);
-    expect(view.status).toBe(200);
-    expect((await anon().get(`/api/v1/public/files/${fileId}/thumbnail`)).status).toBe(200);
+    expect((await anon().get(`/api/v1/public/files/${fileId}/view`)).status).toBe(403);
+    expect((await anon().get(`/api/v1/public/files/${fileId}/thumbnail`)).status).toBe(403);
+
+    // Signed in without a pass: still no images.
+    const noPass = await loginAs('searcher');
+    expect((await noPass.get(`/api/v1/public/items/${item.id}`)).body.data.imagesReason).toBe('ticket');
+
+    const searcher = await searcherWithPass();
+    const seen = await searcher.get(`/api/v1/public/items/${item.id}`);
+    expect(seen.body.data.imagesAvailable).toBe(true);
+    expect(seen.body.data.files.map((f) => f.id)).toEqual([fileId]);
+    expect((await searcher.get(`/api/v1/public/files/${fileId}/view`)).status).toBe(200);
+    expect((await searcher.get(`/api/v1/public/files/${fileId}/thumbnail`)).status).toBe(200);
   });
 
   it('hides staff-only items and items not yet published', async () => {

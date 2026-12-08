@@ -39,6 +39,7 @@ import {
   visitItemWorkflow,
   visitItemState,
 } from '../../workflows/request.workflow.js';
+import { requestProduction } from '../searchroom/searchroom.service.js';
 
 const userAttrs = ['id', 'fullName', 'email'];
 export const COPY_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/tiff'];
@@ -127,8 +128,8 @@ export function availableActions(r, user) {
   if (!isStaff(user)) return out;
   if (requestCan(r, 'approve')) out.push('approve');
   if (requestCan(r, 'decline')) out.push('decline');
-  // Items are issued and returned while an approved visit can still be completed.
-  if (requestCan(r, 'complete')) out.push('issue', 'complete');
+  // Records for an approved visit are produced at the search-room desk; the visit is then completed.
+  if (requestCan(r, 'complete')) out.push('complete');
   if (requestCan(r, 'deliver')) out.push('deliver');
   if (requestCan(r, 'answer')) out.push('answer');
   return out;
@@ -148,7 +149,7 @@ async function loadRequestableItems(itemIds, type, transaction) {
   if (!unique.length) return [];
   const rows = await models.Item.findAll({ where: { id: unique, ...PUBLIC_WHERE }, transaction });
   if (rows.length !== unique.length) throw badRequest('One or more of the chosen records is not available');
-  if (type === 'copy') {
+  if (type === 'copy' || type === 'certification') {
     const blocked = rows.filter((i) => !i.copiesAllowed);
     if (blocked.length) throw badRequest(`Copies cannot be made of ${blocked.map((i) => i.referenceCode).join(', ')}`);
   }
@@ -190,6 +191,9 @@ export async function createRequest(data, user) {
         preferredTime: data.preferredTime ?? null,
         copyDetails: data.copyDetails ?? null,
         copyFormat: data.copyFormat ?? null,
+        pagesA4: data.pagesA4 ?? 0,
+        pagesA3: data.pagesA3 ?? 0,
+        binding: data.binding ?? null,
       },
       { transaction: t },
     );
@@ -340,6 +344,21 @@ async function step(id, user, { action, transition = () => action, allowed = () 
 }
 
 /**
+ * Prices a copy or certification request from the fees list: pages at A4 and A3, binding, and for certification the
+ * authentication fee.
+ *
+ * @param {object} r The request.
+ * @returns {Promise<number>} Amount in Ghana cedis.
+ */
+export async function priceFor(r) {
+  const fees = await getSetting('fees.schedule');
+  const binding =
+    { comb_small: fees.bindingCombSmall, comb_large: fees.bindingCombLarge, full: fees.bindingFull }[r.binding] || 0;
+  const copies = (r.pagesA4 || 0) * fees.copyA4 + (r.pagesA3 || 0) * fees.copyA3 + Number(binding);
+  return Math.round((copies + (r.type === 'certification' ? fees.authentication : 0)) * 100) / 100;
+}
+
+/**
  * Approves a visit (with its date and time) or a copy request.
  *
  * @param {string} id Identifier of the request.
@@ -347,10 +366,19 @@ async function step(id, user, { action, transition = () => action, allowed = () 
  * @param {object} user The principal.
  * @returns {Promise<object>}
  */
-export function approveRequest(id, { scheduledFor, response }, user) {
+export function approveRequest(id, { scheduledFor, response, quoteAmount, quoteNote }, user) {
   return step(id, user, {
     action: 'approve',
     apply: async (r, t) => {
+      // Copies and certified copies need the Archivist's approval, who may refuse a copy that would damage a record.
+      if (['copy', 'certification'].includes(r.type) && !user.permissions.has('access.approve'))
+        throw forbidden('Copies and certified copies are approved by the Archivist');
+      if (r.type === 'research' && quoteAmount === undefined)
+        throw badRequest('Give the quote for this research (0 if there is no charge)');
+      if (['copy', 'certification', 'research'].includes(r.type)) {
+        r.quoteAmount = quoteAmount !== undefined ? quoteAmount : await priceFor(r);
+        r.quoteNote = quoteNote ?? null;
+      }
       if (r.type === 'visit') {
         if (!scheduledFor) throw badRequest('Choose the date and time of the visit');
         if (new Date(scheduledFor) < new Date()) throw badRequest('The visit must be in the future');
@@ -363,9 +391,11 @@ export function approveRequest(id, { scheduledFor, response }, user) {
       });
       const when = r.scheduledFor
         ? ` Your visit is booked for ${r.scheduledFor.toUTCString().replace(/:00 GMT$/, ' GMT')}.`
-        : ' We are preparing your copy.';
+        : Number(r.quoteAmount) > 0
+          ? ` The amount due is GH¢${Number(r.quoteAmount).toFixed(2)}, payable at the Cashier in cash or by MoMo.`
+          : ' We are preparing it.';
       await notifyRequester(r, `Request ${r.referenceNumber} approved`, `${response || ''}${when}`.trim(), t);
-      return { scheduledFor: r.scheduledFor };
+      return { scheduledFor: r.scheduledFor, quoteAmount: r.quoteAmount };
     },
   });
 }
@@ -519,6 +549,8 @@ export async function issueOrReturn(id, itemId, what, user) {
  */
 export async function deliverCopy(id, file, { response }, user) {
   const existing = await getRequestOr404(id, user);
+  if (requestCan(existing, 'deliver') && Number(existing.quoteAmount) > 0 && !existing.paidAt)
+    throw new AppError(409, 'NOT_PAID', 'This request has not been paid for yet');
   if (!requestCan(existing, 'deliver'))
     throw new AppError(409, 'INVALID_TRANSITION', 'A copy can only be delivered for an approved copy request');
   const { mediaType } = await detectType(file.path);
@@ -623,4 +655,45 @@ export async function addMessage(id, { body, internal }, user) {
     }
     return m;
   });
+}
+
+/**
+ * Queues the records of an approved visit at the search-room desk for the booked day, so they are fetched and
+ * waiting. A record that cannot be produced (closed under the thirty-year rule, say, or the searcher not yet
+ * approved) is left out and noted for staff.
+ *
+ * @param {string} id The approved visit request.
+ * @param {object} user Who approved it.
+ * @returns {Promise<{ queued: number, skipped: string[] }>}
+ */
+export async function queueVisitRecords(id, user) {
+  const r = await models.Request.findByPk(id, {
+    include: [
+      {
+        model: models.RequestItem,
+        as: 'requestItems',
+        include: [{ model: models.Item, as: 'item', attributes: ['id', 'title'] }],
+      },
+    ],
+  });
+  if (!r || r.type !== 'visit' || r.status !== 'approved') return { queued: 0, skipped: [] };
+  const forDate = r.scheduledFor ? new Date(r.scheduledFor).toISOString().slice(0, 10) : undefined;
+  const skipped = [];
+  let queued = 0;
+  for (const ri of r.requestItems) {
+    try {
+      await requestProduction(r.requesterId, ri.itemId, { forDate, purpose: r.purpose, requestId: r.id }, user);
+      queued += 1;
+    } catch (err) {
+      skipped.push(`${ri.item?.title || ri.itemId}: ${err.message}`);
+    }
+  }
+  if (skipped.length)
+    await models.RequestMessage.create({
+      requestId: r.id,
+      authorId: user.id,
+      body: `Not queued at the search-room desk:\n${skipped.join('\n')}`.slice(0, 4000),
+      internal: true,
+    });
+  return { queued, skipped };
 }

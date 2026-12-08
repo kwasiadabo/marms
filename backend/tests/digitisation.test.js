@@ -6,7 +6,16 @@
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';
-import { loginAs, catalogueItem, act, pngPage, createActiveUser, anon, rec, testUnitId } from './helpers.js';
+import {
+  loginAs,
+  catalogueItem,
+  act,
+  pngPage,
+  createActiveUser,
+  rec,
+  testUnitId,
+  searcherWithPass,
+} from './helpers.js';
 import { models } from '../src/database/models/index.js';
 import { storeOcrRun } from '../src/services/ocrReview.service.js';
 
@@ -294,7 +303,7 @@ describe('OCR review', () => {
     // The public sees the approved text once the item is published.
     await act(archivist, item.id, 'submit_for_approval');
     await act(head, item.id, 'approve');
-    const text = await anon().get(`/api/v1/public/files/${file.id}/text`);
+    const text = await (await searcherWithPass('OcrReader')).get(`/api/v1/public/files/${file.id}/text`);
     expect(text.body.data.text).toContain('Pan-African congress');
   });
 

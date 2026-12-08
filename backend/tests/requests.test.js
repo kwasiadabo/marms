@@ -65,7 +65,7 @@ describe('visits', () => {
     expect(hidden.status).toBe(400);
   });
 
-  it('approves, issues and takes back items, and completes only when everything is back', async () => {
+  it('approves a visit, queues its records at the search-room desk for the day, and completes it', async () => {
     const { body } = await requestVisit([openItem.id]);
     const id = body.data.id;
     expect((await archivist.post(`/api/v1/requests/${id}/approve`).send({})).status).toBe(400);
@@ -75,27 +75,15 @@ describe('visits', () => {
       .send({ scheduledFor: when, response: 'See you then' });
     expect(approved.status).toBe(200);
     expect(approved.body.data.status).toBe('approved');
-    const issue = await archivist.post(`/api/v1/requests/${id}/items/${openItem.id}/issue`);
-    expect(issue.status).toBe(200);
-    expect((await archivist.post(`/api/v1/requests/${id}/complete`).send({})).status).toBe(409);
-    expect((await member.post(`/api/v1/requests/${id}/cancel`).send({})).status).toBe(409);
-    await archivist.post(`/api/v1/requests/${id}/items/${openItem.id}/return`);
+    expect(approved.body.data.availableActions).not.toContain('issue');
+    // The member is not an approved searcher yet, so the record is not queued, and staff are told why.
+    const notes = await models.RequestMessage.findAll({ where: { requestId: id, internal: true } });
+    expect(notes.map((n) => n.body).join(' ')).toMatch(/Not queued at the search-room desk/);
     const done = await archivist.post(`/api/v1/requests/${id}/complete`).send({});
     expect(done.body.data.status).toBe('completed');
     expect(await models.Notification.count({ where: { entityId: id, userId: member.user.id } })).toBeGreaterThanOrEqual(
       2,
     );
-  });
-
-  it('does not issue an item that is already out to another reader', async () => {
-    const when = new Date(Date.now() + 7 * 86400_000).toISOString();
-    const a = (await requestVisit([secondItem.id])).body.data.id;
-    const b = (await requestVisit([secondItem.id])).body.data.id;
-    await archivist.post(`/api/v1/requests/${a}/approve`).send({ scheduledFor: when });
-    await archivist.post(`/api/v1/requests/${b}/approve`).send({ scheduledFor: when });
-    expect((await archivist.post(`/api/v1/requests/${a}/items/${secondItem.id}/issue`)).status).toBe(200);
-    expect((await archivist.post(`/api/v1/requests/${b}/items/${secondItem.id}/issue`)).status).toBe(409);
-    await archivist.post(`/api/v1/requests/${a}/items/${secondItem.id}/return`);
   });
 
   it('lets a member cancel an open request', async () => {

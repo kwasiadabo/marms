@@ -39,6 +39,17 @@ const PUBLIC_FIELDS = [
   'identifier',
   'rightsStatement',
   'accessLevel',
+  'closedUntil',
+  'archivalReference',
+  'volumes',
+  'remarks',
+  'court',
+  'caseNumber',
+  'plaintiff',
+  'defendant',
+  'caseNature',
+  'stool',
+  'division',
   'copiesAllowed',
   'publishedAt',
 ];
@@ -217,11 +228,11 @@ export async function getPublicItem(id) {
       ['createdAt', 'ASC'],
     ],
   });
-  const open = item.accessLevel === 'open';
   return {
     ...item.toJSON(),
     scanCount: files.length,
-    files: open
+    // Every ready scan; the route shows them only to those allowed to see the record's images.
+    files: files.length
       ? files.map((f) => ({
           id: f.id,
           sequence: f.sequence,
@@ -240,7 +251,8 @@ export async function getPublicItem(id) {
 }
 
 /**
- * Loads a scan the public may view: a ready scan of a published, open item. Fails with 404 otherwise.
+ * Loads a ready scan of a record in the public finding aids, with the record's access, so the route can decide
+ * whether the viewer may see it. Fails with 404 otherwise.
  *
  * @param {string} fileId Identifier of the scan.
  * @returns {Promise<object>}
@@ -248,7 +260,9 @@ export async function getPublicItem(id) {
 export async function getPublicFileOr404(fileId) {
   const file = await models.ItemFile.findOne({
     where: { id: fileId, deletedAt: null, status: 'ready' },
-    include: [{ model: models.Item, as: 'item', attributes: ['id'], where: { ...PUBLIC_WHERE, accessLevel: 'open' } }],
+    include: [
+      { model: models.Item, as: 'item', attributes: ['id', 'accessLevel', 'closedUntil'], where: PUBLIC_WHERE },
+    ],
   });
   if (!file) throw notFound('File');
   return file;

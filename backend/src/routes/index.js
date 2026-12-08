@@ -19,6 +19,8 @@ import auditRoutes from '../modules/audit/audit.routes.js';
 import items from '../modules/items/items.routes.js';
 import shelves from '../modules/shelves/shelves.routes.js';
 import units from '../modules/units/units.routes.js';
+import searchroom from '../modules/searchroom/searchroom.routes.js';
+import payments from '../modules/payments/payments.routes.js';
 import digitisation from '../modules/digitisation/digitisation.routes.js';
 import ocrRoutes from '../modules/digitisation/ocr.routes.js';
 import requests from '../modules/requests/requests.routes.js';
@@ -37,6 +39,8 @@ export const MOUNTS = [
   ['/items', items],
   ['/shelves', shelves],
   ['/units', units],
+  ['/searchroom', searchroom],
+  ['/payments', payments],
   ['/digitisation', digitisation],
   ['/ocr', ocrRoutes],
   ['/requests', requests],

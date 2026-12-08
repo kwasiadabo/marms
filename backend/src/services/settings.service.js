@@ -85,6 +85,36 @@ export const DEFAULT_SETTINGS = {
     value: 2,
     description: 'Fewest days ahead a visit can be booked, so staff can fetch the records.',
   },
+  'fees.schedule': {
+    category: 'fees',
+    value: {
+      searcherTicket: { ghanaian: 100, non_ghanaian: 200, ghanaian_student: 50, non_ghanaian_student: 100 },
+      visitorPass: { ghanaian: 10, non_ghanaian: 20, ghanaian_student: 5, non_ghanaian_student: 10 },
+      copyA4: 2,
+      copyA3: 5,
+      bindingCombSmall: 5,
+      bindingCombLarge: 10,
+      bindingFull: 25,
+      authentication: 350,
+    },
+    description:
+      "Fees in Ghana cedis: the Searcher's Ticket (a year) and Temporary Visitor's Pass (a day) by category of searcher, photocopies per page, binding (comb up to 20 pages, comb 21-50 pages, full) and authentication of documents. In force from 1 September 2022.",
+  },
+  'searchRoom.maxFilesOut': {
+    category: 'searchRoom',
+    value: 3,
+    description: 'Most records a searcher may have at their seat at once.',
+  },
+  'searchRoom.lastRequestTime': {
+    category: 'searchRoom',
+    value: '15:00',
+    description: 'No records are fetched from the repository after this time of day (HH:MM).',
+  },
+  'searchRoom.closingTime': {
+    category: 'searchRoom',
+    value: '16:00',
+    description: 'Closing time of the search room (HH:MM); records still out after it are flagged.',
+  },
   'copies.feesNotice': {
     category: 'copies',
     value:

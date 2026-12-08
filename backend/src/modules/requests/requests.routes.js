@@ -104,9 +104,11 @@ const action = (path, perms, schema, fn) =>
 action('/:id/cancel', ['requests.make'], z.object({}).passthrough(), (req) =>
   requests.cancelRequest(req.params.id, req.user),
 );
-action('/:id/approve', ['requests.manage'], approveSchema, (req) =>
-  requests.approveRequest(req.params.id, req.body, req.user),
-);
+action('/:id/approve', ['requests.manage'], approveSchema, async (req) => {
+  const r = await requests.approveRequest(req.params.id, req.body, req.user);
+  if (r.type === 'visit') await requests.queueVisitRecords(r.id, req.user);
+  return r;
+});
 action('/:id/decline', ['requests.manage'], declineSchema, (req) =>
   requests.declineRequest(req.params.id, req.body, req.user),
 );
