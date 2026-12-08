@@ -137,13 +137,15 @@ export default function RequestsPage() {
                 label: s[0].toUpperCase() + s.slice(1),
               }))}
             />
-            <Input
-              type="date"
-              aria-label="Visits on"
-              className="h-9 w-40"
-              value={p.scheduledOn || ''}
-              onChange={(e) => set({ scheduledOn: e.target.value, type: e.target.value ? 'visit' : p.type })}
-            />
+            <div className="w-44 shrink-0">
+              <Input
+                type="date"
+                aria-label="Visits on"
+                className="h-9 w-40"
+                value={p.scheduledOn || ''}
+                onChange={(e) => set({ scheduledOn: e.target.value, type: e.target.value ? 'visit' : p.type })}
+              />
+            </div>
           </>
         }
       />

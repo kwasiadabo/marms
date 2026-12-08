@@ -60,7 +60,7 @@ const DECISIONS = {
  */
 export default function SearcherPage() {
   const { id } = useParams();
-  const { can } = useCan();
+  const { can, canAny } = useCan();
   const { fees, lastRequestTime } = useInstitution();
   const { data, isLoading, error, refetch } = useApi(['searcher', id], `/searchroom/searchers/${id}`);
   const [decision, setDecision] = useState(null);
@@ -255,12 +255,18 @@ export default function SearcherPage() {
             <CardHeader
               title="Records asked for"
               actions={
-                can('searchroom.desk') &&
-                status === 'approved' && (
-                  <Button size="sm" variant="secondary" onClick={() => setAsking(true)}>
-                    Ask for a record
-                  </Button>
-                )
+                <>
+                  {canAny('stock.audit', 'audit.read') && (
+                    <Button size="sm" variant="ghost" to={`/staff/history?userId=${id}`}>
+                      Full history
+                    </Button>
+                  )}
+                  {can('searchroom.desk') && status === 'approved' && (
+                    <Button size="sm" variant="secondary" onClick={() => setAsking(true)}>
+                      Ask for a record
+                    </Button>
+                  )}
+                </>
               }
             />
             {s.productions.length ? (

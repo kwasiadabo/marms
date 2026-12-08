@@ -137,6 +137,15 @@ export default function DeskPage() {
   const [signingIn, setSigningIn] = useState(false);
   const [condition, setCondition] = useState(null);
   const [refusing, setRefusing] = useState(null);
+  const [notFound, setNotFound] = useState(null);
+  const reportNotFound = useApiMutation(
+    () => post(`/searchroom/productions/${notFound.id}/not-found`, { note: reason.trim() || undefined }),
+    {
+      success: (r) => `Entered in the missing register as ${r.data.number}; the searcher has been told`,
+      invalidate: ['desk', 'missing'],
+      onSuccess: () => setNotFound(null),
+    },
+  );
   const [reason, setReason] = useState('');
   const desk = useApiMutation(({ id, action, body }) => post(`/searchroom/productions/${id}/${action}`, body), {
     success: (_, { action }) =>
@@ -170,7 +179,15 @@ export default function DeskPage() {
         description={`Records are fetched until ${d.lastRequestTime}; the room closes at ${d.closingTime}. No more than ${d.maxFilesOut} records at a seat.`}
         actions={
           <>
-            <Input type="date" value={day} max={todayGh()} onChange={(e) => setDay(e.target.value || todayGh())} />
+            <div className="w-44">
+              <Input
+                type="date"
+                aria-label="Day"
+                value={day}
+                max={todayGh()}
+                onChange={(e) => setDay(e.target.value || todayGh())}
+              />
+            </div>
             {can('searchroom.desk') && today && (
               <Button icon={UserPlus} onClick={() => setSigningIn(true)}>
                 Sign a searcher in
@@ -252,13 +269,15 @@ export default function DeskPage() {
                     key={p.id}
                     p={p}
                     meta={
-                      !isIn.has(p.userId)
-                        ? 'not signed in'
-                        : full
-                          ? `already has ${d.maxFilesOut} out`
-                          : p.forDate < day
-                            ? `asked for ${fmtDate(p.forDate)}`
-                            : null
+                      p.missing ? (
+                        <span className="font-semibold text-red-700">in the missing register</span>
+                      ) : !isIn.has(p.userId) ? (
+                        'not signed in'
+                      ) : full ? (
+                        `already has ${d.maxFilesOut} out`
+                      ) : p.forDate < day ? (
+                        `asked for ${fmtDate(p.forDate)}`
+                      ) : null
                     }
                     actions={
                       can('searchroom.desk') && (
@@ -266,11 +285,24 @@ export default function DeskPage() {
                           <Button
                             size="sm"
                             icon={BookOpenCheck}
-                            disabled={!isIn.has(p.userId) || full}
+                            disabled={!isIn.has(p.userId) || full || p.missing}
                             onClick={() => setCondition({ production: p, action: 'issue' })}
                           >
                             Issue
                           </Button>
+                          {!p.missing && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              title="The record is not in its place"
+                              onClick={() => {
+                                setReason('');
+                                setNotFound(p);
+                              }}
+                            >
+                              Not found
+                            </Button>
+                          )}
                           <Button size="sm" variant="ghost" onClick={() => desk.mutate({ id: p.id, action: 'cancel' })}>
                             Cancel
                           </Button>
@@ -296,7 +328,14 @@ export default function DeskPage() {
                   p={p}
                   meta={
                     <>
-                      <Clock className="inline h-3 w-3" aria-hidden /> since {time(p.issuedAt)}
+                      <Clock className="inline h-3 w-3" aria-hidden />{' '}
+                      {p.issuedAt.slice(0, 10) < todayGh() ? (
+                        <span className="font-semibold text-red-700">
+                          not returned since {fmtDate(p.issuedAt)} {time(p.issuedAt)}
+                        </span>
+                      ) : (
+                        <>since {time(p.issuedAt)}</>
+                      )}
                       {p.conditionOut ? `, ${CONDITIONS[p.conditionOut].toLowerCase()}` : ''}
                     </>
                   }
@@ -379,6 +418,32 @@ export default function DeskPage() {
         </Card>
       </div>
 
+      <Dialog
+        open={Boolean(notFound)}
+        onClose={() => setNotFound(null)}
+        title="Record not found in the repository"
+        description={
+          notFound ? `${notFound.item?.archivalReference || ''} ${notFound.item?.title || ''}`.trim() : undefined
+        }
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setNotFound(null)}>
+              Cancel
+            </Button>
+            <Button variant="danger" loading={reportNotFound.isPending} onClick={() => reportNotFound.mutate()}>
+              Report missing
+            </Button>
+          </>
+        }
+      >
+        <p className="mb-4 text-sm">
+          The searcher&apos;s request is cancelled and they are told; the record goes into the missing register for the
+          Archivist.
+        </p>
+        <Field label="Where you looked" help="Optional">
+          <Textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={2000} />
+        </Field>
+      </Dialog>
       <SignInDialog open={signingIn} onClose={() => setSigningIn(false)} />
       <ConditionDialog
         target={condition}

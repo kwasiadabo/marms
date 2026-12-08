@@ -111,6 +111,10 @@ const Searchers = lazyComponent(() => import('../features/searchroom/SearchersPa
 const Searcher = lazyComponent(() => import('../features/searchroom/SearcherPage.jsx'));
 const Cashier = lazyComponent(() => import('../features/payments/CashierPage.jsx'));
 const Receipt = lazyComponent(() => import('../features/payments/ReceiptPage.jsx'));
+const Missing = lazyComponent(() => import('../features/safeguarding/MissingPage.jsx'));
+const Stocktakes = lazyComponent(() => import('../features/safeguarding/StocktakesPage.jsx'));
+const Stocktake = lazyComponent(() => import('../features/safeguarding/StocktakePage.jsx'));
+const SearcherHistory = lazyComponent(() => import('../features/safeguarding/HistoryPage.jsx'));
 const Digitisation = lazyComponent(() => import('../features/digitisation/DigitisationPage.jsx'));
 const DigProject = lazyComponent(() => import('../features/digitisation/ProjectDetailPage.jsx'));
 const DigBatch = lazyComponent(() => import('../features/digitisation/BatchDetailPage.jsx'));
@@ -227,6 +231,10 @@ export const router = createBrowserRouter([
           { path: 'searchers/:id', element: pageElement(Searcher, ROOM) },
           { path: 'cashier', element: pageElement(Cashier, PAY) },
           { path: 'receipts/:id', element: pageElement(Receipt, PAY) },
+          { path: 'missing', element: pageElement(Missing, ['stock.audit', 'searchroom.desk']) },
+          { path: 'stocktakes', element: pageElement(Stocktakes, ['stock.audit']) },
+          { path: 'stocktakes/:id', element: pageElement(Stocktake, ['stock.audit']) },
+          { path: 'history', element: pageElement(SearcherHistory, ['stock.audit', 'audit.read']) },
           { path: 'digitisation', element: pageElement(Digitisation, DIG) },
           { path: 'digitisation/projects/:id', element: pageElement(DigProject, DIG) },
           { path: 'digitisation/batches/:id', element: pageElement(DigBatch, DIG) },

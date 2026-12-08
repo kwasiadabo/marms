@@ -145,13 +145,15 @@ function Takings() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <Input
-          type="date"
-          className="w-44"
-          value={day}
-          max={todayGh()}
-          onChange={(e) => setDay(e.target.value || todayGh())}
-        />
+        <div className="w-44 shrink-0">
+          <Input
+            type="date"
+            className="w-44"
+            value={day}
+            max={todayGh()}
+            onChange={(e) => setDay(e.target.value || todayGh())}
+          />
+        </div>
         <Button variant="secondary" icon={Printer} onClick={() => window.print()}>
           Print the day&apos;s takings
         </Button>

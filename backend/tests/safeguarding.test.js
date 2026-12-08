@@ -94,6 +94,12 @@ describe('stocktaking', () => {
     const items = [];
     for (let i = 0; i < 3; i += 1) items.push(await publishedItem(archivist, head, { shelfId: shelf.id }));
     const stray = await publishedItem(archivist, head);
+    // A fourth record on the shelf is out in the search room: it is accounted for, not missing.
+    const lent = await publishedItem(archivist, head, { shelfId: shelf.id });
+    const reader = await searcherWithPass('Stocktake');
+    const lp = (await reader.post('/api/v1/searchroom/me/productions').send({ itemId: lent.id })).body.data;
+    await attendant.post(`/api/v1/searchroom/searchers/${reader.user.id}/sign-in`).send({});
+    await attendant.post(`/api/v1/searchroom/productions/${lp.id}/issue`).send({ condition: 'good' });
 
     expect((await attendant.post('/api/v1/safeguarding/stocktakes').send({ shelfId: shelf.id })).status).toBe(403);
     expect((await archivist.post('/api/v1/safeguarding/stocktakes').send({})).status).toBe(400);
@@ -101,7 +107,8 @@ describe('stocktaking', () => {
     expect(start.status).toBe(201);
     const st = start.body.data;
     expect(st.number).toMatch(/^STK\//);
-    expect(st.counts).toMatchObject({ total: 3, pending: 3 });
+    expect(st.counts).toMatchObject({ total: 4, pending: 3, present: 1 });
+    expect(st.entries.find((e) => e.itemId === lent.id).note).toMatch(/Out in the search room, issued to/);
     expect((await archivist.post('/api/v1/safeguarding/stocktakes').send({ shelfId: shelf.id })).status).toBe(409);
 
     const entry = (itemId) => st.entries.find((e) => e.itemId === itemId);
@@ -130,7 +137,7 @@ describe('stocktaking', () => {
     const done = await archivist.post(`${base}/complete`);
     expect(done.status).toBe(200);
     expect(done.body.data).toMatchObject({ status: 'completed' });
-    expect(done.body.data.counts).toMatchObject({ present: 1, missing: 1, elsewhere: 1, unexpected: 1 });
+    expect(done.body.data.counts).toMatchObject({ present: 2, missing: 1, elsewhere: 1, unexpected: 1 });
 
     const open = await models.MissingRecord.findAll({ where: { stocktakeId: st.id }, order: [['number', 'ASC']] });
     expect(open.map((m) => [m.itemId, m.kind]).sort()).toEqual(

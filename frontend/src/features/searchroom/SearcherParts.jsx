@@ -168,14 +168,15 @@ export function SearcherPicker({ onPick, status = 'approved', placeholder = 'Fin
  *
  * @param {object} props
  * @param {(item: object) => void} props.onPick Called with the record chosen.
+ * @param {string} [props.url='/public/items'] Where to search: the finding aids, or "/items" for every record (staff).
  * @returns {JSX.Element}
  */
-export function RecordPicker({ onPick }) {
+export function RecordPicker({ onPick, url = '/public/items' }) {
   const [q, setQ] = useState('');
   const term = useDebounce(q, 300);
   const results = useQuery({
-    queryKey: ['record-picker', term],
-    queryFn: () => api.get('/public/items', { params: { q: term, pageSize: 8 } }).then((r) => r.data.data),
+    queryKey: ['record-picker', url, term],
+    queryFn: () => api.get(url, { params: { q: term, pageSize: 8 } }).then((r) => r.data.data),
     enabled: term.trim().length >= 2,
   });
   return (

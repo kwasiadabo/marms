@@ -1,7 +1,7 @@
 /**
  * HTTP routes for safeguarding the records, mounted at /api/v1/safeguarding.
  *
- * - GET /missing, POST /missing: the missing and misplaced register, and reporting a record ("stock.audit"; staff at
+ * - GET /missing, GET /missing/:id, POST /missing: the missing and misplaced register, and reporting a record ("stock.audit"; staff at
  *   the desk can also report).
  * - POST /missing/:id/found, /write-off (Senior Archivist, "items.withdraw") and /reopen.
  * - GET /items/:itemId: a record's register entries, condition notes and who has had it ("items.read").
@@ -74,6 +74,15 @@ router.post(
   }),
   async (req, res) => {
     res.status(201).json({ data: await svc.reportMissing({ ...req.body, source: 'report' }, req.user) });
+  },
+);
+
+router.get(
+  '/missing/:id',
+  requireAnyPermission('stock.audit', 'searchroom.desk'),
+  validate({ params: idParams }),
+  async (req, res) => {
+    res.json({ data: await svc.getMissing(req.params.id) });
   },
 );
 

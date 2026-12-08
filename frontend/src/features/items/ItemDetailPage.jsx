@@ -45,6 +45,7 @@ import {
 } from '../../components/ui/index.js';
 import { fmtBytes, fmtDateTime, humanize } from '../../utils/format.js';
 import { ItemForm, toForm, toBody } from './ItemForm.jsx';
+import { ItemSafeguarding } from '../safeguarding/ItemSafeguarding.jsx';
 import { ITEM_ACTIONS, ITEM_TYPES } from './labels.js';
 
 const STAGES = ['registered', 'cataloguing', 'digitisation', 'awaiting_approval', 'published'];
@@ -587,6 +588,7 @@ export default function ItemDetailPage() {
         tabs={[
           { value: 'catalogue', label: 'Description' },
           { value: 'scans', label: 'Scans', count: item.files.length },
+          { value: 'safeguarding', label: 'Safeguarding' },
           { value: 'history', label: 'History', count: item.events.length },
         ]}
       />
@@ -621,6 +623,7 @@ export default function ItemDetailPage() {
         </form>
       )}
       {tab === 'scans' && <ScansPanel item={item} />}
+      {tab === 'safeguarding' && <ItemSafeguarding item={item} />}
       {tab === 'history' && <History events={item.events} />}
       <ConfirmDialog
         open={Boolean(pending)}

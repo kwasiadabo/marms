@@ -116,6 +116,11 @@ const STATUS_TONE = {
   awaiting_payment: 'amber',
   refused: 'red',
   voided: 'neutral',
+  found: 'green',
+  written_off: 'neutral',
+  present: 'green',
+  elsewhere: 'amber',
+  unexpected: 'violet',
 };
 
 // Statuses whose label is not simply their code in words.

@@ -226,6 +226,25 @@ export async function listMissing({ status, kind, q, itemId, page, pageSize }) {
 }
 
 /**
+ * One register entry with its record, the people involved and the stocktake that found it.
+ *
+ * @param {string} id The entry.
+ * @returns {Promise<object>}
+ */
+export async function getMissing(id) {
+  const entry = await models.MissingRecord.findByPk(id, {
+    include: [
+      itemInclude(),
+      { model: models.User, as: 'reportedBy', attributes: ['id', 'fullName'] },
+      { model: models.User, as: 'resolvedBy', attributes: ['id', 'fullName'] },
+      { model: models.Stocktake, as: 'stocktake', attributes: ['id', 'number', 'title'] },
+    ],
+  });
+  if (!entry) throw notFound('Register entry');
+  return entry;
+}
+
+/**
  * A record could not be found in the repository when it was fetched for a searcher: the request is cancelled, the
  * searcher is told, and the record is reported missing.
  *
@@ -344,7 +363,8 @@ const tally = (entries) =>
 
 /**
  * Starts a stocktake of one record group, class or location: an entry is made for every record that should be
- * there (records withdrawn from the archive are left out).
+ * there (records withdrawn from the archive are left out). Records out to a searcher in the search room are marked
+ * present at once, with a note of who has them.
  *
  * @param {{ unitId?: string, classId?: string, shelfId?: string, title?: string, notes?: string }} data Scope.
  * @param {object} user Who.
@@ -392,8 +412,28 @@ export async function startStocktake({ unitId, classId, shelfId, title, notes },
       },
       { transaction: t },
     );
+    // Records out in the search room are accounted for: they are marked present, with who has them.
+    const out = await models.Production.findAll({
+      where: { status: 'issued', itemId: items.map((i) => i.id) },
+      include: [{ model: models.User, as: 'user', attributes: ['fullName'] }],
+      transaction: t,
+    });
+    const outBy = new Map(out.map((p) => [p.itemId, p]));
     await models.StocktakeEntry.bulkCreate(
-      items.map((i) => ({ stocktakeId: st.id, itemId: i.id, expected: true, result: 'pending' })),
+      items.map((i) => {
+        const p = outBy.get(i.id);
+        return p
+          ? {
+              stocktakeId: st.id,
+              itemId: i.id,
+              expected: true,
+              result: 'present',
+              note: `Out in the search room, issued to ${p.user?.fullName} at ${p.issuedAt.toISOString().slice(0, 16).replace('T', ' ')} GMT`,
+              checkedById: user.id,
+              checkedAt: new Date(),
+            }
+          : { stocktakeId: st.id, itemId: i.id, expected: true, result: 'pending' };
+      }),
       { transaction: t },
     );
     await audit(

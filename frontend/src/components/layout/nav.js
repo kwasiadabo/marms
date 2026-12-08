@@ -22,6 +22,9 @@ import {
   Armchair,
   IdCard,
   Wallet,
+  SearchX,
+  ClipboardCheck,
+  History,
 } from 'lucide-react';
 
 export const NAV = [
@@ -67,6 +70,14 @@ export const NAV = [
         icon: Wallet,
         any: ['payments.receive', 'payments.report', 'payments.void'],
       },
+    ],
+  },
+  {
+    group: 'Safeguarding',
+    items: [
+      { label: 'Missing register', to: '/staff/missing', icon: SearchX, any: ['stock.audit', 'searchroom.desk'] },
+      { label: 'Stocktaking', to: '/staff/stocktakes', icon: ClipboardCheck, any: ['stock.audit'] },
+      { label: 'Searcher history', to: '/staff/history', icon: History, any: ['stock.audit', 'audit.read'] },
     ],
   },
   {
