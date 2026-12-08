@@ -37,7 +37,7 @@ let text = fs.readFileSync(new URL('../.env.example', import.meta.url), 'utf8');
 const set = (k, v) => {
   text = text.replace(new RegExp(`^${k}=.*$`, 'm'), `${k}=${v}`);
 };
-set('DB_PORT', '1439');
+set('DB_PORT', '1440');
 set('DB_USER', 'sa');
 set('DB_PASSWORD', '"Marms_Dev#2026"');
 set('DB_ENCRYPT', 'false');

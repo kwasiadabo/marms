@@ -242,7 +242,7 @@ Daily Graphic walkthrough, demo data and George Padmore content are not carried 
 
 - A full copy of the PADARMS code in `~/Documents/Manhyia-Archives`, renamed throughout (packages, cookies, database
   `manhyia`, reference settings).
-- Its own ports, so it runs beside PADARMS: web 8082, SQL Server 1439, Mailpit 8030/1030, ClamAV 3312, API 4301,
+- Its own ports, so it runs beside PADARMS: web 8082, SQL Server 1440, Mailpit 8030/1030, ClamAV 3312, API 4301,
   Vite 5192.
 - Production fixes from the infrastructure estimate built in from the start: **SQL Server Express** instead of Developer
   edition, **incremental backups** of the file store, and disk-space alerts.

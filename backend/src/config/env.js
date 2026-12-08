@@ -26,7 +26,7 @@ const schema = z.object({
   TRUST_PROXY: bool.default(false),
 
   DB_HOST: z.string().default('localhost'),
-  DB_PORT: z.coerce.number().default(1439),
+  DB_PORT: z.coerce.number().default(1440),
   DB_NAME: z.string().default('marms'),
   DB_USER: z.string(),
   DB_PASSWORD: z.string(),
