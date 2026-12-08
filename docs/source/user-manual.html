@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MARMS User Manual — Manhyia Archives</title>
+<link rel="stylesheet" href="marms.css">
+</head>
+<body>
+
+<header class="doc">
+  <img class="mark" src="../../frontend/public/brand/mark.svg" alt="">
+  <div>
+    <div class="kicker">Manhyia Archives · Manhyia Palace, Kumasi</div>
+    <h1>MARMS User Manual</h1>
+    <p>The Manhyia Archives Records Management System: how to use it, role by role. Version 1.0, December 2026.</p>
+  </div>
+</header>
+
+<ol class="toc">
+  <li>About MARMS</li>
+  <li>Getting started</li>
+  <li>Roles and responsibilities</li>
+  <li>How records are arranged</li>
+  <li>Accessions: receiving records</li>
+  <li>Registering, describing and releasing records</li>
+  <li>The Class List and importing class lists</li>
+  <li>Digitisation and OCR review</li>
+  <li>Searchers, tickets and passes</li>
+  <li>The search room desk</li>
+  <li>Requests: visits, copies, certification, research and enquiries</li>
+  <li>The Cashier</li>
+  <li>Safeguarding the records</li>
+  <li>Audio-visual recordings: transcription and translation</li>
+  <li>The public portal, for searchers</li>
+  <li>Administration</li>
+  <li>Words used in MARMS</li>
+</ol>
+
+<h2>1. About MARMS</h2>
+<p>MARMS keeps the records of the Manhyia Archives from the day they arrive until a searcher reads them in the search
+room, and it runs the work around them: accessions, arrangement and description, digitisation, the search room and its
+fees, safeguarding, and the transcription and translation of video-recorded cases.</p>
+
+<table>
+  <thead><tr><th style="width:22%">Part</th><th style="width:30%">Who uses it</th><th>What it is for</th></tr></thead>
+  <tbody>
+    <tr><td><b>Staff area</b><br><span class="mono">/staff</span></td><td>Archives staff, the Cashier, transcribers and translators, management, the Administrator</td>
+      <td>Accessions; registering, describing and releasing records; record groups, classes and locations; digitisation and OCR review; recordings; the search room desk, searchers, requests and the Cashier; safeguarding; administration</td></tr>
+    <tr><td><b>Public portal</b><br>(home page)</td><td>Anyone; registered searchers for requests and images</td>
+      <td>Searching the finding aids; applying for a Searcher's Ticket; viewing digitised open records; booking visits and asking for copies, certified copies, research and answers to questions; seeing receipts</td></tr>
+  </tbody>
+</table>
+
+<p>Every change anyone makes is kept in a tamper-evident <b>audit trail</b>. Each workflow (records, accessions,
+searchers, productions, requests, recordings and so on) follows a fixed set of steps, and a screen offers only the
+actions the rules allow at that moment, to the people allowed to take them.</p>
+
+<h2>2. Getting started</h2>
+<h3>Signing in</h3>
+<ol>
+  <li>Open the portal and choose <span class="ui">Sign in</span>. Staff and searchers use the same page.</li>
+  <li>Enter your email address and password. Staff land on the dashboard (<span class="mono">/staff</span>); searchers land on
+    <span class="ui">My account</span> (<span class="mono">/my</span>).</li>
+  <li>New staff do not receive a password. The Administrator creates the account and MARMS emails an activation link,
+    where you choose your own. Passwords need at least 10 characters with at least one letter and one number.</li>
+</ol>
+<p>A forgotten password is reset from <span class="ui">Forgot password?</span> on the sign-in page; the link also clears a lockout.</p>
+
+<table>
+  <thead><tr><th>Account protection</th><th>Default</th><th>Changed under</th></tr></thead>
+  <tbody>
+    <tr><td>Failed attempts before the account locks</td><td>5</td><td>Settings → Security</td></tr>
+    <tr><td>Lock duration</td><td>15 minutes</td><td>Settings → Security</td></tr>
+    <tr><td>Sign-out after inactivity</td><td>25 minutes, with a warning first</td><td>Settings → Security</td></tr>
+  </tbody>
+</table>
+
+<h3>Finding your way round the staff area</h3>
+<p>The left sidebar shows only the pages your role can use, and the server enforces the same rules: a hidden page cannot
+be reached by typing its address. The top bar has a record search (title, reference or location), your notifications
+and your account menu.</p>
+<table>
+  <thead><tr><th style="width:18%">Sidebar group</th><th>Pages</th></tr></thead>
+  <tbody>
+    <tr><td>Overview</td><td>Dashboard: your work queues and counts</td></tr>
+    <tr><td>Archiving</td><td>Accessions · Records · Register a record · Locations · Record groups</td></tr>
+    <tr><td>Digitisation</td><td>Projects &amp; batches · OCR review</td></tr>
+    <tr><td>Audio-visual</td><td>Recordings</td></tr>
+    <tr><td>Search room</td><td>Desk · Searchers · Requests · Cashier</td></tr>
+    <tr><td>Safeguarding</td><td>Missing register · Stocktaking · Searcher history</td></tr>
+    <tr><td>Administration</td><td>Users · Roles &amp; permissions · Settings · System health · Audit trail</td></tr>
+  </tbody>
+</table>
+<p><b>Notifications.</b> MARMS tells people when something needs them: a record waiting for review, an accession submitted,
+a recording assigned or returned, a searcher's application, a request from the portal. The bell in the top bar lists them;
+most are also emailed.</p>
+
+<h2 class="page-break">3. Roles and responsibilities</h2>
+<p>MARMS has nine staff roles and one public role. Each gets only what its work needs, and decisions are separated: nobody
+releases a record they sent for review, approves an accession they submitted, or approves their own transcription. The
+Administrator controls accounts but cannot describe, release or produce records; the Cashier handles money and nothing
+else. A person may hold more than one role, and the Administrator can change a role's permissions under
+<span class="ui">Roles &amp; permissions</span>. The defaults are:</p>
+
+<table class="matrix compact">
+  <thead><tr><th style="width:30%">What they can do</th><th>Senior Archivist</th><th>Archivist</th><th>Search Room Attendant</th><th>Cashier</th><th>Digitisation Officer</th><th>Transcriber / Translator</th><th>Management</th><th>Admin&shy;istrator</th></tr></thead>
+  <tbody>
+    <tr><td>See every record, including closed and restricted</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Record accessions</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Approve, query or reject accessions</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Register and describe records</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Release records into the finding aids; withdraw them</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Approve access to restricted records</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Set up record groups, classes and locations</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
+    <tr><td>Plan digitisation projects and batches</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Capture batches; upload scans</td><td class="no">upload</td><td class="no">upload</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Quality review of batches; OCR review</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Set up recordings and assign them</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Transcribe (Twi) / translate (English)</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Review transcriptions and translations</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Take searchers' applications at the desk</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Approve searchers; issue tickets and passes</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Visitors' book; issue and receive records</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Handle requests, copies and research</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Receive payments and issue receipts</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Void a receipt issued in error</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>See payments and daily takings</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Missing register and stocktaking</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">view</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Searcher history; audit trail</td><td class="yes">✓</td><td class="no">history</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Users, roles, settings, system health</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
+  </tbody>
+</table>
+
+<h3>Senior Archivist (head of the archives)</h3>
+<p>The final authority on what the public sees and who may use the archive. Releases described records into the finding
+aids and withdraws them; approves accessions; approves searchers and restricted access; plans digitisation; sets up
+recordings and assigns transcribers and translators; reviews their work; voids receipts issued in error; reads the audit
+trail. Can do all of the Archivist's work as well.</p>
+<h3>Archivist</h3>
+<p>Records accessions, registers and describes records and sends them for review; approves searchers and restricted
+access; works at the desk; handles copies, certification and research; keeps the missing register and carries out
+stocktakes; reviews batch quality, OCR text, transcriptions and translations.</p>
+<h3>Search Room Attendant</h3>
+<p>Keeps the visitors' book, takes searchers' applications, fetches, issues and receives records with their condition,
+and prepares copies. Cannot approve searchers or restricted access.</p>
+<h3>Cashier</h3>
+<p>Receives cash and MoMo payments for tickets, passes, copies, certification and research, and issues numbered
+receipts. Sees the daily takings. Sees nothing else in the archive.</p>
+<h3>Digitisation Officer</h3>
+<p>Captures the records in the batches assigned to them, reviews the quality of colleagues' batches (never their own) and
+corrects OCR text.</p>
+<h3>Transcriber and Translator</h3>
+<p>The Transcriber writes down what is said in a recording, in Twi, segment by segment. The Translator translates the
+approved Twi into English. Each sees the recordings assigned to them under <span class="ui">Recordings → My work</span>.</p>
+<h3>Management</h3>
+<p>Members of the management committee of the Institute of African Studies and Manhyia: reports and the audit trail, read only.</p>
+<h3>Administrator</h3>
+<p>Creates and deactivates accounts, assigns roles, changes role permissions and settings (opening hours, fees, security),
+sets up record groups and locations, watches system health and reads the audit trail. Cannot change their own roles or
+deactivate their own account.</p>
+<h3>Searcher (public)</h3>
+<p>Anyone can search the finding aids without an account. A searcher who registers can apply for a ticket or pass, view
+digitised open records while it is valid, and make requests.</p>
+
+<h2>4. How records are arranged</h2>
+<p>MARMS follows the archive's own arrangement. Records sit in <b>record groups</b> with MAG codes (MAG 1 Kumasi
+Traditional Council, MAG 2 Asantehene's Private Secretary's Office, and so on), divided into <b>classes</b> and sometimes
+sub-classes. A record is a file, volume, docket or bound set.</p>
+<table>
+  <thead><tr><th style="width:26%">Each record has</th><th>Example and notes</th></tr></thead>
+  <tbody>
+    <tr><td>Archival reference</td><td><span class="mono">MAG 1/6/23</span>: record group, class and number. MARMS offers the next free number in the chosen class; it can be edited but must be unique.</td></tr>
+    <tr><td>System number</td><td><span class="mono">MA/2026/0013</span>: given at registration, never changes, used inside MARMS.</td></tr>
+    <tr><td>Former reference</td><td>As written on the record, such as <span class="mono">(0079)</span> or <span class="mono">No. 26/30-32</span>.</td></tr>
+    <tr><td>Kind of record</td><td>File, volume, court docket, court record book, minute book, correspondence, stool history, account book, report, map or plan, photograph, government publication, newspaper, audio-visual recording. Court dockets add court, case number, plaintiff, defendant and nature of case (the title is built as "Plaintiff vrs. Defendant"); stool histories add stool, division, informant and recorder.</td></tr>
+    <tr><td>Dates</td><td>The date as written ("1935-45", "c. 1950s") and a first and last year, used for the thirty-year rule.</td></tr>
+    <tr><td>Volumes, extent, remarks</td><td>As in the class lists.</td></tr>
+    <tr><td>Location and condition</td><td>Chosen from the list of locations (repository, bay, shelf); condition good, fair, poor or fragile.</td></tr>
+  </tbody>
+</table>
+
+<h3>Access</h3>
+<table>
+  <thead><tr><th style="width:16%">Access</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td><b>Open</b></td><td>Described in the finding aids and produced in the search room; its digitised images are shown to registered searchers with a valid ticket or pass.</td></tr>
+    <tr><td><b>Closed</b></td><td>The thirty-year rule: described, but not produced or shown until the date given. Left unchosen, MARMS works it out from the last year plus thirty.</td></tr>
+    <tr><td><b>Restricted</b></td><td>Described, but each production or viewing needs the Archivist's approval, with the reason recorded. For sensitive chieftaincy, stool land and court material.</td></tr>
+    <tr><td><b>Staff only</b></td><td>Not in the public finding aids at all.</td></tr>
+  </tbody>
+</table>
+<p>Acquisition details, locations and internal notes are never shown to the public.</p>
+
+<h3>Record groups, classes and locations</h3>
+<p>Under <span class="ui">Record groups</span> the Senior Archivist or Administrator adds a group (code and title, such as
+MAG 7 Chief Court Registrar's Office) and its classes and sub-classes. A group or class in use is retired rather than
+deleted. Under <span class="ui">Locations</span> they keep the list of repositories, bays and shelves; staff pick a
+location from the list, so it is always written the same way, and renaming a location changes it on every record.</p>
+<div class="note">The record groups were set up from the archive's public website as a starting structure. Edit them
+freely; when the class lists are available they can be imported (section 7).</div>
+
+<h2>5. Accessions: receiving records</h2>
+<p>An accession records what arrived, from whom and how: a transfer from a council or office, a donation, a deposit or a
+purchase. Archives staff record it on behalf of the <b>depositing body</b>, which does not use MARMS.</p>
+<div class="flow">
+  <div class="step">Draft<small>staff record it</small></div><span class="arrow">▶</span>
+  <div class="step">Submitted<small>for approval</small></div><span class="arrow">▶</span>
+  <div class="step">Approved<small>line by line</small></div><span class="arrow">▶</span>
+  <div class="step end">Closed<small>every line arranged</small></div>
+</div>
+<ol>
+  <li><b>Depositing bodies.</b> Under <span class="ui">Accessions → Depositing bodies</span>, keep the list of councils, offices and
+    donors, each with the record group its records usually go to (Kumasi Traditional Council → MAG 1, Private Secretary's
+    Office → MAG 2, Treasury → MAG 4, Chief Court Registrar → MAG 7, Asanteman Council → MAG 21).</li>
+  <li><b>Record the accession.</b> <span class="ui">Accessions → Record an accession</span>: the depositing body, the method,
+    the date received, who delivered it and a summary. It gets a number such as <span class="mono">ACC/2026/0004</span>.</li>
+  <li><b>List what came.</b> Add a line for each box, file or volume (lines can be pasted from a spreadsheet) with title,
+    dates and quantity. Attach the documents that came with it (transfer letter, list, deed of gift); they are virus-checked.</li>
+  <li><b>Quarantine</b> material that needs cleaning or fumigation first. An accession in quarantine cannot be approved.</li>
+  <li><b>Submit.</b> The Senior Archivist is notified. Whoever submitted it can recall it while it waits.</li>
+  <li><b>Decide.</b> Someone other than the person who submitted it approves (accepting or refusing each line), queries it
+    with a note (it returns for changes), or rejects it with a reason.</li>
+  <li><b>Arrange.</b> For each accepted line, <span class="ui">Make records</span> registers new records in a chosen class,
+    numbered from the next free reference, or <span class="ui">Link</span> joins the line to a record that already exists.
+    Each record shows which accession it came from.</li>
+  <li><b>Close</b> the accession once every accepted line is arranged, and print the <b>acknowledgement</b> for the depositing body.</li>
+</ol>
+
+<h2>6. Registering, describing and releasing records</h2>
+<div class="flow">
+  <div class="step">Received<small>registered</small></div><span class="arrow">▶</span>
+  <div class="step">Being described</div><span class="arrow">▶</span>
+  <div class="step opt">Digitisation<small>optional</small></div><span class="arrow">▶</span>
+  <div class="step">Awaiting review</div><span class="arrow">▶</span>
+  <div class="step end">Available<small>in the finding aids</small></div><span class="arrow">▶</span>
+  <div class="step side">Withdrawn</div>
+</div>
+<figure><img src="img/register-record.jpg" alt=""><figcaption>Register a record: arrangement first, then the description, location, acquisition and access.</figcaption></figure>
+<table>
+  <thead><tr><th style="width:16%">Step</th><th style="width:20%">Who</th><th>What happens</th></tr></thead>
+  <tbody>
+    <tr><td>Register</td><td>Archivist</td><td><span class="ui">Register a record</span>: record group, class and reference, kind, title and what is known. The record gets its system number at once. (Records made from an accession are registered there.)</td></tr>
+    <tr><td>Describe</td><td>Archivist</td><td>Complete the description on the record's page. The first save moves it to <i>Being described</i>.</td></tr>
+    <tr><td>Digitise (optional)</td><td>Archivist or Digitisation Officer</td><td>Upload scans one record at a time, or through a digitisation batch (section 8). Scans are virus-checked, given a viewing copy and read by OCR.</td></tr>
+    <tr><td>Send for review</td><td>Archivist</td><td>When the description is complete. A record needs its group, reference, title, kind, dates, extent or volumes, language and location before it can be released.</td></tr>
+    <tr><td>Release</td><td>Senior Archivist</td><td>The record becomes <i>Available</i> in the finding aids, or is returned with a note. Whoever sent it for review cannot release it.</td></tr>
+    <tr><td>Withdraw</td><td>Senior Archivist</td><td>Takes an available record out of the finding aids, with a reason. It can be reopened for description.</td></tr>
+  </tbody>
+</table>
+<p>The record page has tabs for the description, scans, the history of every change, safeguarding (productions, condition
+notes and missing-register entries) and, for recordings, a link to the transcription.</p>
+
+<h2>7. The Class List and importing class lists</h2>
+<p>The <span class="ui">Class list</span> button on the Records and Record groups pages downloads a Word document laid out
+like the archive's class lists: for each record group, each class, then its records with <b>Reference, Title, Vols, Date,
+Remarks</b> and <b>Access</b>. It can be made for every group or one. Withdrawn records are left out.</p>
+<p>A class list supplied as a Word document can be imported by the system administrator. Each row becomes a registered
+record in its group and class (which then goes through description and review like any other), and rows already
+imported are skipped, so it can be run again safely. See the README for the command.</p>
+
+<h2>8. Digitisation and OCR review</h2>
+<p>Larger scanning work runs as <b>projects</b> (DP/2026/0001), proposed by the Senior Archivist and approved by someone
+else, and <b>batches</b> (DB/2026/0001) with a capture operator, capture settings and an OCR language.</p>
+<div class="flow">
+  <div class="step">Planned</div><span class="arrow">▶</span><div class="step">Capturing</div><span class="arrow">▶</span>
+  <div class="step">Processing</div><span class="arrow">▶</span><div class="step">Quality review</div><span class="arrow">▶</span>
+  <div class="step">Passed review</div><span class="arrow">▶</span><div class="step end">Completed</div>
+</div>
+<ul>
+  <li><b>Capturing:</b> the operator uploads each record's scans and marks it captured or skipped. From Processing on, the scans are fixed.</li>
+  <li><b>Quality review</b> is done by someone other than the operator: seven checks per record, with pass, fail or rework.</li>
+  <li><b>Completing</b> the batch sends each captured record for review (or back to description if incomplete). While a record is in an open batch its own digitisation actions are locked.</li>
+  <li><b>OCR review</b> (<span class="ui">OCR review</span>) shows the machine-read text page by page beside the image. Pages read with less than 75% confidence are flagged. Text becomes searchable only once its page is approved, and every revision is kept.</li>
+</ul>
+
+<h2>9. Searchers, tickets and passes</h2>
+<p>Following the archive's user guide, a searcher registers and is approved by the Archivist on proof of identity before a
+<b>Searcher's Ticket</b> (a year) or <b>Temporary Visitor's Pass</b> (a day) is issued. A ticket or pass can be used once it is paid for.</p>
+<div class="flow">
+  <div class="step">Application<small>online or at the desk</small></div><span class="arrow">▶</span>
+  <div class="step">Approved<small>by the Archivist</small></div><span class="arrow">▶</span>
+  <div class="step">Ticket or pass issued<small>awaiting payment</small></div><span class="arrow">▶</span>
+  <div class="step end">Paid<small>valid</small></div>
+</div>
+<ol>
+  <li><b>Apply.</b> Online, the searcher creates an account and chooses <span class="ui">Apply</span> on My account. At the desk,
+    staff use <span class="ui">Register a walk-in</span> (on the Searchers or Desk page) for someone without an account. The application records
+    nationality, student status (which sets the category and fee), the identity document, address, institution and research topic.</li>
+  <li><b>Approve.</b> The Archivist checks the identity document and approves, or rejects with a reason (the searcher can apply
+    again). An approved searcher can later be suspended with a reason, and reinstated.</li>
+  <li><b>Issue.</b> On the searcher's page, <span class="ui">Issue a Searcher's Ticket</span> or <span class="ui">Issue a Temporary Visitor's Pass</span>.
+    It gets a number (<span class="mono">TKT/2026/0001</span>, <span class="mono">PASS/2026/0006</span>) and waits for payment.</li>
+  <li><b>Pay.</b> The searcher pays the Cashier (section 12); the ticket or pass becomes valid at once.</li>
+</ol>
+<table>
+  <thead><tr><th>Category</th><th class="n">Ticket (a year)</th><th class="n">Pass (a day)</th></tr></thead>
+  <tbody>
+    <tr><td>Ghanaian</td><td class="n">GH¢100</td><td class="n">GH¢10</td></tr>
+    <tr><td>Non-Ghanaian</td><td class="n">GH¢200</td><td class="n">GH¢20</td></tr>
+    <tr><td>Ghanaian student</td><td class="n">GH¢50</td><td class="n">GH¢5</td></tr>
+    <tr><td>Non-Ghanaian student</td><td class="n">GH¢100</td><td class="n">GH¢10</td></tr>
+  </tbody>
+</table>
+<p>Fees are set by the Administrator under <span class="ui">Settings → Fees</span>, together with copies (GH¢2 a page A4,
+GH¢5 A3), binding (GH¢5 comb up to 20 pages, GH¢10 comb 21–50 pages, GH¢25 full) and authentication (GH¢350).</p>
+
+<h2>10. The search room desk</h2>
+<p>The <span class="ui">Desk</span> page is the search room for one day: who is in the room, records waiting to be fetched,
+records out at the seats, and the visitors' book. It applies the archive's rules:</p>
+<ul>
+  <li>A searcher signs the visitors' book on arrival, on a ticket or pass valid that day.</li>
+  <li><b>No more than three records</b> at a seat at once.</li>
+  <li><b>No records fetched after 15:00.</b> The room closes at 16:00; records still out after closing are shown in red on the desk, and the desk staff and the Archivist are notified.</li>
+  <li>Nothing leaves the room: each record is issued and returned, with its condition noted both ways, and a searcher cannot sign out while holding records.</li>
+  <li>A <b>closed</b> record is not produced. A <b>restricted</b> record waits for the Archivist's approval. A record with an open missing-register entry cannot be asked for.</li>
+</ul>
+<h3>A day at the desk</h3>
+<ol>
+  <li><span class="ui">Sign a searcher in</span>: find the searcher, note the seat. The visitors' book records the time.</li>
+  <li>Ask for records on the searcher's behalf (or the searcher asks in advance online, or with a visit request). Each appears
+    under <span class="ui">Waiting to be fetched</span> with its location.</li>
+  <li>Restricted records show as awaiting approval; the Archivist approves or refuses with a reason from the desk.</li>
+  <li>Fetch the record and <span class="ui">Issue</span> it, noting its condition. If it is not where it should be, choose
+    <span class="ui">Not found</span>: the request is cancelled and the record goes on the missing register.</li>
+  <li>When the searcher hands it back, <span class="ui">Return</span> it, noting its condition again.</li>
+  <li><span class="ui">Sign out</span> the searcher when all their records are back.</li>
+</ol>
+
+<h2>11. Requests: visits, copies, certification, research and enquiries</h2>
+<p>Searchers make requests from the portal; staff handle them under <span class="ui">Requests</span>.</p>
+<table>
+  <thead><tr><th style="width:18%">Request</th><th>How it works</th></tr></thead>
+  <tbody>
+    <tr><td><b>Search-room visit</b></td><td>Up to 10 records and a preferred day at least 2 days ahead. Staff approve it with a date and time (the records are then queued for that day at the desk) or decline with a reason; it is completed after the visit.</td></tr>
+    <tr><td><b>Copies</b></td><td>Pages at A4 and A3 and binding, for records that allow copies. On approval MARMS prices it from the fees list. The Archivist may refuse a copy that would damage a record.</td></tr>
+    <tr><td><b>Certified copy</b></td><td>As copies, plus the authentication fee.</td></tr>
+    <tr><td><b>Remote research</b></td><td>For people who cannot visit. Staff assess it and approve it with a <b>quote</b> (0 if there is no charge).</td></tr>
+    <tr><td><b>Enquiry</b></td><td>A question, optionally about particular records. Answering it completes the request.</td></tr>
+  </tbody>
+</table>
+<p>The searcher is told the amount due and pays at the Cashier, in cash or by MoMo. A request with a charge cannot be
+delivered until it is paid. Staff deliver copies and research results as files (PDF or image, virus-checked), which the
+searcher downloads from My account. Both sides can exchange messages on a request; staff can add internal notes the searcher
+never sees. Searchers are emailed at each step.</p>
+
+<h2>12. The Cashier</h2>
+<figure><img src="img/cashier.jpg" alt=""><figcaption>The Cashier: tickets, passes and requests waiting to be paid, the takings, and the fees list.</figcaption></figure>
+<ol>
+  <li><span class="ui">To be paid</span> lists tickets and passes issued at the desk and requests priced on approval. Choose one and
+    <span class="ui">Receive</span>. The amount due is filled in and must match.</li>
+  <li>Choose <b>Cash</b> or <b>MoMo</b>. For MoMo, record the network, the payer's number and the transaction ID; the same transaction ID
+    cannot be recorded twice.</li>
+  <li>MARMS issues a numbered <b>receipt</b> to print or show; the searcher also sees it in My account. The ticket, pass or request
+    is marked paid at once.</li>
+  <li><span class="ui">Other payment</span> records anything else (for example a publication), with the payer's name and purpose.</li>
+  <li><span class="ui">Takings</span> shows each day's payments by method and by Cashier, for cashing up.</li>
+</ol>
+<div class="warn">A payment is never deleted. A receipt issued in error is <b>voided</b> by the Senior Archivist with a
+reason; the ticket, pass or request goes back to unpaid and the void stays on record.</div>
+
+<h2>13. Safeguarding the records</h2>
+<p>The Asantehene asked for strict supervision of the records. MARMS keeps four kinds of evidence:</p>
+<ul>
+  <li><b>The issue log.</b> Every record issued and returned at the desk, with the time, the staff member, the searcher and the condition both ways.</li>
+  <li><b>The missing and misplaced register</b> (<span class="ui">Missing register</span>). A record goes on it when it is found missing in a stocktake,
+    not found when fetched for a searcher, or reported by a member of staff. While its entry is open the record cannot be asked for.
+    An entry is closed as <i>found</i> (with where it was) or <i>written off</i> by the Senior Archivist, each with a note, and can be reopened.</li>
+  <li><b>Stocktaking</b> (<span class="ui">Stocktaking</span>). Start a stocktake of a record group, class or location: MARMS lists what should be there.
+    Mark each record <span class="ui">Present</span>, <span class="ui">Missing</span> or <span class="ui">Elsewhere</span> (found in the wrong place), with its condition; <span class="ui">Mark the rest present</span> saves time on a long list. Completing the stocktake opens register entries for what is
+    missing or misplaced and notes the condition of what was seen.</li>
+  <li><b>Searcher history</b> (<span class="ui">Searcher history</span>). Who had which record at the desk, and when, searchable by searcher, reference or title and by dates,
+    for investigations. Its times can be matched to CCTV footage.</li>
+</ul>
+
+<h2>14. Audio-visual recordings: transcription and translation</h2>
+<p>Video- and sound-recorded cases and proceedings are transcribed in Twi and translated into English, segment by segment,
+with review at each stage. Every recording is also a record (in the audio-visual group) so it can be described, located and safeguarded like any other.</p>
+<div class="flow">
+  <div class="step">Waiting for a transcriber</div><span class="arrow">▶</span>
+  <div class="step">Being transcribed</div><span class="arrow">▶</span>
+  <div class="step">Transcription in review</div><span class="arrow">▶</span>
+  <div class="step">Being translated</div><span class="arrow">▶</span>
+  <div class="step">Translation in review</div><span class="arrow">▶</span>
+  <div class="step end">Completed</div>
+</div>
+
+<h3>Setting up (Senior Archivist)</h3>
+<ol>
+  <li><span class="ui">Recordings → Register a recording</span>: title, date recorded, case or event, parties, place and language.</li>
+  <li>On the recording's page, <span class="ui">Add the file</span>: the video or sound file (up to 2 GB). Its length is read as it uploads.
+    MP4, WebM and the common sound formats play in the page; MOV, AVI and MKV are kept but must be downloaded to watch.</li>
+  <li><span class="ui">Assign</span> a transcriber and a translator. They are notified, and the recording moves to <i>Being transcribed</i>.</li>
+</ol>
+<p>The Recordings page shows the backlog by stage, with hours of recording in each, the work each person has in hand, and tabs
+<span class="ui">My work</span>, <span class="ui">To review</span> and <span class="ui">All</span>.</p>
+
+<h3>Transcribing (Transcriber)</h3>
+<ol>
+  <li>Open the recording from <span class="ui">My work</span>. Play it; <span class="ui">Back 5 s</span> repeats the last few seconds.</li>
+  <li>When a speaker finishes, pause and choose <span class="ui">End segment here</span>: the new segment runs from the end of the last one to now.
+    Enter the speaker and what is said, in Twi, and <span class="ui">Add segment</span>. Segments cannot overlap or run past the end of the recording.</li>
+  <li>Correct any segment and <span class="ui">Save segment</span>. Click a segment's time to play from there.</li>
+  <li>When every segment has its text, <span class="ui">Submit transcription for review</span>.</li>
+</ol>
+<figure><img src="img/recording-review.jpg" alt=""><figcaption>Reviewing a transcription: each segment is approved or returned with a note.</figcaption></figure>
+
+<h3>Reviewing (Archivist or Senior Archivist)</h3>
+<p>The recording appears under <span class="ui">To review</span>. For each segment, <span class="ui">Approve</span> or
+<span class="ui">Return with a note</span> saying what needs correcting; <span class="ui">Approve all waiting</span> approves the rest at once.
+Nobody reviews their own work. Returned segments go back to the transcriber with the note shown on the segment and a banner;
+they correct them and submit again. When every Twi segment is approved the recording moves to translation.</p>
+
+<h3>Translating (Translator)</h3>
+<p>The same way: the translator enters the English for each approved Twi segment, saves it and submits the translation, which is
+reviewed segment by segment. When every segment is approved the recording is <b>Completed</b>.</p>
+
+<h3>History and transcripts</h3>
+<p><span class="ui">History</span> on each segment shows every edit, submission, return note and approval, with who and when.
+<span class="ui">Download the transcript</span> gives the Twi and English as text, or either language as subtitles (SRT) to play
+with the video. Transcripts are for staff; they are not shown on the portal.</p>
+<figure><img src="img/recording.jpg" alt=""><figcaption>A completed recording: Twi and English side by side, segment by segment.</figcaption></figure>
+
+<h2>15. The public portal, for searchers</h2>
+<figure><img src="img/portal-home.jpg" alt=""><figcaption>The public portal.</figcaption></figure>
+<ul>
+  <li><b>Search the finding aids</b> without an account: by title, person, place, subject or reference, and inside the OCR text of open digitised records.
+    Each record shows its reference, dates, volumes and access.</li>
+  <li><b>Create an account</b> (<span class="ui">Sign in → Create an account</span>), confirm your email, then <span class="ui">Apply</span>
+    for a Searcher's Ticket from My account. Bring your identity document to the search room; pay the Cashier once your application is approved.</li>
+  <li><b>View digitised images</b> of open records while your ticket or pass is valid. Closed and restricted records say why their images are not shown.</li>
+  <li><b>Make a request</b> from a record's page or <span class="ui">Visiting and copies</span>: a search-room visit, copies, a certified copy, remote research,
+    or a question. Follow it, exchange messages, download delivered copies and see your receipts under My account.</li>
+</ul>
+<figure><img src="img/my-account.jpg" alt=""><figcaption>My account: apply for a Searcher's Ticket, and follow your requests.</figcaption></figure>
+<p>The <span class="ui">Help</span> page links to this manual.</p>
+
+<h2>16. Administration</h2>
+<h3>Users and roles</h3>
+<p><span class="ui">Users → New user</span>: name, email and roles; MARMS emails an activation link. From a user's page the Administrator
+can change roles, deactivate the account (ending its sessions), unlock it, or send a password-reset link. Under
+<span class="ui">Roles &amp; permissions</span> each role's permissions can be changed; sensitive roles (Administrator, Senior Archivist) are marked.</p>
+<h3>Settings</h3>
+<table>
+  <thead><tr><th style="width:24%">Group</th><th>Settings (defaults)</th></tr></thead>
+  <tbody>
+    <tr><td>Institution</td><td>Name, address, byline, contact email, time zone (Africa/Accra), prefix of system numbers (MA)</td></tr>
+    <tr><td>Security</td><td>Lockout after 5 failed attempts for 15 minutes; sign-out after 25 idle minutes; whether searchers may create accounts</td></tr>
+    <tr><td>Workflow</td><td>The person who sent a record for review cannot release it (on)</td></tr>
+    <tr><td>Reading room</td><td>Opening hours shown to searchers; up to 10 records per visit; 2 days' notice</td></tr>
+    <tr><td>Search room</td><td>3 records at a seat; last fetch 15:00; closing 16:00</td></tr>
+    <tr><td>Fees</td><td>Tickets and passes by category; copies, binding and authentication</td></tr>
+    <tr><td>Copies, OCR, privacy, uploads</td><td>Copy conditions notice; OCR languages and the 75% confidence threshold; the privacy notice shown at registration; largest scan (500 MB)</td></tr>
+  </tbody>
+</table>
+<div class="tip">Replace the privacy notice with wording approved by the archive, and add a contact email, before going live.</div>
+<h3>System health and audit trail</h3>
+<p><span class="ui">System health</span> shows the database, file storage and free disk space, the virus scanner and the scan-processing queue.
+Administrators are notified when disk space runs low. The <span class="ui">Audit trail</span> lists every action with who, when and what changed;
+it can be filtered, exported as CSV and checked for tampering (<span class="ui">Verify</span>).</p>
+
+<h2>17. Words used in MARMS</h2>
+<table>
+  <tbody>
+    <tr><td style="width:24%"><b>Accession</b></td><td>A transfer, donation, deposit or purchase received, numbered ACC/2026/0001.</td></tr>
+    <tr><td><b>Available</b></td><td>A record released into the public finding aids.</td></tr>
+    <tr><td><b>Class List</b></td><td>The finding aid listing each group's classes and records; downloadable as Word.</td></tr>
+    <tr><td><b>Depositing body</b></td><td>A council, office or person that hands records to the archive.</td></tr>
+    <tr><td><b>Finding aids</b></td><td>What the public can search: the descriptions of available records.</td></tr>
+    <tr><td><b>Production</b></td><td>A record fetched for a searcher, issued at the desk and returned.</td></tr>
+    <tr><td><b>Record group</b></td><td>A group of records from one creator, with an MAG code.</td></tr>
+    <tr><td><b>Segment</b></td><td>A stretch of a recording, usually one speaker's turn, with its Twi text and English translation.</td></tr>
+    <tr><td><b>Thirty-year rule</b></td><td>Records are closed until thirty years after their last date, unless decided otherwise.</td></tr>
+    <tr><td><b>Ticket / Pass</b></td><td>The Searcher's Ticket (a year) and Temporary Visitor's Pass (a day), valid once paid.</td></tr>
+  </tbody>
+</table>
+
+<footer class="doc">MARMS · Manhyia Archives · User manual, version 1.0, December 2026 · Developed by Variable-x Solutions</footer>
+</body>
+</html>

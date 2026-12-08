@@ -122,7 +122,9 @@ describe('transcription and translation', () => {
     expect(s1.status).toBe(201);
     expect((await transcriber.post(`${base}/segments`).send({ startMs: 10000, endMs: 20000 })).status).toBe(422);
     expect((await transcriber.post(`${base}/segments`).send({ startMs: 20000, endMs: 15000 })).status).toBe(422);
-    const s2 = await transcriber.post(`${base}/segments`).send({ startMs: 12000, endMs: 30000, speaker: 'Asokorehene' });
+    const s2 = await transcriber
+      .post(`${base}/segments`)
+      .send({ startMs: 12000, endMs: 30000, speaker: 'Asokorehene' });
     const s3 = await transcriber.post(`${base}/segments`).send({ startMs: 30000, endMs: 41000 });
     await transcriber.delete(`${base}/segments/${s3.body.data.id}`).expect(204);
 
@@ -144,7 +146,9 @@ describe('transcription and translation', () => {
     ).toBe(409);
     const sub = await transcriber.post(`${base}/submit`);
     expect(sub.body.data.status).toBe('transcription_review');
-    expect(await models.Notification.count({ where: { eventType: 'av.review_ready', entityId: r.id } })).toBeGreaterThan(0);
+    expect(
+      await models.Notification.count({ where: { eventType: 'av.review_ready', entityId: r.id } }),
+    ).toBeGreaterThan(0);
 
     // The transcriber cannot review their own work, nor change it while it is under review.
     expect((await transcriber.post(`${base}/review/approve-remaining`)).status).toBe(403);
@@ -158,11 +162,8 @@ describe('transcription and translation', () => {
 
     // The reviewer approves one segment and returns the other with a note; it goes back to the transcriber.
     expect(
-      (
-        await archivist
-          .post(`${base}/review`)
-          .send({ decisions: [{ segmentId: s2.body.data.id, decision: 'return' }] })
-      ).status,
+      (await archivist.post(`${base}/review`).send({ decisions: [{ segmentId: s2.body.data.id, decision: 'return' }] }))
+        .status,
     ).toBe(422);
     const rev = await archivist.post(`${base}/review`).send({
       decisions: [

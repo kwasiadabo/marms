@@ -1,0 +1,61 @@
+/* Shared print styles for the MARMS documents (A4, printed to PDF by docs/build.mjs). */
+@page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+:root {
+  --green: #145a3c; --green-dark: #0f3d2c; --green-soft: #e7f2ec;
+  --gold: #b8860b; --gold-bright: #d9a521; --gold-soft: #fbf3dc;
+  --ink: #161616; --soft: #555149; --line: #e5e0d4; --tint: #f8f5ee;
+  --red: #9f1d1d; --red-soft: #fbeaea;
+}
+* { box-sizing: border-box; }
+body { font: 10.3pt/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); margin: 0; }
+header.doc { border-bottom: 3px solid var(--gold-bright); padding-bottom: 10px; margin-bottom: 16px; display: flex; gap: 14px; align-items: center; }
+header.doc .mark { flex: 0 0 auto; width: 52px; height: 52px; }
+header.doc .kicker { color: var(--gold); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 8.5pt; }
+h1 { color: var(--ink); font-size: 21pt; margin: 2px 0 4px; line-height: 1.15; }
+header.doc p { margin: 0; color: var(--soft); }
+h2 { color: var(--green-dark); font-size: 14pt; margin: 20px 0 7px; padding-bottom: 3px; border-bottom: 1.5px solid var(--gold-bright); }
+h3 { color: var(--green); font-size: 11pt; margin: 13px 0 5px; }
+h4 { font-size: 10.3pt; margin: 10px 0 4px; }
+p { margin: 5px 0; }
+a { color: var(--green); }
+table { width: 100%; border-collapse: collapse; margin: 7px 0 10px; font-size: 9.2pt; }
+th { background: var(--green-dark); color: #fff; text-align: left; padding: 5px 7px; font-weight: 600; }
+td { padding: 4px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:nth-child(even) td { background: var(--tint); }
+td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+tr.total td { font-weight: 700; background: var(--gold-soft); border-top: 2px solid var(--gold-bright); }
+.matrix td:not(:first-child), .matrix th:not(:first-child) { text-align: center; }
+.yes { color: var(--green); font-weight: 700; }
+.no { color: #c2bcae; }
+ol, ul { margin: 5px 0; padding-left: 20px; }
+li { margin: 2.5px 0; }
+.note { background: var(--green-soft); border-left: 4px solid var(--green); padding: 7px 11px; margin: 9px 0; font-size: 9.4pt; }
+.tip { background: var(--gold-soft); border-left: 4px solid var(--gold-bright); padding: 7px 11px; margin: 9px 0; font-size: 9.4pt; }
+.warn { background: var(--red-soft); border-left: 4px solid var(--red); padding: 7px 11px; margin: 9px 0; font-size: 9.4pt; }
+code, .mono { font-family: Menlo, Consolas, monospace; font-size: 8.6pt; }
+.ui { font-weight: 600; }
+.flow { display: flex; align-items: stretch; gap: 3px; margin: 9px 0 11px; font-size: 8.4pt; }
+.step { flex: 1 1 0; border: 1.5px solid var(--green); border-radius: 6px; padding: 5px 4px; font-weight: 600; color: var(--green-dark); background: #fff; text-align: center; }
+.step small { display: block; font-weight: 400; color: var(--soft); font-size: 7pt; }
+.step.opt { border-style: dashed; }
+.step.end { background: var(--green-dark); color: #fff; }
+.step.end small { color: #d6e8dd; }
+.step.side { border-color: #9b9384; color: var(--soft); }
+.arrow { color: var(--gold-bright); font-weight: 700; align-self: center; }
+.facts { display: flex; gap: 8px; margin: 10px 0 6px; }
+.fact { flex: 1; border: 1px solid var(--line); border-top: 3px solid var(--gold-bright); border-radius: 6px; padding: 7px 9px; }
+.fact b { display: block; font-size: 15pt; color: var(--green-dark); line-height: 1.15; }
+.fact span { font-size: 8.3pt; color: var(--soft); }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 92mm; width: auto; margin: 0 auto; border: 1px solid var(--line); border-radius: 4px; display: block; }
+figure { text-align: center; } figcaption { text-align: left; }
+figcaption { font-size: 8.5pt; color: var(--soft); margin-top: 4px; }
+.toc { columns: 2; column-gap: 24px; font-size: 9.6pt; }
+.toc li { break-inside: avoid; }
+.two { display: flex; gap: 16px; } .two > * { flex: 1 1 0; min-width: 0; }
+.page-break { break-before: page; }
+tr, .note, .tip, .warn, .facts, .flow, li { break-inside: avoid; }
+h2, h3, h4 { break-after: avoid; }
+thead { display: table-header-group; }
+footer.doc { margin-top: 18px; padding-top: 7px; border-top: 1px solid var(--line); color: var(--soft); font-size: 8.2pt; }
+table.compact { font-size: 8.3pt; } table.compact td, table.compact th { padding: 3px 5px; } table.compact th { font-size: 7.6pt; }

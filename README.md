@@ -1,114 +1,65 @@
 # MARMS — Manhyia Archives Records Management System
 
-MARMS manages the archives and special collections of the Manhyia Archives: it takes items through a short archiving
-workflow and publishes them on a public portal, where people search the catalogue, read open items online and request
-reading-room visits, copies and answers to questions. Larger digitisation work runs as projects and batches with quality
-review and page-by-page OCR review, every item belongs to one of the library's units, and staff can download the Archives
-Index of each unit as a Word document.
+MARMS runs the Manhyia Archives at Manhyia Palace, Kumasi, managed by the Institute of African Studies, University of
+Ghana, on behalf of the Asanteman and Kumasi Traditional Councils. It keeps the archive's records from the day they
+arrive until a searcher reads them in the search room:
 
-It was extracted from UG-ARMS (the University of Ghana's archives system) and keeps its security core (sign-in,
-sessions, roles and permissions, the tamper-evident audit trail, malware scanning, OCR and the user-interface kit),
-with a much simpler archiving process. Items come only from the Manhyia Archives itself: there are no departmental
-transfers, accessions, appraisal, retention schedules or disposal. The digitisation module (projects, batches, quality
-review and OCR review) was later ported from UG-ARMS, without its accession-based planning.
+- **Accessions:** transfers, donations, deposits and purchases received from the councils and the Asantehene's offices,
+  recorded by staff, approved line by line and arranged into records.
+- **Arrangement and description:** record groups (MAG 1, MAG 2 …), classes and archival references such as
+  `MAG 1/6/23`; access by the thirty-year rule, with restricted records released only on the Archivist's approval; the
+  Class List as a Word document.
+- **Digitisation:** projects, batches, quality review and page-by-page OCR review.
+- **The search room:** searcher registration, Searcher's Tickets and Temporary Visitor's Passes, the visitors' book,
+  production of records (three at a seat, none fetched after 15:00, condition noted at issue and return), and requests
+  for visits, copies, certified copies, remote research and enquiries.
+- **The Cashier:** cash and MoMo payments with numbered receipts and daily takings.
+- **Safeguarding:** the missing and misplaced register, stocktaking, condition notes, the searcher history and the
+  closing-time alert.
+- **Audio-visual recordings:** video-recorded cases transcribed in Twi and translated into English, segment by
+  segment, with review, revision history and transcripts as text or subtitles.
+- **The public portal:** searching the finding aids; registered searchers with a valid ticket or pass see digitised
+  open records and make requests.
 
-## The archiving workflow
+MARMS began as a copy of PADARMS (the George Padmore Library's system) and keeps its security core: sign-in, sessions,
+roles and permissions, the tamper-evident audit trail, malware scanning, OCR, explicit workflows and the
+user-interface kit. Its accessions module was ported from UG-ARMS.
 
-```
-Registered ─▶ Cataloguing ─▶ (Digitisation) ─▶ Awaiting approval ─▶ Published ─▶ Withdrawn
-```
+## Documents
 
-| Step | Who | What happens |
-| --- | --- | --- |
-| Register | Archivist | A newly arrived item gets a reference code (PAD/2026/0001) with its unit, type, title, origin and shelf (unit and shelf chosen from lists). |
-| Catalogue | Archivist | The full description is added. The first save moves the item to Cataloguing. |
-| Digitise (optional) | Digitisation Officer | Scans are uploaded, one item at a time or in a digitisation batch, checked for malware, given a viewing copy and thumbnail, and read by OCR. When digitisation is finished the item goes for approval, or back to cataloguing if the description is incomplete. |
-| Approve | Senior Archivist | The item is published on the portal, or returned with a note. The person who sent an item for approval cannot approve it. |
-| Withdraw | Senior Archivist | A published item is taken off the portal with a reason; it can be reopened for cataloguing. |
+| Document | For |
+| --- | --- |
+| [docs/MARMS-User-Manual.pdf](docs/MARMS-User-Manual.pdf) | Everyone: every task, role by role, with the role guide. Also linked from the portal's Help page. |
+| [docs/MARMS-Quick-Reference.pdf](docs/MARMS-Quick-Reference.pdf) | The workflows, roles, rules and demonstration accounts on three pages. |
+| [docs/MARMS-Infrastructure-and-Cost-Estimate.pdf](docs/MARMS-Infrastructure-and-Cost-Estimate.pdf) | Hardware, storage (including the video backlog), costs and staff time. |
+| [PLAN.md](PLAN.md) | The confirmed plan and the decisions behind MARMS. |
 
-An item needs a title, type, date or year, description, extent, language and shelf location before it can be approved,
-every scan must have been processed and passed the malware scan, and no scan may have failed a digitisation quality review.
-
-## Digitisation projects and batches
-
-Under Staff → Digitisation, the Senior Archivist proposes a **project** (DP/2026/0001), which someone else approves, and plans
-**batches** (DB/2026/0001) in it with a capture operator, capture settings from the project's capture standard, and an OCR
-language. The batch moves its items through the workflow:
-
-```
-Planned ─▶ Capturing ─▶ Processing ─▶ Quality review ─▶ Passed review ─▶ Completed
-                ▲                            │
-                └──────── Rework needed ◀────┘                (or Failed)
-```
-
-- **Capturing** moves the items to the Digitisation stage; the operator uploads each item's scans and records it as captured
-  or skipped. From **Processing** on, the scans are fixed.
-- **Quality review** is done by someone other than the operator: seven checks per item, with pass, fail or rework.
-- **Completing** the batch sends each captured item for approval (or back to cataloguing if its description is incomplete);
-  the operator is recorded as the sender, so the Senior Archivist who completed the batch can still approve the item.
-  Skipped items, and all items of a failed batch, go back to cataloguing.
-- While an item is in an open batch, its own digitisation and approval actions are locked.
-
-**OCR review** (Staff → OCR review) keeps OCR text page by page with every revision. Pages below the confidence threshold
-(75% by default) are flagged; text becomes searchable only once its page is approved. OCR can be run again on a scan.
-
-## Units and the Archives Index
-
-The Administrator and the Senior Archivist set up the library's **units** under Staff → Units (name and short code, such as
-BAA). Once a unit exists, every new item and digitisation project must name its unit; items and projects can be filtered
-by unit. A unit in use is retired rather than deleted.
-
-The **Archives Index** (the *Archives index* button on the Items and Units pages, any staff member) is a Word document laid
-out like the library's handwritten index: for each unit, a table with Ref. No (the box and its range of former reference
-numbers), Former Ref. No. (the identifier), Title, Year and Remarks, box by box in register order. It can be produced for
-every unit or for one; withdrawn items are left out.
-
-An existing index in the same layout can be imported into a unit; each box becomes a shelf and each row a registered item.
-Run `--dry-run` first; running it again skips rows already imported:
-
-```bash
-cd backend && npm run index:import -- "<index>.docx" --unit-code BAA --unit-name "Bureau of African Affairs" --as <staff email>
-```
-
-## Shelves and access levels
-
-**Shelves** are set up under Staff → Shelves (Administrator and Senior Archivist) and grouped by area. Staff pick an
-item's shelf from a dropdown, so each shelf is always written the same way; renaming a shelf changes it on every item.
-A shelf no longer used is retired (it leaves the dropdown, but items on it keep it); one never used can be deleted.
-
-**Access levels** decide what the public sees: *Open* (description and scans), *Description only* (description; copies
-or a visit on request) and *Staff only* (hidden). Acquisition details, shelf locations and internal notes are never
-shown publicly.
+The PDFs are printed from the HTML in `docs/source/` with `node docs/build.mjs` (it uses the frontend's Playwright and
+the installed Chrome, and copies the manual to `frontend/public/docs/`). Edit the HTML, then rebuild.
 
 ## Roles
 
 | Role | Can |
 | --- | --- |
-| Administrator | Manage accounts, roles, settings, shelves and units; system health; audit trail. Cannot catalogue, digitise or approve. |
-| Archivist | Register and catalogue items, upload scans, send for digitisation or approval, review batch quality and OCR text, run the reading room (visits, copies, enquiries). |
-| Digitisation Officer | Capture the batches assigned to them, upload scans, finish digitisation of single items, review colleagues' batches (never their own), correct and approve OCR text. |
-| Senior Archivist | Everything the Archivist can, plus approve, return and withdraw items; propose and approve digitisation projects, plan and complete batches; manage shelves and units; audit trail. |
+| Senior Archivist | Head of the archives: releases and withdraws records; approves accessions, searchers and restricted access; plans digitisation; sets up and assigns recordings and reviews them; voids receipts; audit trail. Everything the Archivist can do. |
+| Archivist | Records accessions; registers and describes records; approves searchers and restricted access; the desk; copies and research; missing register and stocktaking; reviews batches, OCR, transcriptions and translations. |
+| Search Room Attendant | Visitors' book, walk-in applications, fetching, issuing and receiving records, copies. |
+| Cashier | Receives cash and MoMo payments, issues receipts, sees the takings. Nothing else. |
+| Digitisation Officer | Captures batches, reviews colleagues' batches, OCR review. |
+| Transcriber / Translator | Twi transcription / English translation of assigned recordings. |
+| Management | Reports and the audit trail, read only. |
+| Administrator | Accounts, roles, settings and fees, record groups and locations, system health, audit trail. Cannot describe, release or produce records. |
+| Searcher | The public role: applies for a ticket, views digitised open records while it is valid, makes requests. |
 
-Every member of staff can download the Archives Index. These are the default permissions; an Administrator can change
-them under Roles & permissions.
-| Searcher | A member of the public with a free account: make and follow requests. Searching needs no account. |
-
-## Requests from the public
-
-- **Reading-room visit:** the member picks items (up to the configured number) and a day with enough notice. Staff
-  book a date and time, issue each item at the desk and record its return, then complete the visit.
-- **Copy or scan:** for items that allow copies. Staff accept the request, then upload the copy (PDF or image, checked
-  for malware); the member downloads it from their account.
-- **Enquiry:** a question, optionally about particular items, answered by staff.
-
-Both sides can exchange messages on a request; staff can add internal notes the member never sees. Members are emailed
-at each step.
+These are the defaults in `backend/src/config/permissions.js`; an Administrator can change them under Roles &
+permissions. Separation of duties is enforced: nobody releases a record they sent for review, approves an accession
+they submitted, or reviews their own transcription or batch, and the Cashier cannot void receipts.
 
 ## Running it
 
-Requirements: Docker with Compose v2, and Node.js 24 (20 also works) for development outside Docker.
-Ports are chosen so MARMS can run next to UG-ARMS: web 8081, SQL Server 1438, Mailpit 1029/8029, ClamAV 3311,
-and for development the API on 4300 and Vite on 5191.
+Requirements: Docker with Compose v2, and Node.js 24 (20 also works) for development outside Docker. MARMS uses its
+own ports so it can run beside PADARMS: web 8082, SQL Server 1440, Mailpit 1030/8030, ClamAV 3312, and for development
+the API on 4301 and Vite on 5192.
 
 ### Everything in Docker
 
@@ -118,42 +69,59 @@ echo 'MARMS_NODE_ENV=development' > .env                            # this machi
 docker compose up -d --build
 docker compose exec api node src/database/cli.js reset                # first run: create, migrate and seed
 docker compose restart api                                            # processes the demonstration scans
-# Open http://localhost:8082 — emails arrive at http://localhost:8030
+# Open http://localhost:8082; emails arrive at http://localhost:8030
 ```
 
 Without `MARMS_NODE_ENV=development` the API runs in production mode, which refuses the development password and
-plain-HTTP cookies. After changing code, rerun `docker compose up -d --build`, then apply any new database migrations with
-`docker compose exec api node src/database/cli.js up`.
+plain-HTTP cookies. After changing code, rerun `docker compose up -d --build`, then apply new migrations and seeders
+with `docker compose exec api node src/database/cli.js up` and `... cli.js seed` (both only add what is missing).
 
 ### API and Vite outside Docker (live reload)
 
 ```bash
 docker compose up -d mssql mailpit clamav
-docker compose stop api web            # if they are running: only one API should process scans
+docker compose stop api web            # only one API should process scans
 cd backend && npm install && DEMO_PASSWORD='ChangeMe!2026' npm run setup:dev
 npm run db:reset                       # create, migrate and seed
 npm run dev                            # API on http://localhost:4301, API reference at /api/v1/docs
 cd ../frontend && npm install && npm run dev   # http://localhost:5192
 ```
 
-The API and the Docker API keep scans in different places (`backend/storage-local` and the `files` volume), so use one
-or the other for a given database.
+The local API and the Docker API keep files in different places (`backend/storage-local` and the `files` volume), so
+use one or the other for a given database.
 
 ### Demonstration accounts (development only)
 
-All start with the password given to `setup:dev`. The administrator must change it at first sign-in; if the
-administrator's password is lost, `docker compose exec api node scripts/reset-admin.mjs --email admin@marms.local`
-prints a new temporary one.
+Every installation has the administrator account (`SEED_ADMIN_EMAIL`). The others are created only when
+`SEED_DEMO_DATA` is on, never in production; `@marms.local` addresses cannot receive email. All use the password given
+to `setup:dev`, and the administrator must change it at first sign-in. If the administrator's password is lost,
+`docker compose exec api node scripts/reset-admin.mjs --email admin@marms.local` prints a new temporary one.
 
-| Email | Role |
-| --- | --- |
-| admin@marms.local | Administrator |
-| senior.archivist@marms.local | Senior Archivist |
-| archivist@marms.local | Archivist |
-| digitisation@marms.local | Digitisation Officer |
-| member@marms.local | Searcher |
+| Email | Name | Role |
+| --- | --- | --- |
+| admin@marms.local | System Administrator | Administrator |
+| senior.archivist@marms.local | Ama Mensah | Senior Archivist |
+| archivist@marms.local | Kofi Boateng | Archivist |
+| attendant@marms.local | Abena Serwaa | Search Room Attendant |
+| cashier@marms.local | Kojo Antwi | Cashier |
+| digitisation@marms.local | Yaw Owusu | Digitisation Officer |
+| transcriber@marms.local | Afia Pokuaa | Transcriber |
+| translator@marms.local | Kwabena Agyei | Translator |
+| management@marms.local | Adwoa Frimpong | Management |
+| searcher@marms.local | Esi Quaye | Searcher |
 
-The demonstration items are fictional and say so; their page images are generated shapes, not real documents.
+The demonstration records are fictional and say so.
+
+### Record groups and class lists
+
+The record groups (and the classes published for MAG 2, 4 and 7) are seeded from the archive's public website as a
+starting structure that staff can edit. `AV` (Audio-visual recordings) is a placeholder group for recordings until the
+archive assigns a code. When class lists are available as Word documents, import them; each row becomes a registered
+record in its group and class, rows already imported are skipped, and `--dry-run` reports without changing anything:
+
+```bash
+cd backend && npm run classlist:import -- "<class list>.docx" --as <staff email> [--create-classes] [--dry-run]
+```
 
 ## Tests
 
@@ -165,38 +133,42 @@ cd frontend && npm run test:e2e        # browser journeys against the running AP
 
 ## How it is built
 
-- **Backend:** Node.js (ES modules), Express 5, Sequelize on SQL Server, Zod validation, Argon2id passwords, JWT
-  access tokens with rotating refresh tokens in HTTP-only cookies and double-submit CSRF protection.
-- **Scan processing** runs inside the API (no Redis or separate worker): at most `PROCESSING_CONCURRENCY` scans at a
-  time, ClamAV first, then sharp for viewing copies and thumbnails, Poppler for PDF thumbnails and Tesseract for OCR.
-  Scans interrupted by a restart are picked up again when the API starts.
+- **Backend:** Node.js (ES modules), Express 5, Sequelize on SQL Server, Zod validation, Argon2id passwords, JWT access
+  tokens with rotating refresh tokens in HTTP-only cookies and double-submit CSRF protection.
+- **Workflows:** every status change follows an explicit transition table in `backend/src/workflows/`: records,
+  accessions, digitisation projects, batches and entries, scans and OCR pages, searchers, tickets, productions and
+  payments, public requests, missing-register entries and stocktakes, recordings and their segments, accounts, sessions
+  and notifications. Services check each change against the table, and the API lists the actions a screen may offer
+  from the same table, so buttons and rules cannot drift apart. Change a workflow there, not in the services.
 - **Files** are stored on disk under `STORAGE_LOCAL_ROOT` (the `files` volume in Docker); originals are never
-  overwritten.
+  overwritten. Scans are processed inside the API (ClamAV, sharp for viewing copies, Poppler for PDF thumbnails,
+  Tesseract for OCR), at most `PROCESSING_CONCURRENCY` at a time, and resumed after a restart.
+- **Recordings** are streamed with byte ranges so the player can seek. Files may be up to `AV_MAX_UPLOAD_MB` (2 GB);
+  those over `AV_SCAN_MAX_MB` (100 MB) are not virus-scanned, because the scanner refuses large streams, and are
+  accepted only when their content is genuinely audio or video. MP4 and WebM play in the browser; other formats are
+  kept for download.
 - **Frontend:** React 19, Vite, Tailwind CSS 4, TanStack Query, served by Nginx in Docker.
 - **Audit trail:** every change is recorded in an append-only, hash-chained table.
-- **Workflows:** every status change follows an explicit transition table in `backend/src/workflows/`: items;
-  digitisation projects, batches and batch entries; scans (processing, malware scan, OCR, quality review) and OCR page
-  review; public requests and the items issued on a visit; user accounts, sign-in sessions and email links; and
-  notification emails. States kept in timestamps (sessions, links, visit items) come with a function that reads the
-  state from the row. The tables are built with the small helper in
-  `backend/src/utils/stateMachine.js`. Services check a change against the table, and the API lists the actions a
-  screen may offer from the same table, so buttons and rules cannot drift apart. Change a workflow there, not in the
-  services.
-- **Archives Index:** the API writes the Word document itself (WordprocessingML zipped with Node's own zlib), so it needs
-  no document library.
+- **Class List:** the API writes the Word document itself (WordprocessingML zipped with Node's own zlib).
 
 ## Operations
 
-- **Backup:** `infrastructure/scripts/backup.sh` backs up the database and the file store together (optionally
-  encrypted); `restore.sh` restores them, or restores the database under another name for a drill.
+- **Backup:** `infrastructure/scripts/backup.sh <destination>` takes a full, verified SQL Server backup and copies the
+  file store incrementally: each set is a complete folder, but files unchanged since the previous set are hard links,
+  so recordings already backed up cost no new space or time. With `BACKUP_ENCRYPTION_PASSPHRASE` the set is encrypted
+  (and then always a full copy; use it for the off-site copy). `restore.sh <set>` restores the database and files;
+  `RESTORE_AS=<name>` restores the database under another name for a drill.
 - **Least privilege:** `infrastructure/scripts/db-least-privilege.sql` creates a runtime login that cannot change the
-  schema or alter the audit trail and item history.
-- **Monitoring:** see `infrastructure/monitoring/README.md`.
+  schema or alter the audit trail and record history.
+- **Monitoring:** see `infrastructure/monitoring/README.md`. Administrators are notified when disk space runs low.
 - **Lost administrator password:** `docker compose exec api node scripts/reset-admin.mjs --email <address>` creates or
   resets the administrator, unlocks the account, ends its sessions and prints a temporary password once (audited).
-- **Documentation:** the user manual is `docs/MARMS-User-Manual.pdf` (also linked from the portal's Help page), and
-  `docs/MARMS-Workflow-Roles-Credentials.pdf` is a short quick reference to the workflow, roles and demonstration
-  accounts.
-- **Production:** set real secrets, `COOKIE_SECURE=true`, `TRUST_PROXY=true`, `SEED_DEMO_DATA=false`,
-  `CLAMAV_ENABLED=true` and the public URL in `backend/.env`; serve over HTTPS; do not set `MARMS_NODE_ENV`. Review
-  the library settings (opening hours, notice, copying conditions, privacy notice) under Settings.
+- **Production:**
+  - Set real secrets, `COOKIE_SECURE=true`, `TRUST_PROXY=true`, `SEED_DEMO_DATA=false`, `CLAMAV_ENABLED=true` and the
+    public URL in `backend/.env`; serve over HTTPS; do not set `MARMS_NODE_ENV`.
+  - Set `MSSQL_PID=Express`: the Developer edition used in development is not licensed for production. Express is free
+    and its 10 GB limit is far above MARMS's database, since files are kept on disk.
+  - Review the settings: opening hours, fees, search-room times, the copying notice, the contact email and the privacy
+    notice (replace it with wording the archive has approved).
+  - Online MoMo checkout is not included: the Cashier records MoMo payments. Adding checkout needs a merchant account
+    with a payment provider.

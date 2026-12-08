@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MARMS — Infrastructure, Storage and Cost Estimate</title>
+<link rel="stylesheet" href="marms.css">
+</head>
+<body>
+
+<header class="doc">
+  <img class="mark" src="../../frontend/public/brand/mark.svg" alt="">
+  <div>
+    <div class="kicker">Manhyia Archives · MARMS</div>
+    <h1>Infrastructure, storage and cost estimate</h1>
+    <p>What MARMS needs to run at the Manhyia Archives, including the backlog of video-recorded cases. Prepared 8 December 2026.</p>
+  </div>
+</header>
+
+<h2>Summary</h2>
+<p>The video recordings, not the software or the paper records, decide the size and cost. Twenty-five years of
+recorded cases could amount to roughly <b>2,500 hours</b>; kept once as playable MP4 files and once as the originals
+received, that is about <b>14 TB</b>. With five years of scanning and growth, plan for an on-premises server with
+<b>about 48 TB of usable storage</b>, an on-site backup of the same size and an off-site copy. The larger cost is
+people: transcribing and translating 2,500 hours takes about <b>30,000 staff hours</b>.</p>
+
+<div class="facts">
+  <div class="fact"><b>≈2,500 h</b><span>of recordings (1,000 to 5,000 h); count them first</span></div>
+  <div class="fact"><b>14–20 TB</b><span>in five years: video, scans and growth</span></div>
+  <div class="fact"><b>$28k–68k</b><span>one-off; about $40k for a typical set-up</span></div>
+  <div class="fact"><b>$2k–6k</b><span>a year to run, plus staff</span></div>
+</div>
+<p style="font-size:9pt;color:var(--soft)">All prices are approximate 2026 list prices in US dollars, excluding Ghana import duty, VAT and levies (often a further
+20 to 30 percent). The hours of recordings and the formats they are in are assumptions: obtain three local quotes and
+count the recordings before budgeting.</p>
+
+<h2>1. Storage needed</h2>
+<h3>Video and sound recordings</h3>
+<p>MARMS keeps one file per recording and plays MP4 (H.264) and WebM in the browser; other formats are kept but must be
+downloaded to watch. We recommend uploading an <b>MP4 copy</b> of each recording into MARMS (about 1.5 GB an hour at
+720p to 1080p) and keeping the <b>originals as received</b> (camera files, DVDs, tape captures) on the same server
+outside MARMS, untouched, for preservation. How large the originals are depends on their format.</p>
+<table>
+  <thead><tr><th>Recordings</th><th class="n">MP4 in MARMS<br>(≈1.5 GB/h)</th><th class="n">Originals: DVD or camera files<br>(≈4 GB/h)</th><th class="n">Originals: DV tape captures<br>(≈13 GB/h)</th></tr></thead>
+  <tbody>
+    <tr><td>1,000 hours (about 1 hour a week for 20 years)</td><td class="n">1.5 TB</td><td class="n">4 TB</td><td class="n">13 TB</td></tr>
+    <tr><td><b>2,500 hours (planning figure)</b></td><td class="n"><b>3.8 TB</b></td><td class="n"><b>10 TB</b></td><td class="n">33 TB</td></tr>
+    <tr><td>5,000 hours (about 4 hours a week for 25 years)</td><td class="n">7.5 TB</td><td class="n">20 TB</td><td class="n">65 TB</td></tr>
+    <tr><td>New recordings, each year (100 to 200 hours)</td><td class="n">0.15–0.3 TB</td><td class="n">0.4–0.8 TB</td><td class="n">—</td></tr>
+  </tbody>
+</table>
+<div class="tip"><b>What narrows the range most:</b> an inventory of the recordings (how many, how long, on what media). If most
+are DV or VHS tapes they must first be captured, which needs playback decks and takes real time; if they are on DVDs or memory
+cards they can be copied directly. Converting to MP4 is done on a workstation with free software (for example HandBrake).</div>
+
+<h3>Scans and the database</h3>
+<table>
+  <thead><tr><th>What</th><th>Assumption</th><th class="n">Space</th></tr></thead>
+  <tbody>
+    <tr><td>Scans of paper records, first five years</td><td>100,000 to 200,000 pages at 300 dpi greyscale TIFF (9 to 25 MB each, LZW-compressed) plus viewing copies</td><td class="n">1–5 TB</td></tr>
+    <tr><td>Database</td><td>Descriptions, accessions, search room, payments, OCR text and transcripts with every revision</td><td class="n">under 5 GB</td></tr>
+    <tr><td>Accession documents, delivered copies</td><td>Letters, lists and copies sent to searchers</td><td class="n">under 0.1 TB</td></tr>
+  </tbody>
+</table>
+
+<h3>Total</h3>
+<table class="keep">
+  <thead><tr><th>Planning figure</th><th class="n">Today</th><th class="n">In five years</th></tr></thead>
+  <tbody>
+    <tr><td>Recordings: MP4 in MARMS (2,500 h, then 150 h a year)</td><td class="n">3.8 TB</td><td class="n">5 TB</td></tr>
+    <tr><td>Recordings: originals (DVD or camera files)</td><td class="n">10 TB</td><td class="n">13 TB</td></tr>
+    <tr><td>Scans</td><td class="n">—</td><td class="n">2–3 TB</td></tr>
+    <tr class="total"><td>Total</td><td class="n">≈14 TB</td><td class="n">≈20 TB</td></tr>
+  </tbody>
+</table>
+<p>A server with 48 TB usable leaves room for the high case of the originals and for a larger share of DV tape.</p>
+
+<h2>2. Infrastructure</h2>
+<p>We recommend running MARMS on the archive's own premises. Recordings are played from the server inside the building
+(a 1080p MP4 needs about 8 Mbit/s, easily carried by the local network); keeping 20 TB on cloud servers would cost several
+hundred dollars a month. Use the cloud, or rotating drives, only for the off-site copy.</p>
+<table>
+  <thead><tr><th style="width:21%">Component</th><th>Specification</th></tr></thead>
+  <tbody>
+    <tr><td>Server</td><td>8 to 16 CPU cores, 32 to 64 GB RAM, 2 × 960 GB SSD in RAID 1 for the system and database, 6 × 12 TB disks in RAID 6 (about 48 TB usable) for files, dual power supply, three-year warranty. Ubuntu Server LTS with Docker.</td></tr>
+    <tr><td>On-site backup</td><td>4-bay network storage (NAS) with 4 × 16 TB disks in RAID 5 (about 48 TB), in a different room from the server. Nightly backups; MARMS's backup copies only new or changed files, so a night's backup takes minutes.</td></tr>
+    <tr><td>Off-site backup</td><td>Two rotating 20 to 24 TB drives kept at another site (for example the Institute of African Studies at Legon), exchanged monthly, or cloud cold storage.</td></tr>
+    <tr><td>Power</td><td>Online UPS of 2 to 3 kVA with voltage regulation; a generator or solar connection is advisable given power cuts.</td></tr>
+    <tr><td>Network</td><td>Gigabit switch and firewall. Business fibre with a static IP address for the public portal, or a free Cloudflare Tunnel, which needs none.</td></tr>
+    <tr><td>Transcription stations</td><td>One PC per transcriber or translator, with closed headphones and a USB foot pedal for play and pause.</td></tr>
+    <tr><td>Search room and Cashier</td><td>A desk PC in the search room, a Cashier PC and a receipt printer.</td></tr>
+    <tr><td>Capture</td><td>An A3 document scanner for files and volumes; for recordings, a DVD drive and, if there are tapes, a playback deck and capture device.</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Cost estimate</h2>
+<h3>One-off costs (US dollars)</h3>
+<table>
+  <thead><tr><th>Item</th><th class="n">Budget</th><th class="n">Typical</th><th class="n">High</th></tr></thead>
+  <tbody>
+    <tr><td>Server with disks</td><td class="n">9,000</td><td class="n">12,000</td><td class="n">16,000</td></tr>
+    <tr><td>Backup NAS with disks</td><td class="n">3,000</td><td class="n">4,000</td><td class="n">6,000</td></tr>
+    <tr><td>Off-site rotation drives (2)</td><td class="n">900</td><td class="n">1,000</td><td class="n">1,200</td></tr>
+    <tr><td>UPS and power</td><td class="n">1,500</td><td class="n">2,000</td><td class="n">3,000</td></tr>
+    <tr><td>Network equipment</td><td class="n">800</td><td class="n">1,000</td><td class="n">2,000</td></tr>
+    <tr><td>Recording capture (DVD drive; tape decks if needed)</td><td class="n">500</td><td class="n">2,000</td><td class="n">6,000</td></tr>
+    <tr><td>A3 document scanner</td><td class="n">2,500</td><td class="n">3,500</td><td class="n">5,000</td></tr>
+    <tr><td>Transcription stations (6, with headphones and pedals)</td><td class="n">4,800</td><td class="n">7,200</td><td class="n">9,600</td></tr>
+    <tr><td>Search room desk, Cashier PC and receipt printer</td><td class="n">1,800</td><td class="n">2,500</td><td class="n">3,500</td></tr>
+    <tr><td>SQL Server licence</td><td class="n">0 (Express)</td><td class="n">0 (Express)</td><td class="n">8,000 (Standard)</td></tr>
+    <tr><td>Installation and training</td><td class="n">3,000</td><td class="n">5,000</td><td class="n">8,000</td></tr>
+    <tr class="total"><td>Total</td><td class="n">≈28,000</td><td class="n">≈40,000</td><td class="n">≈68,000</td></tr>
+  </tbody>
+</table>
+
+<h3>Yearly running costs (US dollars)</h3>
+<table>
+  <thead><tr><th>Item</th><th class="n">Per year</th></tr></thead>
+  <tbody>
+    <tr><td>Off-site cloud storage, about 20 TB (archive tier to standard tier), or nothing with rotating drives</td><td class="n">0–1,500</td></tr>
+    <tr><td>Business internet with static IP</td><td class="n">1,200–3,600</td></tr>
+    <tr><td>Electricity, about 3,000 kWh</td><td class="n">400–500</td></tr>
+    <tr><td>Domain name, certificates and email sending service</td><td class="n">20–300</td></tr>
+    <tr><td>Hardware maintenance after the third year</td><td class="n">10–15% of hardware cost</td></tr>
+    <tr class="total"><td>Total</td><td class="n">≈2,000–6,000</td></tr>
+  </tbody>
+</table>
+
+<h3>Staff time: the largest real cost</h3>
+<table>
+  <thead><tr><th>Work, per hour of recording</th><th class="n">Staff hours</th></tr></thead>
+  <tbody>
+    <tr><td>Transcription in Twi (several speakers, legal and customary terms)</td><td class="n">5–6</td></tr>
+    <tr><td>Review of the transcription</td><td class="n">1.5</td></tr>
+    <tr><td>Translation into English</td><td class="n">3–4</td></tr>
+    <tr><td>Review of the translation</td><td class="n">1.5</td></tr>
+    <tr class="total"><td>Together</td><td class="n">≈12</td></tr>
+  </tbody>
+</table>
+<p>For 2,500 hours that is about <b>30,000 staff hours</b>, or 20 person-years at 1,500 productive hours a year. A team of
+four transcribers, three translators and one reviewer would clear the backlog in about four years, while keeping up with new
+recordings. Timing a sample of ten recordings of different kinds will give a much better figure. The Recordings page shows
+the backlog by stage, in hours, and each person's work in hand, so progress can be followed. Machine transcription of Twi
+is not part of this release; if it is added later, it would shorten transcription but not review.</p>
+
+<h2>4. Technical points before going live</h2>
+<ul>
+  <li><b>Database edition.</b> Development uses SQL Server Developer edition, which is not licensed for production.
+    Set <span class="mono">MSSQL_PID=Express</span> in production: Express is free, licensed for production and limited to 10 GB per
+    database, well above the estimate of under 5 GB, because MARMS keeps files on disk. Move to Standard only if the
+    database approaches about 8 GB.</li>
+  <li><b>Backups.</b> MARMS's backup script takes a full database backup and copies the file store incrementally: each
+    backup is a complete folder, but files unchanged since the last backup are hard links, so they take no new space or time.
+    Encrypted backup sets are full copies; use them for the off-site copy. Run a restore drill (the script can restore under
+    another database name) at least every quarter.</li>
+  <li><b>Disk space.</b> System health shows free space, and administrators are notified when it runs low. Watch it as the
+    recordings are uploaded.</li>
+  <li><b>Large files and virus checking.</b> The virus scanner refuses very large files, so recordings over 100 MB are accepted
+    without a scan when their content is genuinely video or sound. Convert recordings to MP4 on a trusted, up-to-date workstation.</li>
+  <li><b>Uploads.</b> A single recording can be up to 2 GB; longer sittings can be split into parts, or the limit raised
+    (<span class="mono">AV_MAX_UPLOAD_MB</span>).</li>
+  <li><b>Payments.</b> MoMo payments are received by the Cashier and recorded with the transaction ID. Online MoMo checkout from the
+    portal needs a merchant account with a payment provider and can be added later.</li>
+</ul>
+
+<footer class="doc">MARMS · Manhyia Archives · Infrastructure, storage and cost estimate · December 2026. Estimates are approximate and
+based on stated assumptions; confirm prices with local suppliers and count the recordings before budgeting.</footer>
+</body>
+</html>

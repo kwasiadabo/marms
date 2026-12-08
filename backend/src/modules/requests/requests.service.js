@@ -1,20 +1,20 @@
 /**
- * Requests from registered members of the public, and how staff handle them.
+ * Requests from registered searchers, and how staff handle them.
  *
- * - Visit: the member chooses up to the configured number of public items and a day at least the configured number
- *   of days ahead. Staff approve it with a date and time (or decline with a reason), issue each item in the reading
- *   room and record its return, then mark the visit completed once everything is back.
- * - Copy: the member asks for a copy or scan of parts of items that allow copies. Staff approve it, then deliver the
- *   copy as a file (PDF or image), which completes the request; the member downloads it from their account.
- * - Enquiry: a question, optionally about particular items. Staff answer it, which completes the request; either side
- *   can add messages.
+ * - Visit: the searcher chooses up to the configured number of records and a day at least the configured number of
+ *   days ahead. Staff approve it with a date and time (or decline with a reason); the records are then produced at the
+ *   desk on that day, and the visit is completed once everything is back.
+ * - Copy and certification: pages at A4 and A3 and binding, for records that allow copies; certification adds the
+ *   authentication fee. Approval prices the request from the fees list.
+ * - Research: for people who cannot visit; staff approve it with a quote.
+ * - Enquiry: a question, optionally about particular records. Staff answer it, which completes the request.
  *
- *   submitted ─▶ approved ─▶ completed          (visit, copy)
+ *   submitted ─▶ approved ─▶ completed          (visit; copy, certification and research once paid and delivered)
  *   submitted ─▶ completed                      (enquiry, answered)
- *   submitted/approved ─▶ declined | cancelled  (staff decline; member cancels)
+ *   submitted/approved ─▶ declined | cancelled  (staff decline; searcher cancels)
  *
- * Members see only their own requests and never staff-only notes. Every step is audited, and the other party is
- * notified.
+ * A priced request is paid at the Cashier and cannot be delivered before it is paid. Searchers see only their own
+ * requests and never staff-only notes. Every step is audited, and the other party is notified.
  *
  * @author Kwasi Adabo Boakye
  */

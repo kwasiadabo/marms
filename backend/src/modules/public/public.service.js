@@ -1,13 +1,13 @@
 /**
- * What the public portal may show, and catalogue search.
+ * What the public portal may show, and finding-aid search.
  *
- * Only published items whose access level is not "staff only" are visible. Their scans are shown only when the access
- * level is "open"; for "description only" the portal shows the description and invites a copy request. Internal
- * notes, acquisition details and shelf locations are never sent to the public.
+ * Only available (released) records whose access is not "staff only" are visible. Descriptions of open, closed and
+ * restricted records are public; digitised images are shown only for open records, and only to staff or to a
+ * signed-in searcher with a ticket or pass valid that day (see imageAccess in the search room service). Internal
+ * notes, acquisition details and locations are never sent to the public.
  *
- * Search matches every word the person typed (in any order) in the reference code, title, creator, publisher,
- * place, subjects, description and call number, and also in the OCR text of open scans, so words inside a scanned
- * document are found too.
+ * Search matches every word the person typed (in any order) in the reference, title, creator, place, subjects and
+ * description, and also in the approved OCR text of open scans, so words inside a scanned document are found too.
  *
  * @author Kwasi Adabo Boakye
  */

@@ -58,7 +58,7 @@ export const DEFAULT_SETTINGS = {
   'security.idleTimeoutMinutes': {
     category: 'security',
     value: 25,
-    description: 'Minutes without activity before a signed-in staff searcher is signed out (0 = never).',
+    description: 'Minutes without activity before a signed-in user is signed out (0 = never).',
   },
   'security.publicRegistration': {
     category: 'security',

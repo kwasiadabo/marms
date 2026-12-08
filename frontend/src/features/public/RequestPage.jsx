@@ -261,7 +261,7 @@ export default function RequestPage() {
             {type === 'visit' && inst.openingHours && (
               <Alert tone="brand">
                 The search room is open {inst.openingHours}. Book at least {inst.minNoticeDays} day
-                {inst.minNoticeDays === 1 ? '' : 's'} ahead so the items can be fetched; staff will confirm the time.
+                {inst.minNoticeDays === 1 ? '' : 's'} ahead so the records can be fetched; staff will confirm the time.
               </Alert>
             )}
             {type === 'copy' && inst.copiesNotice && <Alert tone="brand">{inst.copiesNotice}</Alert>}
