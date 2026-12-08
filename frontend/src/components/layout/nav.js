@@ -29,10 +29,10 @@ export const NAV = [
   {
     group: 'Archiving',
     items: [
-      { label: 'Items', to: '/staff/items', icon: BookOpen, any: ['items.read'], end: true },
-      { label: 'Register an item', to: '/staff/items/new', icon: PackagePlus, any: ['items.create'] },
-      { label: 'Shelves', to: '/staff/shelves', icon: Library, any: ['shelves.manage'] },
-      { label: 'Units', to: '/staff/units', icon: Building2, any: ['units.manage'] },
+      { label: 'Records', to: '/staff/items', icon: BookOpen, any: ['items.read'], end: true },
+      { label: 'Register a record', to: '/staff/items/new', icon: PackagePlus, any: ['items.create'] },
+      { label: 'Locations', to: '/staff/shelves', icon: Library, any: ['shelves.manage'] },
+      { label: 'Record groups', to: '/staff/units', icon: Building2, any: ['units.manage'] },
     ],
   },
   {

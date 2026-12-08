@@ -62,7 +62,7 @@ export default function ProjectDetailPage() {
     onSuccess: () => setStatus(null),
   });
   const move = useApiMutation((b) => patch(`/digitisation/projects/${id}`, b), {
-    success: 'Unit changed',
+    success: 'Record group changed',
     invalidate: [['dig-project', id], 'digitisation-projects', 'units'],
     onSuccess: () => setUnitId(null),
   });
@@ -170,7 +170,7 @@ export default function ProjectDetailPage() {
               columns={1}
               items={[
                 {
-                  label: 'Unit',
+                  label: 'Record group',
                   value: (
                     <span className="flex items-center gap-2">
                       {p.unit ? `${p.unit.name} (${p.unit.code})${p.unit.active ? '' : ', retired'}` : 'Not set'}
@@ -179,8 +179,8 @@ export default function ProjectDetailPage() {
                           size="icon"
                           variant="ghost"
                           icon={Pencil}
-                          aria-label="Change the unit"
-                          title="Change the unit"
+                          aria-label="Change the record group"
+                          title="Change the record group"
                           onClick={() => setUnitId(p.unitId || '')}
                         />
                       )}
@@ -231,8 +231,8 @@ export default function ProjectDetailPage() {
       <Dialog
         open={unitId !== null}
         onClose={() => setUnitId(null)}
-        title="Change the unit"
-        description="The library unit this project belongs to."
+        title="Change the record group"
+        description="The archive record group this project belongs to."
         footer={
           <>
             <Button variant="secondary" onClick={() => setUnitId(null)}>
@@ -248,7 +248,7 @@ export default function ProjectDetailPage() {
           </>
         }
       >
-        <Field label="Unit" required>
+        <Field label="Record group" required>
           <UnitSelect value={unitId || ''} current={p.unit} onChange={(e) => setUnitId(e.target.value)} />
         </Field>
       </Dialog>

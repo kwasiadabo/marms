@@ -32,6 +32,7 @@ router.get('/public', async (req, res) => {
     'institution.tagline',
     'institution.address',
     'institution.contactEmail',
+    'institution.byline',
     'institution.timezone',
     'security.publicRegistration',
     'security.idleTimeoutMinutes',

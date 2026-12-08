@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom';
 import { cn } from '../ui/index.js';
 import { useInstitution } from '../../store/institution.js';
 
-/** The library's mark (books on a shelf), served from /brand/mark.svg. */
+/** The Manhyia Archives mark (Ohene Adwa, the King's Stool), served from /brand/mark.svg. */
 export const MARK_SRC = `${import.meta.env.BASE_URL}brand/mark.svg`;
 
 /**

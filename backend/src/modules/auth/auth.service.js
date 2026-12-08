@@ -429,7 +429,7 @@ export async function sendVerification(user) {
   const token = await createActionToken(user.id, 'verify_email', 48);
   await notifyEmailOnly(user.email, {
     subject: 'Verify your Manhyia Archives account',
-    body: `Hello ${user.fullName},\n\nPlease confirm your email address to activate your library account.`,
+    body: `Hello ${user.fullName},\n\nPlease confirm your email address to activate your archive account.`,
     actionUrl: `${env.PUBLIC_APP_URL}/verify-email?token=${token}`,
     actionLabel: 'Verify email',
   });

@@ -84,7 +84,7 @@ function EntryRow({ entry, batch, canCapture, canQa, canOcr, onReview }) {
     },
   );
   const captured = useApiMutation((b) => post(`/digitisation/entries/${entry.id}/captured`, b), {
-    success: (r) => (r.data.status === 'skipped' ? 'Item skipped' : 'Recorded as captured'),
+    success: (r) => (r.data.status === 'skipped' ? 'Record skipped' : 'Recorded as captured'),
     invalidate: inval,
   });
   const remove = useApiMutation(() => del(`/digitisation/entries/${entry.id}`), {
@@ -239,7 +239,7 @@ export default function BatchDetailPage() {
     onSuccess: () => setAction(null),
   });
   const addItems = useApiMutation((items) => post(`/digitisation/batches/${id}/items`, { items }), {
-    success: (r) => `${r.data.length} item${r.data.length === 1 ? '' : 's'} added`,
+    success: (r) => `${r.data.length} record${r.data.length === 1 ? '' : 's'} added`,
     invalidate: inval,
     onSuccess: () => setAdding(null),
   });
@@ -301,7 +301,7 @@ export default function BatchDetailPage() {
             ))}
             {['planned', 'in_progress', 'rework_required'].includes(b.status) && canCapture && (
               <Button size="sm" variant="secondary" icon={Plus} onClick={() => setAdding([])}>
-                Add items
+                Add records
               </Button>
             )}
           </>
@@ -345,7 +345,7 @@ export default function BatchDetailPage() {
         value={tab}
         onChange={setTab}
         tabs={[
-          { value: 'items', label: 'Items', count: b.items.length },
+          { value: 'items', label: 'Records', count: b.items.length },
           { value: 'reviews', label: 'Quality reviews', count: b.reviews.length },
           { value: 'spec', label: 'Capture settings' },
           { value: 'history', label: 'History' },
@@ -376,7 +376,7 @@ export default function BatchDetailPage() {
           </ul>
           {!b.items.length && (
             <CardBody className="text-sm text-ink-soft">
-              Add the library items to capture. Items that have not yet gone for approval can be added.
+              Add the archive records to capture. Records that have not yet gone for approval can be added.
             </CardBody>
           )}
         </Card>
@@ -489,8 +489,8 @@ export default function BatchDetailPage() {
         open={Boolean(adding)}
         onClose={() => setAdding(null)}
         size="lg"
-        title="Add items to the batch"
-        description="Find each item by its reference code or title. Items already sent for approval, or in another open batch, cannot be added."
+        title="Add records to the batch"
+        description="Find each record by its reference code or title. Records already sent for approval, or in another open batch, cannot be added."
         footer={
           <>
             <Button variant="secondary" onClick={() => setAdding(null)}>
@@ -623,7 +623,7 @@ export default function BatchDetailPage() {
                   value={review.fileId}
                   onChange={(e) => setReview({ ...review, fileId: e.target.value })}
                 >
-                  <option value="">All of the item’s scans</option>
+                  <option value="">All of the record’s scans</option>
                   {review.item.files.map((f) => (
                     <option key={f.id} value={f.id}>
                       {f.label || f.originalFilename}
@@ -641,7 +641,7 @@ export default function BatchDetailPage() {
             </Field>
             <p className="text-xs text-ink-soft">
               A failed scan cannot be published. Failed captures are never overwritten: during rework, upload new scans
-              and remove the rejected ones from the item’s page.
+              and remove the rejected ones from the record’s page.
             </p>
           </div>
         )}

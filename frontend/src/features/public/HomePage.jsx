@@ -18,13 +18,13 @@ import { ItemCard } from './ItemCard.jsx';
 const HOW = [
   {
     icon: CalendarDays,
-    title: 'Visit the reading room',
-    text: 'Choose the items you want to see from their pages and book a day. Staff confirm the time by email.',
+    title: 'Visit the search room',
+    text: 'Choose the records you want to see from their pages and book a day. Staff confirm the time by email.',
   },
   {
     icon: Copy,
     title: 'Ask for a copy or scan',
-    text: 'Request copies of pages or parts of an item. When the copy is ready you download it from your account.',
+    text: 'Request copies of pages or parts of a record. When the copy is ready you download it from your account.',
   },
   {
     icon: MessageCircleQuestion,
@@ -40,7 +40,7 @@ const HOW = [
  */
 export default function HomePage() {
   const navigate = useNavigate();
-  const { name, tagline } = useInstitution();
+  const { name } = useInstitution();
   const [q, setQ] = useState('');
   const { data, isLoading } = useApi('public-summary', '/public/summary');
   const s = data?.data;
@@ -49,15 +49,16 @@ export default function HomePage() {
   }, [name]);
   return (
     <div>
-      <section className="bg-brand-900 text-white">
+      <section className="bg-night text-white">
         <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
           <p className="label-eyebrow !text-accent-300">{name}</p>
           <h1 className="mt-3 max-w-3xl text-3xl font-extrabold leading-tight text-white sm:text-5xl">
-            Explore the {tagline.toLowerCase()}
+            The records of the Asante kingdom, from Manhyia
           </h1>
           <p className="mt-4 max-w-2xl text-brand-100/85">
-            Search books, pamphlets, manuscripts, photographs and more. Read open items online, book a visit or ask for
-            a copy.
+            Search the finding aids of the Kumasi Traditional Council, the Asanteman Council, the Asantehene's courts
+            and offices. Registered searchers can view digitised open records, book a visit to the search room and ask
+            for copies.
           </p>
           <form
             role="search"
@@ -68,7 +69,7 @@ export default function HomePage() {
             }}
           >
             <label htmlFor="hero-q" className="sr-only">
-              Search the catalogue
+              Search the finding aids
             </label>
             <div className="relative flex-1">
               <Search
@@ -93,7 +94,7 @@ export default function HomePage() {
           </form>
           {s && (
             <p className="mt-4 text-sm text-brand-100/80">
-              {fmtNumber(s.itemCount)} items in the catalogue, {fmtNumber(s.scannedCount)} readable online.
+              {fmtNumber(s.itemCount)} records described, {fmtNumber(s.scannedCount)} digitised.
             </p>
           )}
         </div>

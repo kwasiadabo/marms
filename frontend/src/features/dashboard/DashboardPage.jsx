@@ -88,7 +88,7 @@ export default function DashboardPage() {
       )}
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Being catalogued"
+          label="Being described"
           value={(c.registered || 0) + (c.cataloguing || 0)}
           icon={BookOpen}
           to="/staff/items?status=cataloguing"
@@ -118,15 +118,15 @@ export default function DashboardPage() {
         {d.queues.approval && (
           <Queue
             title="To approve"
-            description="Check the catalogue and scans, then approve or return with a note."
+            description="Check the finding aids and scans, then approve or return with a note."
             items={d.queues.approval}
             more="/staff/items?status=awaiting_approval"
           />
         )}
         {d.queues.cataloguing && (
           <Queue
-            title="To catalogue"
-            description="Newly registered items and items returned for changes."
+            title="To describe"
+            description="Newly registered records and records returned for changes."
             items={d.queues.cataloguing}
             more="/staff/items?status=cataloguing"
           />

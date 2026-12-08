@@ -76,7 +76,7 @@ export default function DigitisationPage() {
         header: 'Project',
         cell: ({ row }) => <span className="font-semibold">{row.original.title}</span>,
       },
-      { id: 'unit', header: 'Unit', cell: ({ row }) => row.original.unit?.name || '—' },
+      { id: 'unit', header: 'Record group', cell: ({ row }) => row.original.unit?.name || '—' },
       {
         id: 'priority',
         header: 'Priority',
@@ -138,7 +138,7 @@ export default function DigitisationPage() {
     <div>
       <PageHeader
         title="Digitisation"
-        description="Projects plan what is digitised; batches track capture, processing, quality review and rework, then send the items on for approval."
+        description="Projects plan what is digitised; batches track capture, processing, quality review and rework, then send the records on for approval."
         actions={
           can('digitisation.manage') && (
             <Button icon={Plus} onClick={() => setOpen(true)}>
@@ -183,12 +183,12 @@ export default function DigitisationPage() {
               })}
               {units.length > 0 && (
                 <select
-                  aria-label="Unit"
+                  aria-label="Record group"
                   value={p.unitId || ''}
                   onChange={(e) => set({ unitId: e.target.value })}
                   className="h-9 rounded-lg border border-line bg-white px-2 text-sm"
                 >
-                  <option value="">All units</option>
+                  <option value="">All record groups</option>
                   {units.map((u) => (
                     <option key={u.id} value={u.id}>
                       {u.name}
@@ -263,10 +263,10 @@ export default function DigitisationPage() {
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
-            label="Unit"
+            label="Record group"
             required={unitRequired}
             className="sm:col-span-2"
-            help="The library unit the project belongs to"
+            help="The archive record group the project belongs to"
           >
             <UnitSelect value={f.unitId} onChange={(e) => setF({ ...f, unitId: e.target.value })} />
           </Field>

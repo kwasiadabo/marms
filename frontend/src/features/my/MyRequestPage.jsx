@@ -71,7 +71,7 @@ export default function MyRequestPage() {
         </Alert>
       )}
       {r.status === 'submitted' && (
-        <Alert tone="info">The library has received your request and will reply by email and here.</Alert>
+        <Alert tone="info">The archive has received your request and will reply by email and here.</Alert>
       )}
       {r.hasDeliveredCopy && (
         <Alert tone="success" title="Your copy is ready">
@@ -83,7 +83,7 @@ export default function MyRequestPage() {
       <RequestSummary request={r} />
       {r.requestItems.length > 0 && (
         <Card>
-          <CardHeader title="Items" />
+          <CardHeader title="Records" />
           <ul className="divide-y divide-line">
             {r.requestItems.map((ri) => (
               <li key={ri.id} className="px-5 py-3 text-sm">
@@ -103,7 +103,7 @@ export default function MyRequestPage() {
         open={cancelling}
         onClose={() => setCancelling(false)}
         title="Cancel this request?"
-        description="The library will be told. You can make a new request at any time."
+        description="The archive will be told. You can make a new request at any time."
         confirmLabel="Cancel request"
         tone="danger"
         loading={cancel.isPending}

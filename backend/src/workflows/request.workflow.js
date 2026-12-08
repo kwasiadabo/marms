@@ -50,7 +50,7 @@ export function requestCan(r, action) {
 export const isOpen = (r) => requestWorkflow.can(r.status, 'cancel');
 
 export const visitItemWorkflow = defineMachine({
-  name: 'item on this visit',
+  name: 'record on this visit',
   states: ['waiting', 'out', 'returned'],
   transitions: {
     issue: { from: ['waiting'], to: 'out' },

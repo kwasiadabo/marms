@@ -66,8 +66,8 @@ async function duplicate(err, body) {
   if (!(err instanceof UniqueConstraintError)) return err;
   const clash = body.name && (await models.Unit.findOne({ where: { name: body.name } }));
   return clash
-    ? validationError([{ path: 'name', message: `There is already a unit called "${body.name}"` }])
-    : validationError([{ path: 'code', message: `The code ${body.code} is already used by another unit` }]);
+    ? validationError([{ path: 'name', message: `There is already a record group called "${body.name}"` }])
+    : validationError([{ path: 'code', message: `The code ${body.code} is already used by another record group` }]);
 }
 
 /**
@@ -183,7 +183,8 @@ router.delete('/:id', requirePermission('units.manage'), validate({ params: idPa
   const used =
     (await models.Item.count({ where: { unitId: unit.id } })) +
     (await models.DigitisationProject.count({ where: { unitId: unit.id } }));
-  if (used) throw conflict('Items or projects belong to this unit. Retire it instead, so their records keep it.');
+  if (used)
+    throw conflict('Records or projects belong to this record group. Retire it instead, so their records keep it.');
   await sequelize.transaction(async (t) => {
     await unit.destroy({ transaction: t });
     await audit(

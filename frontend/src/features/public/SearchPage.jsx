@@ -33,7 +33,7 @@ export default function SearchPage() {
   const [years, setYears] = useState({ from: p.yearFrom || '', to: p.yearTo || '' });
   useEffect(() => setQ(p.q || ''), [p.q]);
   useEffect(() => {
-    document.title = p.q ? `${p.q} · Search` : 'Search the catalogue';
+    document.title = p.q ? `${p.q} · Search` : 'Search the finding aids';
   }, [p.q]);
   const { data, isLoading, error, refetch, isFetching } = useApi('public-search', '/public/items', {
     q: p.q,
@@ -58,7 +58,7 @@ export default function SearchPage() {
         }}
       >
         <label htmlFor="search-q" className="sr-only">
-          Search the catalogue
+          Search the finding aids
         </label>
         <div className="relative flex-1">
           <Search
@@ -139,7 +139,7 @@ export default function SearchPage() {
           </form>
           <Checkbox
             label="Readable online"
-            description="Only items with scans you can view"
+            description="Only records with scans you can view"
             checked={p.hasScans === 'true'}
             onChange={(e) => set({ hasScans: e.target.checked ? 'true' : '' })}
           />

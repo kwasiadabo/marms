@@ -169,10 +169,10 @@ export default function RequestDetailPage() {
           {r.requestItems.length > 0 && (
             <Card>
               <CardHeader
-                title="Items"
+                title="Records"
                 description={
                   r.type === 'visit'
-                    ? 'Record each item as it is handed to the reader and when it comes back.'
+                    ? 'Record each record as it is handed to the reader and when it comes back.'
                     : undefined
                 }
               />
@@ -186,7 +186,7 @@ export default function RequestDetailPage() {
                       <p className="text-xs text-ink-soft">
                         {ri.item.referenceCode} · {ITEM_TYPES[ri.item.itemType]}
                         {ri.item.callNumber ? ` · ${ri.item.callNumber}` : ''}
-                        {ri.item.shelf ? ` · Shelf: ${ri.item.shelf.name}` : ''}
+                        {ri.item.shelf ? ` · Location: ${ri.item.shelf.name}` : ''}
                       </p>
                       {ri.issuedAt && (
                         <p className="text-xs text-ink-soft">
@@ -234,7 +234,7 @@ export default function RequestDetailPage() {
         </div>
         <aside className="space-y-6">
           <Card>
-            <CardHeader title="Member" />
+            <CardHeader title="Searcher" />
             <CardBody className="space-y-1 text-sm">
               <p className="font-semibold">{r.requester.fullName}</p>
               <p className="text-ink-soft">{r.requester.email}</p>
@@ -270,7 +270,7 @@ export default function RequestDetailPage() {
             <Field
               label="Date and time of the visit"
               required
-              help={r.preferredDate ? 'Suggested from what the member asked for' : undefined}
+              help={r.preferredDate ? 'Suggested from what the searcher asked for' : undefined}
             >
               <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
             </Field>
@@ -293,10 +293,10 @@ export default function RequestDetailPage() {
           <Field
             label={
               dialog === 'decline'
-                ? 'Reason (shown to the member)'
+                ? 'Reason (shown to the searcher)'
                 : dialog === 'answer'
                   ? 'Your answer'
-                  : 'Note for the member (optional)'
+                  : 'Note for the searcher (optional)'
             }
             required={['decline', 'answer'].includes(dialog)}
           >

@@ -69,13 +69,13 @@ async function getFileOr404(itemId, fileId, options = {}) {
  */
 async function assertFilesEditable(item, opts = {}) {
   if (!items.FILE_EDIT_STATUSES.includes(item.status))
-    throw conflict('Scans cannot be changed once an item has gone for approval. Ask for it to be returned first.');
+    throw conflict('Scans cannot be changed once a record has gone for approval. Ask for it to be returned first.');
   // In a digitisation batch, scans are fixed from the moment capture is sent for processing until rework is asked
   // for, so quality review sees exactly what was captured.
   const entry = await openEntryFor(item.id, opts);
   if (entry && ['processing', 'quality_review', 'approved'].includes(entry.batch.status))
     throw conflict(
-      `This item's scans are under review in digitisation batch ${entry.batch.batchNumber} and cannot be changed now.`,
+      `This record's scans are under review in digitisation batch ${entry.batch.batchNumber} and cannot be changed now.`,
     );
 }
 
@@ -219,7 +219,7 @@ router.put(
       const files = await models.ItemFile.findAll({ where: { itemId: item.id, deletedAt: null }, transaction: t });
       const ids = new Set(files.map((f) => f.id));
       if (req.body.fileIds.length !== ids.size || req.body.fileIds.some((id) => !ids.has(id)))
-        throw badRequest("List every one of the item's scans exactly once");
+        throw badRequest("List every one of the record's scans exactly once");
       for (const [i, id] of req.body.fileIds.entries())
         await models.ItemFile.update({ sequence: i + 1 }, { where: { id }, transaction: t });
       await audit({ action: 'item.files_reordered', resourceType: 'Item', resourceId: item.id }, { transaction: t });
@@ -244,7 +244,7 @@ router.patch(
     // page under /ocr.
     if (!items.FILE_EDIT_STATUSES.includes(item.status) && !req.user.permissions.has('items.approve'))
       throw forbidden('Scans cannot be changed at this stage');
-    if (item.status === 'withdrawn') throw forbidden('Reopen this item before changing it');
+    if (item.status === 'withdrawn') throw forbidden('Reopen this record before changing it');
     const file = await getFileOr404(item.id, req.params.fileId);
     const changes = { ...req.body };
     await sequelize.transaction(async (t) => {

@@ -48,7 +48,7 @@ import { ItemForm, toForm, toBody } from './ItemForm.jsx';
 import { ITEM_ACTIONS, ITEM_TYPES } from './labels.js';
 
 const STAGES = ['registered', 'cataloguing', 'digitisation', 'awaiting_approval', 'published'];
-const STAGE_LABELS = ['Registration', 'Cataloguing', 'Digitisation', 'Approval', 'Published'];
+const STAGE_LABELS = ['Received', 'Described', 'Digitisation', 'Review', 'Available'];
 
 /**
  * Shows where the item is in the workflow as a row of steps.
@@ -251,7 +251,7 @@ function ScansPanel({ item }) {
         description={
           item.canEditFiles
             ? 'JPEG, PNG, TIFF, WebP or PDF. Each scan is checked for malware, given a viewing copy and read by OCR.'
-            : 'Scans can be changed while the item is being catalogued or digitised.'
+            : 'Scans can be changed while the record is being described or digitised.'
         }
       />
       {item.canEditFiles && (
@@ -285,7 +285,7 @@ function ScansPanel({ item }) {
       {files.length === 0 ? (
         <EmptyState
           title="No scans yet"
-          description={item.needsDigitisation ? 'This item is to be digitised.' : undefined}
+          description={item.needsDigitisation ? 'This record is to be digitised.' : undefined}
         />
       ) : (
         <ul className="divide-y divide-line">
@@ -387,7 +387,7 @@ function ScansPanel({ item }) {
         open={Boolean(removing)}
         onClose={() => setRemoving(null)}
         title="Remove this scan?"
-        description={removing ? `${removing.originalFilename} will no longer belong to this item.` : ''}
+        description={removing ? `${removing.originalFilename} will no longer belong to this record.` : ''}
         confirmLabel="Remove scan"
         tone="danger"
         loading={remove.isPending}
@@ -458,7 +458,7 @@ export default function ItemDetailPage() {
   useUnsavedChanges(dirty);
   const inval = [['item', id], 'items', 'dashboard'];
   const save = useApiMutation((body) => patch(`/items/${id}`, body), {
-    success: 'Catalogue saved',
+    success: 'Description saved',
     invalidate: inval,
     onSuccess: () => setErrors({}),
     onError: (err) => setErrors(fieldErrors(err)),
@@ -492,25 +492,36 @@ export default function ItemDetailPage() {
       item.accessLevel === 'open'
         ? 'The description and the scans will appear on the public portal.'
         : item.accessLevel === 'staff_only'
-          ? 'The item is staff only, so it will not appear on the public portal.'
+          ? 'The record is staff only, so it will not appear on the public portal.'
           : 'The description will appear on the public portal; the scans will not.',
-    send_to_digitisation: 'The Digitisation Officers will be told the item is ready to scan.',
+    send_to_digitisation: 'The Digitisation Officers will be told the record is ready to scan.',
     submit_for_approval: 'The Senior Archivist will be asked to approve it.',
     finish_digitisation: item.missing.length
-      ? 'The catalogue is not complete yet, so the item will go back for cataloguing.'
-      : 'The item will go for approval.',
+      ? 'The description is not complete yet, so the record will go back for description.'
+      : 'The record will go for approval.',
   };
   return (
     <div>
       <PageHeader
-        breadcrumbs={[{ label: 'Items', to: '/staff/items' }, { label: item.referenceCode }]}
-        eyebrow={`${item.referenceCode} · ${ITEM_TYPES[item.itemType]}`}
+        breadcrumbs={[
+          { label: 'Records', to: '/staff/items' },
+          ...(item.unit ? [{ label: item.unit.code, to: `/staff/units/${item.unit.id}` }] : []),
+          { label: item.archivalReference || item.referenceCode },
+        ]}
+        eyebrow={`${item.archivalReference || 'No archival reference yet'} · ${ITEM_TYPES[item.itemType]} · ${item.referenceCode}`}
         title={item.title}
         meta={
           <>
             <StatusBadge status={item.status} />
             <AccessBadge level={item.accessLevel} />
-            {item.unit && <Badge tone="brand">{item.unit.name}</Badge>}
+            {item.unit && (
+              <Badge tone="brand">
+                {item.unit.code} · {item.unit.name}
+              </Badge>
+            )}
+            {item.accessLevel === 'closed' && item.closedUntil && (
+              <span className="text-xs text-ink-soft">Closed until {item.closedUntil}</span>
+            )}
             {item.requestCount > 0 && <Badge>{item.requestCount} request(s)</Badge>}
           </>
         }
@@ -544,8 +555,8 @@ export default function ItemDetailPage() {
           className="mb-4"
           title={`In digitisation batch ${item.digitisationBatch.batchNumber}`}
         >
-          The batch moves this item on when it is completed: to approval, or back to cataloguing if the description is
-          incomplete. Until then its own digitisation and approval buttons are hidden.{' '}
+          The batch moves this record on when it is completed: to review, or back to description if it is incomplete.
+          Until then its own digitisation and approval buttons are hidden.{' '}
           {canAny('digitisation.manage', 'digitisation.capture', 'digitisation.qa') && (
             <Link className="font-semibold underline" to={`/staff/digitisation/batches/${item.digitisationBatch.id}`}>
               Open the batch
@@ -574,7 +585,7 @@ export default function ItemDetailPage() {
         value={tab}
         onChange={(t) => setSearch({ tab: t }, { replace: true })}
         tabs={[
-          { value: 'catalogue', label: 'Catalogue' },
+          { value: 'catalogue', label: 'Description' },
           { value: 'scans', label: 'Scans', count: item.files.length },
           { value: 'history', label: 'History', count: item.events.length },
         ]}
@@ -594,6 +605,7 @@ export default function ItemDetailPage() {
             missing={item.missing.map((m) => m.field)}
             shelf={item.shelf}
             unit={item.unit}
+            recordClass={item.recordClass}
           />
           {item.canEdit && (
             <div className="sticky bottom-0 mt-6 flex items-center justify-end gap-2 border-t border-line bg-white/95 py-3 backdrop-blur">
@@ -602,7 +614,7 @@ export default function ItemDetailPage() {
                 Discard changes
               </Button>
               <Button type="submit" loading={save.isPending} disabled={!dirty}>
-                Save catalogue
+                Save description
               </Button>
             </div>
           )}

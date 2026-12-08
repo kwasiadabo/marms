@@ -296,7 +296,7 @@ async function assertOperator(userId, t) {
     ],
     transaction: t,
   });
-  if (!u) throw badRequest('The operator must be an active member of staff who can capture');
+  if (!u) throw badRequest('The operator must be an active searcher of staff who can capture');
 }
 
 /**
@@ -450,7 +450,7 @@ export async function addItems(batchId, entries, user) {
     const b = await models.DigitisationBatch.findByPk(batchId, { transaction: t, lock: t.LOCK.UPDATE });
     if (!b) throw notFound('Batch');
     if (!BATCH_EDITABLE.includes(b.status))
-      throw conflict('Items can be added only before the batch is sent for processing');
+      throw conflict('Records can be added only before the batch is sent for processing');
     const ids = [...new Set(entries.map((e) => e.itemId))];
     const items = await models.Item.findAll({ where: { id: ids }, transaction: t, lock: t.LOCK.UPDATE });
     const byId = new Map(items.map((i) => [i.id, i]));
@@ -459,7 +459,7 @@ export async function addItems(batchId, entries, user) {
     for (const id of ids) {
       const item = byId.get(id);
       if (!item) {
-        problems.push({ path: id, message: 'Item not found' });
+        problems.push({ path: id, message: 'Record not found' });
         continue;
       }
       if (already.some((e) => e.itemId === id))
@@ -467,7 +467,7 @@ export async function addItems(batchId, entries, user) {
       else if (!ITEM_STAGES_FOR_BATCH.includes(item.status))
         problems.push({
           path: item.referenceCode,
-          message: `${item.referenceCode} is ${item.status.replace(/_/g, ' ')}; only items not yet sent for approval can be digitised`,
+          message: `${item.referenceCode} is ${item.status.replace(/_/g, ' ')}; only records not yet sent for approval can be digitised`,
         });
       else {
         const other = await openEntryFor(id, { transaction: t, exceptBatchId: batchId });
@@ -478,7 +478,7 @@ export async function addItems(batchId, entries, user) {
           });
       }
     }
-    if (problems.length) throw validationError(problems, 'Some items cannot be added to this batch');
+    if (problems.length) throw validationError(problems, 'Some records cannot be added to this batch');
     let sequence = already.reduce((n, e) => Math.max(n, e.sequence), 0);
     const created = [];
     for (const e of entries.filter((x, i, all) => all.findIndex((y) => y.itemId === x.itemId) === i)) {
@@ -538,7 +538,7 @@ export async function removeItem(entryId, user) {
       ],
     });
     if (!entry) throw notFound('Batch entry');
-    if (entry.batch.status !== 'planned') throw conflict('Items can be taken out only before capture starts');
+    if (entry.batch.status !== 'planned') throw conflict('Records can be taken out only before capture starts');
     await entry.destroy({ transaction: t });
     await models.ItemEvent.create(
       {
@@ -654,7 +654,7 @@ async function finishItems(b, entries, user, t) {
         fromStatus,
         toStatus,
         note: missing.length
-          ? `Batch ${b.batchNumber} completed. Catalogue incomplete (${missing.map((m) => m.label).join(', ')}), so the item went back to cataloguing.`
+          ? `Batch ${b.batchNumber} completed. Catalogue incomplete (${missing.map((m) => m.label).join(', ')}), so the record went back to cataloguing.`
           : `Batch ${b.batchNumber} completed.`,
         userId: user.id,
       },
@@ -667,7 +667,7 @@ async function finishItems(b, entries, user, t) {
         {
           eventType: 'item.digitisation_completed',
           title: `Scanned: ${itemName(item)}`,
-          body: 'Digitisation is finished. The catalogue is incomplete, so the item is back with you.',
+          body: 'Digitisation is finished. The description is incomplete, so the record is back with you.',
           link: `/staff/items/${item.id}`,
           entityType: 'Item',
           entityId: item.id,
@@ -680,7 +680,7 @@ async function finishItems(b, entries, user, t) {
       ['items.approve'],
       {
         eventType: 'item.awaiting_approval',
-        title: `Awaiting approval: ${toApproval.length} item${toApproval.length === 1 ? '' : 's'} from batch ${b.batchNumber}`,
+        title: `Awaiting approval: ${toApproval.length} record${toApproval.length === 1 ? '' : 's'} from batch ${b.batchNumber}`,
         body: toApproval.map(itemName).join('\n').slice(0, 2000),
         link: toApproval.length === 1 ? `/staff/items/${toApproval[0].id}` : '/staff/items?status=awaiting_approval',
         entityType: 'DigitisationBatch',
@@ -753,13 +753,13 @@ export async function transitionBatch(batchId, { action, reason }, user) {
       ...extra,
     });
 
-    if (action === 'start' && !entries.length) throw badRequest('Add items to the batch first');
+    if (action === 'start' && !entries.length) throw badRequest('Add records to the batch first');
     if (action === 'submit_capture') {
       const pending = entries.filter((e) => ['pending', 'rework'].includes(e.status));
       if (pending.length)
         throw validationError(
           pending.map((e) => ({ path: `items[${e.sequence}]`, message: `${e.label}: not yet captured` })),
-          'Every item must be captured or skipped',
+          'Every record must be captured or skipped',
         );
     }
     if (action === 'processing_complete') {
@@ -783,7 +783,7 @@ export async function transitionBatch(batchId, { action, reason }, user) {
             path: `items[${e.sequence}]`,
             message: `${e.label}: ${e.status.replace(/_/g, ' ')}`,
           })),
-          'Every item must pass quality review before the batch is approved',
+          'Every record must pass quality review before the batch is approved',
         );
     }
     if (['request_rework', 'fail'].includes(action) && (!reason || reason.trim().length < 3))
@@ -878,7 +878,7 @@ export async function markCaptured(entryId, { capturedPages, notes, skip }, user
         where: { itemId: entry.itemId, deletedAt: null, status: USABLE_FILE },
         transaction: t,
       });
-      if (!files) throw badRequest('Upload the scans for this item first');
+      if (!files) throw badRequest('Upload the scans for this record first');
     }
     const to = entryWorkflow.next(entry.status, skip ? 'skip' : 'capture');
     await entry.update(
@@ -924,7 +924,7 @@ export async function reviewItem(entryId, { outcome, checks, comments, fileId },
     if (!entry) throw notFound('Batch entry');
     if (entry.batch.status !== 'quality_review') throw badRequest('The batch is not in quality review');
     if (entry.batch.operatorId === user.id) throw forbidden('The capture operator cannot review their own work');
-    if (entry.status === 'skipped') throw badRequest('This item was skipped and has nothing to review');
+    if (entry.status === 'skipped') throw badRequest('This record was skipped and has nothing to review');
     if (outcome !== 'pass' && !comments) throw validationError([{ path: 'comments', message: 'Explain what failed' }]);
     if (
       fileId &&

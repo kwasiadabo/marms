@@ -101,7 +101,7 @@ describe('every workflow', () => {
       'OCR reading': ['pending'],
       'scan quality review': ['not_reviewed'],
       'OCR page': ['pending'],
-      'item on this visit': ['waiting'],
+      'record on this visit': ['waiting'],
       // Expiry is read from the time, not written.
       session: ['active', 'expired'],
       link: ['unused', 'expired'],

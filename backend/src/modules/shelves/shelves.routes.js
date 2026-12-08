@@ -45,7 +45,7 @@ const listQuery = z.object({ includeRetired: boolish.optional() });
  */
 const duplicateName = (err, name) =>
   err instanceof UniqueConstraintError
-    ? validationError([{ path: 'name', message: `There is already a shelf called "${name}"` }])
+    ? validationError([{ path: 'name', message: `There is already a location called "${name}"` }])
     : err;
 
 /**
@@ -120,7 +120,7 @@ router.delete('/:id', requirePermission('shelves.manage'), validate({ params: id
   const shelf = await models.Shelf.findByPk(req.params.id);
   if (!shelf) throw notFound('Shelf');
   if (await models.Item.count({ where: { shelfId: shelf.id } }))
-    throw conflict('Items have been placed on this shelf. Retire it instead, so their records keep it.');
+    throw conflict('Records have been placed on this location. Retire it instead, so their records keep it.');
   await sequelize.transaction(async (t) => {
     await shelf.destroy({ transaction: t });
     await audit(

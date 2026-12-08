@@ -164,7 +164,7 @@ export default function ItemPage() {
   if (error)
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
-        <ErrorState error={error} onRetry={refetch} title="This item is not available" />
+        <ErrorState error={error} onRetry={refetch} title="This record is not available" />
       </div>
     );
   const citation = [item.creator, item.title, itemDates(item), `${name}, ${item.callNumber || item.referenceCode}`]
@@ -188,8 +188,8 @@ export default function ItemPage() {
           {item.files.length > 0 && <ScanViewer files={item.files} />}
           {item.files.length === 0 && item.scanCount > 0 && (
             <Alert tone="info" title="Scans available on request">
-              This item has been scanned but the scans are not shown online. You can ask for a copy or see the original
-              in the reading room.
+              This record has been scanned but the scans are not shown online. You can ask for a copy or see the
+              original in the search room.
             </Alert>
           )}
           {item.description && (
@@ -229,10 +229,10 @@ export default function ItemPage() {
         </div>
         <aside className="space-y-4">
           <Card>
-            <CardHeader title="Use this item" />
+            <CardHeader title="Use this record" />
             <CardBody className="space-y-2">
               <Button className="w-full" icon={CalendarDays} to={`/request?type=visit&item=${item.id}`}>
-                See it in the reading room
+                See it in the search room
               </Button>
               {item.canRequestCopy && (
                 <Button className="w-full" variant="secondary" icon={Copy} to={`/request?type=copy&item=${item.id}`}>
@@ -245,13 +245,13 @@ export default function ItemPage() {
                 icon={MessageCircleQuestion}
                 to={`/request?type=enquiry&item=${item.id}`}
               >
-                Ask about this item
+                Ask about this record
               </Button>
               <p className="pt-1 text-xs text-ink-soft">Requests need a free account.</p>
             </CardBody>
           </Card>
           <Card>
-            <CardHeader title="Cite this item" />
+            <CardHeader title="Cite this record" />
             <CardBody>
               <p className="text-sm">{citation}.</p>
             </CardBody>

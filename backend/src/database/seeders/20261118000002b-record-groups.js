@@ -15,7 +15,7 @@
 
 import { models } from '../models/index.js';
 
-const SOURCE = 'Set up from the class lists published on manhyiaarchives.org; check against the reading-room lists.';
+const SOURCE = 'Set up from the class lists published on manhyiaarchives.org; check against the search-room lists.';
 
 export const RECORD_GROUPS = [
   {

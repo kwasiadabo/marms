@@ -105,6 +105,7 @@ const UserDetail = lazyComponent(() => import('../features/settings/UserDetailPa
 const Roles = lazyComponent(() => import('../features/settings/RolesPage.jsx'));
 const Shelves = lazyComponent(() => import('../features/shelves/ShelvesPage.jsx'));
 const Units = lazyComponent(() => import('../features/units/UnitsPage.jsx'));
+const RecordGroup = lazyComponent(() => import('../features/units/RecordGroupPage.jsx'));
 const Digitisation = lazyComponent(() => import('../features/digitisation/DigitisationPage.jsx'));
 const DigProject = lazyComponent(() => import('../features/digitisation/ProjectDetailPage.jsx'));
 const DigBatch = lazyComponent(() => import('../features/digitisation/BatchDetailPage.jsx'));
@@ -142,7 +143,7 @@ function NotFound() {
       <h1 className="mt-2 text-2xl font-extrabold">Page not found</h1>
       <p className="mt-2 text-ink-soft">The page may have moved, or the material may not be publicly available.</p>
       <Link to="/" className="mt-6 inline-block font-semibold text-brand-700 hover:underline">
-        Go to the catalogue
+        Go to the finding aids
       </Link>
     </div>
   );
@@ -204,6 +205,7 @@ export const router = createBrowserRouter([
           { path: 'roles', element: pageElement(Roles, ['users.manage', 'roles.manage']) },
           { path: 'shelves', element: pageElement(Shelves, ['shelves.manage']) },
           { path: 'units', element: pageElement(Units, ['units.manage']) },
+          { path: 'units/:id', element: pageElement(RecordGroup, ['items.read']) },
           { path: 'digitisation', element: pageElement(Digitisation, DIG) },
           { path: 'digitisation/projects/:id', element: pageElement(DigProject, DIG) },
           { path: 'digitisation/batches/:id', element: pageElement(DigBatch, DIG) },

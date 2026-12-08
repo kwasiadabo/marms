@@ -65,11 +65,11 @@ function ShelfDialog({ shelf, areas, onClose }) {
     <Dialog
       open={Boolean(shelf)}
       onClose={onClose}
-      title={editing ? 'Change shelf' : 'Add a shelf'}
+      title={editing ? 'Change location' : 'Add a location'}
       description={
         editing
-          ? 'Renaming a shelf changes it on every item placed on it.'
-          : 'Staff will choose it from the list when they register or catalogue an item.'
+          ? 'Renaming a location changes it on every record placed on it.'
+          : 'Staff will choose it from the list when they register or describe a record.'
       }
       footer={
         <>
@@ -77,7 +77,7 @@ function ShelfDialog({ shelf, areas, onClose }) {
             Cancel
           </Button>
           <Button type="submit" form="shelf-form" loading={save.isPending} disabled={!values.name.trim()}>
-            {editing ? 'Save' : 'Add shelf'}
+            {editing ? 'Save' : 'Add location'}
           </Button>
         </>
       }
@@ -91,10 +91,15 @@ function ShelfDialog({ shelf, areas, onClose }) {
           save.mutate(values);
         }}
       >
-        <Field label="Shelf" required error={errors.name} help="How staff will find it, for example Stack B, shelf 4.">
+        <Field
+          label="Location"
+          required
+          error={errors.name}
+          help="How staff will find it, for example Repository 1, bay A, shelf 2."
+        >
           <Input {...bind('name')} maxLength={255} autoFocus />
         </Field>
-        <Field label="Area" error={errors.area} help="Room or run of stacks; shelves are grouped by it.">
+        <Field label="Area" error={errors.area} help="Room or run of stacks; locations are grouped by it.">
           <Input {...bind('area')} maxLength={120} list="shelf-areas" placeholder="Stack B" />
         </Field>
         <datalist id="shelf-areas">
@@ -147,19 +152,19 @@ export default function ShelvesPage() {
   return (
     <div className="max-w-5xl">
       <PageHeader
-        title="Shelves"
-        description="The places items can be shelved. Staff choose from this list when they register or catalogue an item."
+        title="Locations"
+        description="The places records can be shelved. Staff choose from this list when they register or describe a record."
         actions={
           <Button icon={Plus} onClick={() => setEditing({})}>
-            Add a shelf
+            Add a location
           </Button>
         }
       />
       <div className="mb-4 flex flex-wrap items-center gap-4">
-        <SearchInput value={q} onChange={setQ} placeholder="Find a shelf or area" />
+        <SearchInput value={q} onChange={setQ} placeholder="Find a location or area" />
         {retiredCount > 0 && (
           <Checkbox
-            label={`Show retired shelves (${retiredCount})`}
+            label={`Show retired locations (${retiredCount})`}
             checked={showRetired}
             onChange={(e) => setShowRetired(e.target.checked)}
           />
@@ -170,18 +175,18 @@ export default function ShelvesPage() {
         <Card>
           <EmptyState
             icon={Library}
-            title="No shelves yet"
-            description="Add the library's shelves so staff can pick one for each item."
+            title="No locations yet"
+            description="Add the archive's locations so staff can pick one for each record."
             action={
               <Button icon={Plus} onClick={() => setEditing({})}>
-                Add a shelf
+                Add a location
               </Button>
             }
           />
         </Card>
       ) : !shown.length ? (
         <Card>
-          <EmptyState title="No shelves match" description="Try another word, or show retired shelves." />
+          <EmptyState title="No locations match" description="Try another word, or show retired locations." />
         </Card>
       ) : (
         <div className="space-y-5">
@@ -273,8 +278,8 @@ export default function ShelvesPage() {
         title={confirm?.action === 'delete' ? `Delete ${confirm?.shelf.name}?` : `Retire ${confirm?.shelf.name}?`}
         description={
           confirm?.action === 'delete'
-            ? 'No item has been placed on this shelf, so it can be removed completely.'
-            : `It will no longer be offered when cataloguing. ${
+            ? 'No record has been placed on this location, so it can be removed completely.'
+            : `It will no longer be offered when describing records. ${
                 confirm?.shelf.itemCount
                   ? `The ${confirm.shelf.itemCount} item${confirm.shelf.itemCount === 1 ? '' : 's'} on it keep it until moved.`
                   : ''

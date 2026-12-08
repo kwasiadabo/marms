@@ -42,6 +42,7 @@ export default function ItemsPage() {
     accessLevel: p.accessLevel,
     shelfId: p.shelfId,
     unitId: p.unitId,
+    classId: p.classId,
   });
   const shelves = useShelves(true).data?.data ?? [];
   const units = useUnits(true).data?.data ?? [];
@@ -50,14 +51,25 @@ export default function ItemsPage() {
   const columns = useMemo(
     () => [
       {
+        id: 'reference',
+        header: 'Reference',
+        sortKey: 'archivalReference',
+        cell: ({ row }) => (
+          <span className="font-mono text-xs font-semibold whitespace-nowrap text-accent-700">
+            {row.original.archivalReference || '—'}
+          </span>
+        ),
+      },
+      {
         id: 'item',
-        header: 'Item',
+        header: 'Record',
         sortKey: 'title',
         cell: ({ row }) => (
           <div className="min-w-0">
             <p className="font-semibold">{row.original.title}</p>
             <p className="text-xs text-ink-soft">
-              {row.original.referenceCode} · {ITEM_TYPES[row.original.itemType]} · {itemDates(row.original)}
+              {ITEM_TYPES[row.original.itemType]} · {itemDates(row.original)}
+              {row.original.volumes ? ` · ${row.original.volumes} vol.` : ''} · {row.original.referenceCode}
             </p>
           </div>
         ),
@@ -70,8 +82,20 @@ export default function ItemsPage() {
       },
       { id: 'access', header: 'Access', cell: ({ row }) => <AccessBadge level={row.original.accessLevel} /> },
       { id: 'scans', header: 'Scans', cell: ({ row }) => row.original.fileCount || '—' },
-      { id: 'unit', header: 'Unit', cell: ({ row }) => row.original.unit?.name || '—' },
-      { id: 'shelf', header: 'Shelf', cell: ({ row }) => row.original.shelf?.name || '—' },
+      {
+        id: 'unit',
+        header: 'Record group',
+        cell: ({ row }) =>
+          row.original.unit ? (
+            <span title={row.original.unit.name}>
+              {row.original.unit.code}
+              {row.original.recordClass ? `/${row.original.recordClass.code}` : ''}
+            </span>
+          ) : (
+            '—'
+          ),
+      },
+      { id: 'shelf', header: 'Location', cell: ({ row }) => row.original.shelf?.name || '—' },
       {
         id: 'updated',
         header: 'Last change',
@@ -84,29 +108,29 @@ export default function ItemsPage() {
   return (
     <div>
       <PageHeader
-        title="Items"
-        description="Everything the library holds, at each stage from registration to the public portal."
+        title="Records"
+        description="Everything the archive holds, at each stage from registration to the public portal."
         actions={
           <>
             <Button
               variant="secondary"
               icon={FileDown}
               loading={indexing}
-              title="A Word document listing every unit's items shelf by shelf"
+              title="A Word document listing every record group's records location by location"
               onClick={async () => {
                 setIndexing(true);
                 try {
-                  await download(`/units/archives-index${p.unitId ? `?unitId=${p.unitId}` : ''}`);
+                  await download(`/units/class-list${p.unitId ? `?unitId=${p.unitId}` : ''}`);
                 } finally {
                   setIndexing(false);
                 }
               }}
             >
-              {p.unitId ? 'Archives index of this unit' : 'Archives index'}
+              {p.unitId ? 'Class list of this record group' : 'Class list'}
             </Button>
             {can('items.create') && (
               <Button icon={PackagePlus} to="/staff/items/new">
-                Register an item
+                Register a record
               </Button>
             )}
           </>
@@ -135,13 +159,13 @@ export default function ItemsPage() {
         error={error}
         onRetry={refetch}
         onRowClick={(r) => navigate(`/staff/items/${r.id}`)}
-        empty="No items match."
+        empty="No records match."
         toolbar={
           <>
             <SearchInput
               value={p.q}
               onChange={(q) => set({ q })}
-              placeholder="Title, reference, creator, unit or shelf"
+              placeholder="Title, reference, former reference, parties, record group"
             />
             <FilterSelect
               label="Type"
@@ -157,15 +181,15 @@ export default function ItemsPage() {
             />
             {units.length > 0 && (
               <FilterSelect
-                label="Unit"
+                label="Record group"
                 value={p.unitId}
                 onChange={(v) => set({ unitId: v })}
-                options={units.map((u) => ({ value: u.id, label: u.name }))}
+                options={units.map((u) => ({ value: u.id, label: `${u.code} · ${u.name}` }))}
               />
             )}
             {shelves.length > 0 && (
               <FilterSelect
-                label="Shelf"
+                label="Location"
                 value={p.shelfId}
                 onChange={(v) => set({ shelfId: v })}
                 options={groupByArea(shelves).flatMap(({ area, shelves: list }) =>

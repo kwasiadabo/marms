@@ -16,7 +16,7 @@ import { cn } from '../../components/ui/index.js';
 import { useSignOut } from '../../hooks/useSignOut.js';
 
 const links = [
-  { to: '/search', label: 'Search the catalogue' },
+  { to: '/search', label: 'Search the finding aids' },
   { to: '/help', label: 'Visiting and copies' },
   { to: '/request?type=enquiry', label: 'Ask a question' },
 ];
@@ -161,10 +161,10 @@ export function PublicLayout() {
             />
             <input
               type="search"
-              aria-label="Search the catalogue"
+              aria-label="Search the finding aids"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search the catalogue"
+              placeholder="Search the finding aids"
               className="h-9 w-full rounded-full border border-line bg-canvas pl-9 pr-3 text-sm focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600/25"
             />
           </form>
@@ -259,7 +259,7 @@ export function PublicLayout() {
             </ul>
           </div>
           <div>
-            <p className="text-sm font-bold text-white">Visiting the reading room</p>
+            <p className="text-sm font-bold text-white">Visiting the search room</p>
             {openingHours && <p className="mt-2 text-sm text-brand-100/70">{openingHours}</p>}
             <p className="mt-2 text-sm text-brand-100/70">
               Book a visit from any item's page. Create a free account to make and follow your requests.

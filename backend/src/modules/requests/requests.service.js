@@ -147,7 +147,7 @@ async function loadRequestableItems(itemIds, type, transaction) {
   const unique = [...new Set(itemIds)];
   if (!unique.length) return [];
   const rows = await models.Item.findAll({ where: { id: unique, ...PUBLIC_WHERE }, transaction });
-  if (rows.length !== unique.length) throw badRequest('One or more of the chosen items is not available');
+  if (rows.length !== unique.length) throw badRequest('One or more of the chosen records is not available');
   if (type === 'copy') {
     const blocked = rows.filter((i) => !i.copiesAllowed);
     if (blocked.length) throw badRequest(`Copies cannot be made of ${blocked.map((i) => i.referenceCode).join(', ')}`);
@@ -166,7 +166,7 @@ async function loadRequestableItems(itemIds, type, transaction) {
 export async function createRequest(data, user) {
   if (data.type === 'visit') {
     const max = Number(await getSetting('readingRoom.maxItemsPerVisit')) || 10;
-    if (new Set(data.itemIds).size > max) throw badRequest(`You can ask to see at most ${max} items in one visit`);
+    if (new Set(data.itemIds).size > max) throw badRequest(`You can ask to see at most ${max} records in one visit`);
     const notice = Number(await getSetting('readingRoom.minNoticeDays')) || 0;
     const earliest = new Date();
     earliest.setUTCHours(0, 0, 0, 0);
@@ -386,7 +386,7 @@ export function declineRequest(id, { response }, user) {
         where: { requestId: r.id, issuedAt: { [Op.ne]: null }, returnedAt: null },
         transaction: t,
       });
-      if (issued) throw conflict('Record the return of every issued item first');
+      if (issued) throw conflict('Record the return of every issued record first');
       Object.assign(r, { staffResponse: response, handledById: user.id, decidedAt: new Date() });
       await notifyRequester(r, `Request ${r.referenceNumber} declined`, response, t);
     },
@@ -444,7 +444,7 @@ export function completeRequest(id, { response }, user) {
           where: { requestId: r.id, issuedAt: { [Op.ne]: null }, returnedAt: null },
           transaction: t,
         });
-        if (out) throw conflict('Record the return of every issued item first');
+        if (out) throw conflict('Record the return of every issued record first');
       }
       Object.assign(r, {
         staffResponse: response ?? r.staffResponse,
@@ -454,7 +454,7 @@ export function completeRequest(id, { response }, user) {
       await notifyRequester(
         r,
         r.type === 'enquiry' ? `Answer to your enquiry ${r.referenceNumber}` : `Visit ${r.referenceNumber} completed`,
-        response || 'Thank you for visiting the reading room.',
+        response || 'Thank you for visiting the search room.',
         t,
       );
     },
@@ -475,25 +475,25 @@ export function completeRequest(id, { response }, user) {
 export async function issueOrReturn(id, itemId, what, user) {
   return sequelize.transaction(async (t) => {
     const r = await getRequestOr404(id, user, { transaction: t, lock: t.LOCK.UPDATE });
-    if (!requestCan(r, 'complete')) throw conflict('Items can only be issued for an approved visit');
+    if (!requestCan(r, 'complete')) throw conflict('Records can only be issued for an approved visit');
     const ri = await models.RequestItem.findOne({ where: { requestId: id, itemId }, transaction: t });
-    if (!ri) throw notFound('Item on this request');
+    if (!ri) throw notFound('Record on this request');
     const state = visitItemState(ri);
     visitItemWorkflow.assert(
       state,
       what,
       what === 'issue'
-        ? 'This item has already been issued'
+        ? 'This record has already been issued'
         : state === 'waiting'
-          ? 'This item has not been issued'
-          : 'The return of this item has already been recorded',
+          ? 'This record has not been issued'
+          : 'The return of this record has already been recorded',
     );
     if (what === 'issue') {
       const elsewhere = await models.RequestItem.findOne({
         where: { itemId, issuedAt: { [Op.ne]: null }, returnedAt: null, requestId: { [Op.ne]: id } },
         transaction: t,
       });
-      if (elsewhere) throw conflict('This item is already out to another reader');
+      if (elsewhere) throw conflict('This record is already out to another reader');
       await ri.update({ issuedAt: new Date(), issuedById: user.id }, { transaction: t });
     } else {
       await ri.update({ returnedAt: new Date(), returnedById: user.id }, { transaction: t });

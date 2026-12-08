@@ -34,7 +34,7 @@ export default function OcrQueuePage() {
     () => [
       {
         id: 'item',
-        header: 'Item',
+        header: 'Record',
         cell: ({ row }) => (
           <span>
             <span className="font-mono text-xs text-accent-700">{row.original.item.referenceCode}</span>{' '}

@@ -15,17 +15,23 @@ export const DEFAULT_SETTINGS = {
   'institution.name': {
     category: 'institution',
     value: 'Manhyia Archives',
-    description: 'Name of the library shown on the portal, in emails and on documents.',
+    description: 'Name of the archive shown on the portal, in emails and on documents.',
   },
   'institution.tagline': {
     category: 'institution',
-    value: 'Archives and special collections',
+    value: 'Manhyia Palace · Kumasi',
     description: 'Line shown beneath the name in the header.',
   },
   'institution.address': {
     category: 'institution',
-    value: 'Accra, Ghana',
+    value: 'Manhyia Palace, Manhyia, Kumasi. Post: P. O. Box AS 477, Kumasi, Ghana',
     description: 'Postal or street address shown on the portal for visitors.',
+  },
+  'institution.byline': {
+    category: 'institution',
+    value:
+      'Managed by the Institute of African Studies, University of Ghana, on behalf of the Asanteman and Kumasi Traditional Councils',
+    description: 'Line shown in the portal footer and on documents saying who runs the archive.',
   },
   'institution.contactEmail': {
     category: 'institution',
@@ -40,7 +46,8 @@ export const DEFAULT_SETTINGS = {
   'institution.referencePrefix': {
     category: 'institution',
     value: 'MA',
-    description: 'Prefix of item reference codes, for example MA/2026/0001. Changing it affects new items only.',
+    description:
+      'Prefix of the system number every record gets, for example MA/2026/0001 (the archival reference, such as MAG 1/6/23, is separate). Changing it affects new records only.',
   },
   'security.lockoutMaxAttempts': {
     category: 'security',
@@ -51,37 +58,37 @@ export const DEFAULT_SETTINGS = {
   'security.idleTimeoutMinutes': {
     category: 'security',
     value: 25,
-    description: 'Minutes without activity before a signed-in staff member is signed out (0 = never).',
+    description: 'Minutes without activity before a signed-in staff searcher is signed out (0 = never).',
   },
   'security.publicRegistration': {
     category: 'security',
     value: true,
-    description: 'Allow members of the public to create an account on the portal.',
+    description: 'Allow searchers to create an account on the portal.',
   },
   'workflow.separateApprover': {
     category: 'workflow',
     value: true,
-    description: 'The person who sent an item for approval cannot approve it themselves.',
+    description: 'The person who sent a record for review cannot release it themselves.',
   },
   'readingRoom.openingHours': {
     category: 'readingRoom',
-    value: 'Monday to Friday, 9:00 to 16:00',
-    description: 'Reading-room opening hours shown to people booking a visit.',
+    value: 'Monday to Friday, 9:00 to 16:00, except public holidays',
+    description: 'Search-room opening hours shown to searchers booking a visit.',
   },
   'readingRoom.maxItemsPerVisit': {
     category: 'readingRoom',
     value: 10,
-    description: 'Most items a member can ask to see in one visit.',
+    description: 'Most records a searcher can ask for in advance of one visit.',
   },
   'readingRoom.minNoticeDays': {
     category: 'readingRoom',
     value: 2,
-    description: 'Fewest days ahead a visit can be booked, so staff can fetch the items.',
+    description: 'Fewest days ahead a visit can be booked, so staff can fetch the records.',
   },
   'copies.feesNotice': {
     category: 'copies',
     value:
-      'Copies are provided for private study and research. Staff will tell you of any charge before preparing a copy.',
+      'Copies are provided for private study and research, with the approval of the Archivist, who may refuse a copy that would damage a record. Charges are set out in the fees list.',
     description: 'Notice shown to people requesting a copy or scan.',
   },
   'ocr.languages': {
@@ -97,9 +104,8 @@ export const DEFAULT_SETTINGS = {
   'privacy.registrationNotice': {
     category: 'privacy',
     value:
-      'We collect only what is needed to manage your account, your requests and your visits to the reading room. Requests and the decisions on them are recorded.',
-    description:
-      'Privacy notice shown when members of the public register. Replace with wording approved by the library.',
+      'We collect only what is needed to manage your account, your requests and your visits to the search room. Requests and the decisions on them are recorded.',
+    description: 'Privacy notice shown when searchers register. Replace with wording approved by the archive.',
   },
   'uploads.maxSizeMb': { category: 'uploads', value: 500, description: 'Largest single scan that can be uploaded.' },
 };

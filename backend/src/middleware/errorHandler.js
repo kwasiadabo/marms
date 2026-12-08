@@ -65,7 +65,7 @@ export function errorHandler(err, req, res, next) {
   }
   if (err?.name === 'SequelizeOptimisticLockError') {
     return res.status(409).json({
-      error: { code: 'STALE_VERSION', message: 'This item was changed by someone else. Reload and try again.' },
+      error: { code: 'STALE_VERSION', message: 'This record was changed by someone else. Reload and try again.' },
       requestId: req.id,
     });
   }

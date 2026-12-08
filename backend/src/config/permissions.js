@@ -196,7 +196,7 @@ export const ROLES = {
   searcher: {
     name: 'Searcher',
     description:
-      "A member of the public with a Searcher's Ticket or Temporary Visitor's Pass: searches the finding aids, views digitised open records, books visits and requests records, copies, certification and research.",
+      "A searcher with a Searcher's Ticket or Temporary Visitor's Pass: searches the finding aids, views digitised open records, books visits and requests records, copies, certification and research.",
     permissions: ['requests.make'],
   },
 };

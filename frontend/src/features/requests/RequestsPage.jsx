@@ -89,7 +89,7 @@ export default function RequestsPage() {
     <div>
       <PageHeader
         title="Requests"
-        description="Reading-room visits, copies and enquiries from registered members of the public."
+        description="Search-room visits, copies and enquiries from registered searchers."
         actions={
           <Button
             variant="secondary"

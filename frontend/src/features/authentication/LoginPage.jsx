@@ -64,16 +64,16 @@ export default function LoginPage() {
   return (
     <AuthShell
       title="Sign in"
-      subtitle="Library staff and registered members"
+      subtitle="Archive staff and registered searchers"
       footer={
         <>
-          New to the library?{' '}
+          New to the archive?{' '}
           <Link to="/register" className="font-semibold text-brand-700 hover:underline">
             Create an account
           </Link>{' '}
           ·{' '}
           <Link to="/" className="font-semibold text-brand-700 hover:underline">
-            Browse the catalogue
+            Browse the finding aids
           </Link>
         </>
       }

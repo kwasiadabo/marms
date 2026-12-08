@@ -43,9 +43,9 @@ export default function RegisterItemPage() {
   return (
     <div className="max-w-4xl">
       <PageHeader
-        title="Register an item"
-        breadcrumbs={[{ label: 'Items', to: '/staff/items' }, { label: 'Register' }]}
-        description="Record what has arrived. It gets a reference number straight away; the full description is added while cataloguing."
+        title="Register a record"
+        breadcrumbs={[{ label: 'Records', to: '/staff/items' }, { label: 'Register' }]}
+        description="Record what has arrived. It gets a reference number straight away; the full description is added afterwards."
       />
       <form
         onSubmit={(e) => {
@@ -60,7 +60,7 @@ export default function RegisterItemPage() {
             Cancel
           </Button>
           <Button type="submit" loading={register.isPending} disabled={!values.title.trim()}>
-            Register item
+            Register record
           </Button>
         </div>
       </form>

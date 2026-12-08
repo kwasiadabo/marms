@@ -1,21 +1,50 @@
 /**
- * The catalogue form for an item, in sections: identification, description, shelving and condition, acquisition,
- * and access. Used both to register a new item (only the first sections are shown) and to catalogue it.
+ * The description form for a record, in sections: arrangement (record group, class, archival reference), the record
+ * itself, the court case or stool history it concerns (for those kinds of record), description and remarks,
+ * location and condition, acquisition, and access. Used both to register a newly received record (the description
+ * section is left for later) and to describe it.
  *
  * @author Kwasi Adabo Boakye
  */
 
-import { Card, CardHeader, CardBody, Field, Input, Textarea, Select, Checkbox } from '../../components/ui/index.js';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Wand2 } from 'lucide-react';
+import {
+  Card,
+  CardHeader,
+  CardBody,
+  Field,
+  Input,
+  Textarea,
+  Select,
+  Checkbox,
+  Button,
+} from '../../components/ui/index.js';
+import { api } from '../../lib/api.js';
 import { useCan } from '../../hooks/useCan.js';
 import { ShelfSelect } from '../shelves/ShelfSelect.jsx';
 import { UnitSelect } from '../units/UnitSelect.jsx';
+import { ClassSelect } from '../units/ClassSelect.jsx';
 import { useUnitsRequired } from '../units/units.js';
-import { ITEM_TYPES, ACCESS_LEVELS, CONDITIONS, ACQUISITION_METHODS } from './labels.js';
+import {
+  ITEM_TYPES,
+  ACCESS_LEVELS,
+  CONDITIONS,
+  ACQUISITION_METHODS,
+  CASE_NATURES,
+  COURT_TYPES,
+  STOOL_TYPES,
+} from './labels.js';
 
-// The catalogue fields, with their empty values, in the order the form shows them.
+// The description fields, with their empty values.
 export const EMPTY_ITEM = {
-  itemType: 'book',
+  unitId: '',
+  classId: '',
+  archivalReference: '',
+  identifier: '',
+  itemType: 'file',
+  volumes: '',
   title: '',
   creator: '',
   publisher: '',
@@ -23,30 +52,40 @@ export const EMPTY_ITEM = {
   dateExpression: '',
   yearStart: '',
   yearEnd: '',
-  language: '',
+  language: 'English',
+  extent: '',
+  court: '',
+  caseNumber: '',
+  plaintiff: '',
+  defendant: '',
+  caseNature: '',
+  stool: '',
+  division: '',
+  informant: '',
+  recorder: '',
   subjects: [],
   description: '',
-  extent: '',
+  remarks: '',
   condition: '',
-  callNumber: '',
   shelfId: '',
-  unitId: '',
-  identifier: '',
   acquisitionMethod: '',
   acquiredFrom: '',
   acquisitionDate: '',
   acquisitionNote: '',
   rightsStatement: '',
-  accessLevel: 'description_only',
+  accessLevel: '',
+  closedUntil: '',
   copiesAllowed: true,
   needsDigitisation: false,
   internalNotes: '',
 };
 
+const NUMBERS = ['yearStart', 'yearEnd', 'volumes'];
+
 /**
- * Copies the catalogue fields of an item into form values, turning missing values into empty strings.
+ * Copies the fields of a record into form values, turning missing values into empty strings.
  *
- * @param {object} item The item from the API.
+ * @param {object} item The record from the API.
  * @returns {object}
  */
 export const toForm = (item) =>
@@ -55,8 +94,9 @@ export const toForm = (item) =>
   );
 
 /**
- * Turns form values into the request body: years become numbers, and unchanged fields are left out when the
- * original is given (so a save sends only what was changed).
+ * Turns form values into the request body: numbers become numbers, an access level left unchosen is left out (the
+ * thirty-year rule then decides), and unchanged fields are left out when the original is given (so a save sends only
+ * what was changed).
  *
  * @param {object} values Form values.
  * @param {object} [original] The values the form started from.
@@ -66,7 +106,8 @@ export function toBody(values, original) {
   const out = {};
   for (const [k, v] of Object.entries(values)) {
     if (original && JSON.stringify(original[k]) === JSON.stringify(v)) continue;
-    out[k] = ['yearStart', 'yearEnd'].includes(k) ? (v === '' ? null : Number(v)) : v;
+    if (k === 'accessLevel' && !v) continue;
+    out[k] = NUMBERS.includes(k) ? (v === '' || v === null ? null : Number(v)) : v;
   }
   return out;
 }
@@ -79,10 +120,11 @@ export function toBody(values, original) {
  * @param {(values: object) => void} props.onChange Called with the new values.
  * @param {Record<string, string>} [props.errors] Field errors from the server.
  * @param {boolean} [props.readOnly] Show the values without allowing changes.
- * @param {boolean} [props.registering] Show only what is needed to register a new item.
+ * @param {boolean} [props.registering] Registering a newly received record: the description section is left out.
  * @param {string[]} [props.missing] Required fields still empty, highlighted.
- * @param {object} [props.shelf] The item's saved shelf, so a retired shelf still shows.
- * @param {object} [props.unit] The item's saved unit, so a retired unit still shows.
+ * @param {object} [props.shelf] The record's saved location, so a retired one still shows.
+ * @param {object} [props.unit] The record's saved record group, so a retired one still shows.
+ * @param {object} [props.recordClass] The record's saved class, so a retired one still shows.
  * @returns {JSX.Element}
  */
 export function ItemForm({
@@ -94,9 +136,12 @@ export function ItemForm({
   missing = [],
   shelf,
   unit,
+  recordClass,
 }) {
   const { can } = useCan();
   const unitRequired = useUnitsRequired();
+  const [suggesting, setSuggesting] = useState(false);
+  const set = (patch) => onChange({ ...values, ...patch });
   /**
    * Builds the props that bind a text control to a field.
    *
@@ -105,7 +150,7 @@ export function ItemForm({
    */
   const bind = (k) => ({
     value: values[k] ?? '',
-    onChange: (e) => onChange({ ...values, [k]: e.target.value }),
+    onChange: (e) => set({ [k]: e.target.value }),
     disabled: readOnly,
     invalid: Boolean(errors[k]),
   });
@@ -115,30 +160,105 @@ export function ItemForm({
    * @param {string} k Field name.
    * @returns {string|undefined}
    */
-  const need = (k) => (missing.includes(k) ? 'Needed before approval' : undefined);
+  const need = (k) => (missing.includes(k) ? 'Needed before release' : undefined);
+
+  /**
+   * Fills in the next free reference in the chosen class.
+   *
+   * @returns {Promise<void>}
+   */
+  const suggestReference = async () => {
+    setSuggesting(true);
+    try {
+      const { data } = await api.get(`/units/classes/${values.classId}/next-reference`);
+      set({ archivalReference: data.data.reference });
+    } finally {
+      setSuggesting(false);
+    }
+  };
+
+  /**
+   * Updates a party to a case, and the title with it while the title still follows the parties.
+   *
+   * @param {'plaintiff'|'defendant'} k Which party.
+   * @param {string} v The name.
+   */
+  const setParty = (k, v) => {
+    const next = { ...values, [k]: v };
+    const auto = (x) => (x.plaintiff || x.defendant ? `${x.plaintiff || '…'} vrs. ${x.defendant || '…'}` : '');
+    if (!values.title || values.title === auto(values)) next.title = auto(next);
+    onChange(next);
+  };
+
+  const isCourt = COURT_TYPES.includes(values.itemType);
+  const isStool = STOOL_TYPES.includes(values.itemType);
+  const isPublication = ['publication', 'newspaper'].includes(values.itemType);
+
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader title="Identification" />
+        <CardHeader title="Arrangement" description="Where the record sits in the archive's arrangement." />
         <CardBody className="grid gap-4 sm:grid-cols-2">
           <Field
-            label="Unit"
-            className="sm:col-span-2"
+            label="Record group"
             required={unitRequired}
-            help="The library unit this item belongs to"
-            error={errors.unitId}
+            error={errors.unitId || need('unitId')}
             hint={
               can('units.manage') &&
               !readOnly && (
                 <Link to="/staff/units" className="text-brand-700 hover:underline">
-                  Manage units
+                  Manage record groups
                 </Link>
               )
             }
           >
-            <UnitSelect {...bind('unitId')} current={unit} />
+            <UnitSelect
+              value={values.unitId ?? ''}
+              disabled={readOnly}
+              invalid={Boolean(errors.unitId)}
+              current={unit}
+              onChange={(e) => set({ unitId: e.target.value, classId: '' })}
+            />
           </Field>
-          <Field label="Type" required error={errors.itemType}>
+          <Field label="Class" error={errors.classId}>
+            <ClassSelect
+              unitId={values.unitId}
+              value={values.classId ?? ''}
+              current={recordClass}
+              disabled={readOnly}
+              invalid={Boolean(errors.classId)}
+              onChange={(e) => set({ classId: e.target.value })}
+            />
+          </Field>
+          <Field
+            label="Archival reference"
+            help="Record group, class and number, such as MAG 1/6/23"
+            error={errors.archivalReference || need('archivalReference')}
+          >
+            <div className="flex gap-2">
+              <Input {...bind('archivalReference')} maxLength={60} className="font-mono" placeholder="MAG 1/6/23" />
+              {!readOnly && values.classId && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  icon={Wand2}
+                  loading={suggesting}
+                  onClick={suggestReference}
+                  title="Use the next free number in this class"
+                >
+                  Next
+                </Button>
+              )}
+            </div>
+          </Field>
+          <Field
+            label="Former reference"
+            help="As written on the record, such as (0079) or No. 26/30-32"
+            error={errors.identifier}
+          >
+            <Input {...bind('identifier')} maxLength={120} />
+          </Field>
+          <Field label="Kind of record" required error={errors.itemType}>
             <Select {...bind('itemType')}>
               {Object.entries(ITEM_TYPES).map(([v, l]) => (
                 <option key={v} value={v}>
@@ -147,38 +267,114 @@ export function ItemForm({
               ))}
             </Select>
           </Field>
-          <Field label="Identifier" help="ISBN, ISSN or another number printed on the item" error={errors.identifier}>
-            <Input {...bind('identifier')} maxLength={120} />
+          <Field label="Volumes" help="Number of volumes or files" error={errors.volumes}>
+            <Input {...bind('volumes')} inputMode="numeric" maxLength={5} />
           </Field>
+        </CardBody>
+      </Card>
+
+      {isCourt && (
+        <Card>
+          <CardHeader title="Court case" description="The title follows the parties: Plaintiff vrs. Defendant." />
+          <CardBody className="grid gap-4 sm:grid-cols-2">
+            <Field label="Plaintiff" error={errors.plaintiff}>
+              <Input
+                value={values.plaintiff ?? ''}
+                disabled={readOnly}
+                maxLength={500}
+                onChange={(e) => setParty('plaintiff', e.target.value)}
+              />
+            </Field>
+            <Field label="Defendant" error={errors.defendant}>
+              <Input
+                value={values.defendant ?? ''}
+                disabled={readOnly}
+                maxLength={500}
+                onChange={(e) => setParty('defendant', e.target.value)}
+              />
+            </Field>
+            <Field label="Court" help="Such as A2, B, B3, C or D" error={errors.court}>
+              <Input {...bind('court')} maxLength={60} />
+            </Field>
+            <Field label="Case number" help="Such as 24/46" error={errors.caseNumber}>
+              <Input {...bind('caseNumber')} maxLength={60} />
+            </Field>
+            <Field label="Nature of the case" error={errors.caseNature}>
+              <Select {...bind('caseNature')} placeholder="Not recorded">
+                {Object.entries(CASE_NATURES).map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </CardBody>
+        </Card>
+      )}
+
+      {isStool && (
+        <Card>
+          <CardHeader title="Stool history" />
+          <CardBody className="grid gap-4 sm:grid-cols-2">
+            <Field label="Stool" error={errors.stool}>
+              <Input {...bind('stool')} maxLength={255} />
+            </Field>
+            <Field label="Division" error={errors.division}>
+              <Input {...bind('division')} maxLength={255} />
+            </Field>
+            <Field label="Informant" help="Who gave the history" error={errors.informant}>
+              <Input {...bind('informant')} maxLength={255} />
+            </Field>
+            <Field label="Recorded by" error={errors.recorder}>
+              <Input {...bind('recorder')} maxLength={255} />
+            </Field>
+          </CardBody>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader title="The record" />
+        <CardBody className="grid gap-4 sm:grid-cols-2">
           <Field label="Title" required className="sm:col-span-2" error={errors.title}>
             <Input {...bind('title')} maxLength={1000} />
           </Field>
-          <Field label="Creator" help="Author, photographer, correspondent or organisation" error={errors.creator}>
+          <Field
+            label="Creator or correspondents"
+            help="The office, council or person that created it, or who wrote to whom"
+            error={errors.creator}
+            className="sm:col-span-2"
+          >
             <Input {...bind('creator')} maxLength={500} />
           </Field>
-          <Field label="Publisher" error={errors.publisher}>
-            <Input {...bind('publisher')} maxLength={500} />
-          </Field>
-          <Field label="Place of publication" error={errors.placeOfPublication}>
-            <Input {...bind('placeOfPublication')} maxLength={255} />
-          </Field>
+          {isPublication && (
+            <>
+              <Field label="Publisher" error={errors.publisher}>
+                <Input {...bind('publisher')} maxLength={500} />
+              </Field>
+              <Field label="Place of publication" error={errors.placeOfPublication}>
+                <Input {...bind('placeOfPublication')} maxLength={255} />
+              </Field>
+            </>
+          )}
           <Field
             label="Date as written"
-            help="For example 1958, March 1961 or c. 1970s"
+            help="For example 1946, 1935-45 or c. 1950s"
             error={errors.dateExpression || need('dates')}
           >
             <Input {...bind('dateExpression')} maxLength={255} />
           </Field>
-          <Field label="From year" help="Four digits, used for searching" error={errors.yearStart}>
-            <Input {...bind('yearStart')} inputMode="numeric" maxLength={4} />
-          </Field>
-          <Field label="To year" help="Leave empty for a single year" error={errors.yearEnd}>
-            <Input {...bind('yearEnd')} inputMode="numeric" maxLength={4} />
-          </Field>
-          <Field label="Language" error={errors.language || need('language')}>
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="From year" help="Four digits" error={errors.yearStart}>
+              <Input {...bind('yearStart')} inputMode="numeric" maxLength={4} />
+            </Field>
+            <Field label="To year" help="Empty for one year" error={errors.yearEnd}>
+              <Input {...bind('yearEnd')} inputMode="numeric" maxLength={4} />
+            </Field>
+          </div>
+          <Field label="Language" error={errors.language}>
             <Input {...bind('language')} maxLength={100} placeholder="English" />
           </Field>
-          <Field label="Extent" help="For example 1 volume, 240 pages" error={errors.extent || need('extent')}>
+          <Field label="Extent" help="Pages or other extent, if known" error={errors.extent}>
             <Input {...bind('extent')} maxLength={255} />
           </Field>
         </CardBody>
@@ -190,47 +386,44 @@ export function ItemForm({
           <CardBody className="grid gap-4">
             <Field
               label="Description"
-              help="What the item is about and what it contains. Shown on the public portal."
-              error={errors.description || need('description')}
+              help="What the record contains. Shown in the public finding aids unless the record is for staff only."
+              error={errors.description}
             >
-              <Textarea {...bind('description')} rows={6} maxLength={20000} />
+              <Textarea {...bind('description')} rows={5} maxLength={20000} />
             </Field>
             <Field label="Subjects" help="Separate subjects with commas" error={errors.subjects}>
               <Input
                 value={(values.subjects || []).join(', ')}
                 disabled={readOnly}
                 onChange={(e) =>
-                  onChange({
-                    ...values,
+                  set({
                     subjects: e.target.value
                       .split(',')
                       .map((x) => x.trimStart())
                       .filter((x, i, all) => x || i === all.length - 1),
                   })
                 }
-                onBlur={() =>
-                  onChange({ ...values, subjects: (values.subjects || []).map((x) => x.trim()).filter(Boolean) })
-                }
+                onBlur={() => set({ subjects: (values.subjects || []).map((x) => x.trim()).filter(Boolean) })}
               />
+            </Field>
+            <Field label="Remarks" help="Shown in the Remarks column of the class list" error={errors.remarks}>
+              <Input {...bind('remarks')} maxLength={2000} />
             </Field>
           </CardBody>
         </Card>
       )}
 
       <Card>
-        <CardHeader title="Shelving and condition" />
-        <CardBody className="grid gap-4 sm:grid-cols-3">
-          <Field label="Call number" error={errors.callNumber}>
-            <Input {...bind('callNumber')} maxLength={120} />
-          </Field>
+        <CardHeader title="Location and condition" />
+        <CardBody className="grid gap-4 sm:grid-cols-2">
           <Field
-            label="Shelf location"
+            label="Location"
             error={errors.shelfId || need('shelfId')}
             hint={
               can('shelves.manage') &&
               !readOnly && (
                 <Link to="/staff/shelves" className="text-brand-700 hover:underline">
-                  Manage shelves
+                  Manage locations
                 </Link>
               )
             }
@@ -250,9 +443,9 @@ export function ItemForm({
       </Card>
 
       <Card>
-        <CardHeader title="Acquisition" description="Not shown on the public portal." />
+        <CardHeader title="Acquisition" description="How the archive received it. Not shown publicly." />
         <CardBody className="grid gap-4 sm:grid-cols-3">
-          <Field label="How it was acquired" error={errors.acquisitionMethod}>
+          <Field label="How it was received" error={errors.acquisitionMethod}>
             <Select {...bind('acquisitionMethod')} placeholder="Not recorded">
               {Object.entries(ACQUISITION_METHODS).map(([v, l]) => (
                 <option key={v} value={v}>
@@ -261,13 +454,13 @@ export function ItemForm({
               ))}
             </Select>
           </Field>
-          <Field label="Acquired from" help="Donor, seller or depositor" error={errors.acquiredFrom}>
+          <Field label="Received from" help="Council, office or donor" error={errors.acquiredFrom}>
             <Input {...bind('acquiredFrom')} maxLength={255} />
           </Field>
-          <Field label="Date acquired" error={errors.acquisitionDate}>
+          <Field label="Date received" error={errors.acquisitionDate}>
             <Input type="date" {...bind('acquisitionDate')} />
           </Field>
-          <Field label="Acquisition note" className="sm:col-span-3" error={errors.acquisitionNote}>
+          <Field label="Note" className="sm:col-span-3" error={errors.acquisitionNote}>
             <Textarea {...bind('acquisitionNote')} rows={2} maxLength={2000} />
           </Field>
         </CardBody>
@@ -277,8 +470,8 @@ export function ItemForm({
         <CardHeader title="Access" />
         <CardBody className="grid gap-4">
           <fieldset disabled={readOnly}>
-            <legend className="mb-2 text-[13px] font-semibold">Who can see it on the public portal</legend>
-            <div className="grid gap-2 sm:grid-cols-3">
+            <legend className="mb-2 text-[13px] font-semibold">Access</legend>
+            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
               {Object.entries(ACCESS_LEVELS).map(([v, a]) => (
                 <label
                   key={v}
@@ -289,34 +482,50 @@ export function ItemForm({
                     name="accessLevel"
                     className="mr-2"
                     checked={values.accessLevel === v}
-                    onChange={() => onChange({ ...values, accessLevel: v })}
+                    onChange={() => set({ accessLevel: v })}
                   />
                   <span className="font-semibold">{a.label}</span>
                   <span className="mt-1 block text-xs text-ink-soft">{a.help}</span>
                 </label>
               ))}
             </div>
+            {!values.accessLevel && (
+              <p className="mt-2 text-xs text-ink-soft">
+                Left unchosen, the thirty-year rule decides: closed while the record is under thirty years old,
+                otherwise open.
+              </p>
+            )}
           </fieldset>
+          {values.accessLevel === 'closed' && (
+            <Field
+              label="Closed until"
+              help="Empty: thirty years after the record's last date"
+              error={errors.closedUntil}
+              className="max-w-xs"
+            >
+              <Input type="date" {...bind('closedUntil')} />
+            </Field>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             <Checkbox
               label="Copies may be requested"
-              description="Members can ask for a copy or scan of this item."
+              description="Searchers can ask for a copy, with the Archivist's approval."
               checked={values.copiesAllowed}
               disabled={readOnly}
-              onChange={(e) => onChange({ ...values, copiesAllowed: e.target.checked })}
+              onChange={(e) => set({ copiesAllowed: e.target.checked })}
             />
             <Checkbox
               label="Should be digitised"
-              description="A reminder that this item is to be scanned."
+              description="A reminder that this record is to be scanned."
               checked={values.needsDigitisation}
               disabled={readOnly}
-              onChange={(e) => onChange({ ...values, needsDigitisation: e.target.checked })}
+              onChange={(e) => set({ needsDigitisation: e.target.checked })}
             />
           </div>
           {!registering && (
             <Field
               label="Rights statement"
-              help="Shown to the public, for example on reuse"
+              help="Shown with the record, for example on reuse"
               error={errors.rightsStatement}
             >
               <Input {...bind('rightsStatement')} maxLength={1000} />

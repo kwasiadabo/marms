@@ -21,12 +21,12 @@ export const ShelfSelect = forwardRef(function ShelfSelect({ current, value, ...
   const shelves = data?.data || [];
   const missingCurrent = current && current.id === value && !shelves.some((s) => s.id === current.id);
   const placeholder = isLoading
-    ? 'Loading shelves…'
+    ? 'Loading locations…'
     : error
-      ? 'Shelves could not be loaded'
+      ? 'Locations could not be loaded'
       : shelves.length
-        ? 'Choose a shelf'
-        : 'No shelves set up yet';
+        ? 'Choose a location'
+        : 'No locations set up yet';
   return (
     <Select ref={ref} value={value} placeholder={placeholder} {...props}>
       {missingCurrent && (

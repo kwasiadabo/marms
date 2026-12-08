@@ -8,6 +8,7 @@
  */
 
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Archive, ArchiveRestore, Building2, FileDown, Pencil, Plus, Trash2 } from 'lucide-react';
 import { post, patch, del, useApiMutation } from '../../lib/query.js';
 import { download, fieldErrors } from '../../lib/api.js';
@@ -77,11 +78,11 @@ function UnitDialog({ unit, onClose }) {
     <Dialog
       open={Boolean(unit)}
       onClose={onClose}
-      title={editing ? 'Change unit' : 'Add a unit'}
+      title={editing ? 'Change record group' : 'Add a record group'}
       description={
         editing
-          ? 'Renaming a unit changes it on every item and project in it.'
-          : 'Staff will choose it when they register an item or propose a digitisation project.'
+          ? 'Renaming a record group changes it on every record and project in it.'
+          : 'Staff will choose it when they register a record or propose a digitisation project.'
       }
       footer={
         <>
@@ -94,7 +95,7 @@ function UnitDialog({ unit, onClose }) {
             loading={save.isPending}
             disabled={!values.name.trim() || !values.code.trim()}
           >
-            {editing ? 'Save' : 'Add unit'}
+            {editing ? 'Save' : 'Add record group'}
           </Button>
         </>
       }
@@ -112,15 +113,10 @@ function UnitDialog({ unit, onClose }) {
         }}
       >
         <Field label="Name" required error={errors.name}>
-          <Input {...bind('name')} maxLength={200} autoFocus placeholder="Africana Collection" />
+          <Input {...bind('name')} maxLength={200} autoFocus placeholder="Kumasi Traditional Council" />
         </Field>
-        <Field
-          label="Code"
-          required
-          error={errors.code}
-          help="A short code, shown next to the name. Letters, numbers and hyphens."
-        >
-          <Input {...bind('code')} maxLength={20} placeholder="AFR" className="uppercase" />
+        <Field label="Code" required error={errors.code} help="The code used in references, such as MAG 1 or MAG 9/A2.">
+          <Input {...bind('code')} maxLength={20} placeholder="MAG 1" className="uppercase" />
         </Field>
         <Field label="Description" error={errors.description}>
           <Textarea {...bind('description')} rows={3} maxLength={1000} placeholder="Optional, for staff" />
@@ -151,7 +147,7 @@ export default function UnitsPage() {
   const downloadIndex = async (unitId) => {
     setDownloading(unitId ?? 'all');
     try {
-      await download(`/units/archives-index${unitId ? `?unitId=${unitId}` : ''}`);
+      await download(`/units/class-list${unitId ? `?unitId=${unitId}` : ''}`);
     } finally {
       setDownloading(null);
     }
@@ -180,8 +176,8 @@ export default function UnitsPage() {
   return (
     <div className="max-w-5xl">
       <PageHeader
-        title="Units"
-        description="The library's units. Every item and digitisation project belongs to one, chosen from this list."
+        title="Record groups"
+        description="The archive's record groups. Every record and digitisation project belongs to one, chosen from this list."
         actions={
           <>
             <Button
@@ -189,21 +185,21 @@ export default function UnitsPage() {
               icon={FileDown}
               loading={downloading === 'all'}
               onClick={() => downloadIndex()}
-              title="A Word document listing every unit's items shelf by shelf"
+              title="A Word document listing every record group's records location by location"
             >
-              Archives index
+              Class list
             </Button>
             <Button icon={Plus} onClick={() => setEditing({})}>
-              Add a unit
+              Add a record group
             </Button>
           </>
         }
       />
       <div className="mb-4 flex flex-wrap items-center gap-4">
-        <SearchInput value={q} onChange={setQ} placeholder="Find a unit" />
+        <SearchInput value={q} onChange={setQ} placeholder="Find a record group" />
         {retiredCount > 0 && (
           <Checkbox
-            label={`Show retired units (${retiredCount})`}
+            label={`Show retired record groups (${retiredCount})`}
             checked={showRetired}
             onChange={(e) => setShowRetired(e.target.checked)}
           />
@@ -214,28 +210,31 @@ export default function UnitsPage() {
         <Card>
           <EmptyState
             icon={Building2}
-            title="No units yet"
-            description="Add the library's units. Once there is one, every new item and digitisation project must say which unit it belongs to."
+            title="No record groups yet"
+            description="Add the archive's record groups. Once there is one, every new record and digitisation project must say which record group it belongs to."
             action={
               <Button icon={Plus} onClick={() => setEditing({})}>
-                Add a unit
+                Add a record group
               </Button>
             }
           />
         </Card>
       ) : !shown.length ? (
         <Card>
-          <EmptyState title="No units match" description="Try another word, or show retired units." />
+          <EmptyState title="No record groups match" description="Try another word, or show retired record groups." />
         </Card>
       ) : (
         <Card>
           <ul className="divide-y divide-line">
             {shown.map((u) => (
               <li key={u.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 text-sm">
-                <span className="w-20 shrink-0 font-mono text-xs font-semibold text-accent-700">{u.code}</span>
+                <span className="w-24 shrink-0 font-mono text-xs font-semibold text-accent-700">{u.code}</span>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">
-                    {u.name} {!u.active && <Badge tone="neutral">Retired</Badge>}
+                    <Link to={`/staff/units/${u.id}`} className="hover:underline">
+                      {u.name}
+                    </Link>{' '}
+                    {!u.active && <Badge tone="neutral">Retired</Badge>}
                   </p>
                   {u.description && <p className="text-xs text-ink-soft">{u.description}</p>}
                   <p className="text-xs text-ink-soft">{usage(u)}</p>
@@ -246,8 +245,8 @@ export default function UnitsPage() {
                     size="icon"
                     icon={FileDown}
                     loading={downloading === u.id}
-                    aria-label={`Download the archives index of ${u.name}`}
-                    title="Archives index of this unit"
+                    aria-label={`Download the class list of ${u.name}`}
+                    title="Class list of this record group"
                     onClick={() => downloadIndex(u.id)}
                   />
                   <Button
@@ -304,8 +303,8 @@ export default function UnitsPage() {
         title={confirm?.action === 'delete' ? `Delete ${confirm?.unit.name}?` : `Retire ${confirm?.unit.name}?`}
         description={
           confirm?.action === 'delete'
-            ? 'Nothing belongs to this unit, so it can be removed completely.'
-            : `It will no longer be offered for new items and projects. ${
+            ? 'Nothing belongs to this record group, so it can be removed completely.'
+            : `It will no longer be offered for new records and projects. ${
                 confirm && used(confirm.unit) ? `The ${usage(confirm.unit)} in it keep it until moved.` : ''
               } You can bring it back into use later.`
         }

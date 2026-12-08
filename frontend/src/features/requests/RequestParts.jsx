@@ -43,7 +43,7 @@ export function RequestSummary({ request: r }) {
         />
         {r.staffResponse && (
           <div className="mt-4 rounded-lg bg-brand-50 p-3 text-sm">
-            <p className="text-xs font-bold uppercase tracking-wide text-brand-800">Reply from the library</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-brand-800">Reply from the archive</p>
             <p className="mt-1 whitespace-pre-line">{r.staffResponse}</p>
           </div>
         )}
@@ -109,7 +109,7 @@ export function MessageThread({ request: r, staff = false, invalidate }) {
               aria-label="New message"
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              placeholder={staff ? 'Write to the member, or an internal note…' : 'Write to the library…'}
+              placeholder={staff ? 'Write to the searcher, or an internal note…' : 'Write to the archive…'}
               maxLength={4000}
             />
             <div className="flex flex-wrap items-center justify-between gap-2">

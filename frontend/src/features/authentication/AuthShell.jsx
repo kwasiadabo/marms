@@ -32,7 +32,8 @@ export function AuthShell({ title, subtitle, children, footer }) {
               Archives and special collections on African affairs.
             </h2>
             <p className="mt-4 text-brand-100/80">
-              Books, pamphlets, manuscripts and photographs, catalogued with care and made discoverable for research.
+              The records of the Kumasi Traditional Council, the Asanteman Council and the Asantehene's courts and
+              offices, kept for research and for the settling of disputes.
             </p>
           </div>
           <div className="space-y-2">

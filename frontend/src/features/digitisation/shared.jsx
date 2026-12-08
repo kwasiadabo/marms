@@ -45,12 +45,12 @@ export const BATCH_ACTIONS = {
 
 /** What each batch action does, shown before it is confirmed. */
 export const BATCH_ACTION_HELP = {
-  start: 'The items move to the Digitisation stage. Upload each item’s scans, then record it as captured.',
+  start: 'The records move to the Digitisation stage. Upload each record’s scans, then record it as captured.',
   submit_capture: 'Scans are then fixed until quality review is finished or rework is asked for.',
   processing_complete: 'Reviewers are told the batch is ready. You cannot review your own batch.',
-  approve: 'Every item has passed or been skipped.',
+  approve: 'Every record has passed or been skipped.',
   complete:
-    'Each captured item goes for approval, or back to cataloguing if its description is incomplete. Skipped items go back to cataloguing.',
+    'Each captured record goes for review, or back to description if it is incomplete. Skipped records go back to description.',
 };
 
 export const QA_CHECKS = {
@@ -119,7 +119,7 @@ export function ItemPicker({ onPick, exclude = [] }) {
   return (
     <div>
       <Input
-        aria-label="Find an item by reference code or title"
+        aria-label="Find a record by reference code or title"
         placeholder="Reference code or title"
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -146,7 +146,7 @@ export function ItemPicker({ onPick, exclude = [] }) {
           ))}
           {!rows.length && (
             <li className="px-3 py-2 text-sm text-ink-soft">
-              {isFetching ? 'Searching…' : 'No items found that can be digitised.'}
+              {isFetching ? 'Searching…' : 'No records found that can be digitised.'}
             </li>
           )}
         </ul>

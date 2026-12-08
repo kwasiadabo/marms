@@ -25,13 +25,13 @@ import { validationError } from '../../utils/errors.js';
 export async function assertUnitUsable(unitId, { required = false, transaction } = {}) {
   if (!unitId) {
     if (required && (await models.Unit.count({ where: { active: true }, transaction })))
-      throw validationError([{ path: 'unitId', message: 'Choose the unit this belongs to' }]);
+      throw validationError([{ path: 'unitId', message: 'Choose the record group this belongs to' }]);
     return;
   }
   const unit = await models.Unit.findByPk(unitId, { transaction });
-  if (!unit) throw validationError([{ path: 'unitId', message: 'Choose a unit from the list' }]);
+  if (!unit) throw validationError([{ path: 'unitId', message: 'Choose a record group from the list' }]);
   if (!unit.active)
-    throw validationError([{ path: 'unitId', message: `${unit.name} has been retired. Choose another unit.` }]);
+    throw validationError([{ path: 'unitId', message: `${unit.name} has been retired. Choose another record group.` }]);
 }
 
 export const unitInclude = { model: models.Unit, as: 'unit', attributes: ['id', 'code', 'name', 'active'] };

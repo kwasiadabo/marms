@@ -33,8 +33,8 @@ describe('navigation', () => {
   it('shows only sections the user has permissions for', () => {
     const officer = visibleNav(['dashboard.view', 'items.read', 'files.upload']);
     const labels = officer.flatMap((g) => g.items.map((i) => i.label));
-    expect(labels).toContain('Items');
-    expect(labels).not.toContain('Register an item');
+    expect(labels).toContain('Records');
+    expect(labels).not.toContain('Register a record');
     expect(labels).not.toContain('Users');
     expect(labels).not.toContain('Requests');
   });

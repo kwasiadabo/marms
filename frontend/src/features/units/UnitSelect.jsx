@@ -21,12 +21,12 @@ export const UnitSelect = forwardRef(function UnitSelect({ current, value, ...pr
   const units = data?.data || [];
   const missingCurrent = current && current.id === value && !units.some((u) => u.id === current.id);
   const placeholder = isLoading
-    ? 'Loading units…'
+    ? 'Loading record groups…'
     : error
-      ? 'Units could not be loaded'
+      ? 'Record groups could not be loaded'
       : units.length
-        ? 'Choose a unit'
-        : 'No units set up yet';
+        ? 'Choose a record group'
+        : 'No record groups set up yet';
   return (
     <Select ref={ref} value={value} placeholder={placeholder} {...props}>
       {missingCurrent && (
@@ -37,7 +37,7 @@ export const UnitSelect = forwardRef(function UnitSelect({ current, value, ...pr
       )}
       {units.map((u) => (
         <option key={u.id} value={u.id}>
-          {u.name} ({u.code})
+          {u.code} · {u.name}
         </option>
       ))}
     </Select>

@@ -2,31 +2,33 @@
 
 @theme {
   --font-sans: 'Google Sans Flex', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Manhyia Archives: the icon's deep blue with a teal accent. */
-  --color-brand-50: #eef4ff;
-  --color-brand-100: #dce7fd;
-  --color-brand-200: #bfd3fb;
-  --color-brand-300: #93b5f7;
-  --color-brand-400: #6090f1;
-  --color-brand-500: #3a6feb;
-  --color-brand-600: #2764e7;
-  --color-brand-700: #1f50c2;
-  --color-brand-800: #1d43a0;
-  --color-brand-900: #1c3a7f;
-  --color-brand-950: #14244f;
-  --color-accent-50: #ecfdf9;
-  --color-accent-100: #d0f9f0;
-  --color-accent-200: #a4f2e3;
-  --color-accent-300: #6ce9d4;
-  --color-accent-400: #43dcc2;
-  --color-accent-500: #22c4ab;
-  /* 600 and 700 are for teal text on light backgrounds (WCAG AA). */
-  --color-accent-600: #0d7a6b;
-  --color-accent-700: #0b5f54;
-  --color-ink: #1a2233;
-  --color-ink-soft: #525b6b;
-  --color-line: #e2e6ee;
-  --color-canvas: #f4f6fa;
+  /* MARMS: Asante green (actions, links), gold (highlights, references) and black (sidebar, text). */
+  --color-brand-50: #ecf8f1;
+  --color-brand-100: #d2eedf;
+  --color-brand-200: #a6dcc0;
+  --color-brand-300: #6fc39a;
+  --color-brand-400: #3fa574;
+  --color-brand-500: #1f8a5a;
+  --color-brand-600: #12744a;
+  --color-brand-700: #0e5e3d;
+  --color-brand-800: #0d4b32;
+  --color-brand-900: #0b3d2a;
+  --color-brand-950: #052317;
+  --color-accent-50: #fdf8e7;
+  --color-accent-100: #faefc4;
+  --color-accent-200: #f5df89;
+  --color-accent-300: #efc94b;
+  --color-accent-400: #e8b524;
+  --color-accent-500: #d4a017;
+  /* 600 and 700 are for gold text on light backgrounds (WCAG AA). */
+  --color-accent-600: #8a6408;
+  --color-accent-700: #6e4f07;
+  --color-night: #141210;
+  --color-night-soft: #24211c;
+  --color-ink: #17150f;
+  --color-ink-soft: #57534a;
+  --color-line: #e7e2d5;
+  --color-canvas: #faf7ef;
   --radius-card: 0.875rem;
   --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
 }

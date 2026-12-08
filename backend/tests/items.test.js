@@ -79,7 +79,7 @@ describe('registering and cataloguing', () => {
       .post(`/api/v1/items/${reg.body.data.id}/transition`)
       .send({ action: 'submit_for_approval' });
     expect(res.status).toBe(400);
-    expect(res.body.error.message).toMatch(/Complete the catalogue/);
+    expect(res.body.error.message).toMatch(/Complete the description first/);
   });
 
   it('does not let the Digitisation Officer catalogue, register or approve', async () => {

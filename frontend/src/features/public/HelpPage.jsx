@@ -29,8 +29,8 @@ export default function HelpPage() {
       <p className="label-eyebrow">Help</p>
       <h1 className="mt-1 text-3xl font-extrabold">Visiting, copies and questions</h1>
       <p className="mt-3 text-ink-soft">
-        Searching the catalogue is open to everyone. To book a visit, ask for a copy or send a question, create a free
-        account; you can then follow your requests and download copies from{' '}
+        Searching the finding aids is open to everyone. To book a visit, ask for a copy or send a question, create a
+        free account; you can then follow your requests and download copies from{' '}
         <Link to="/my" className="font-semibold text-brand-700 hover:underline">
           My requests
         </Link>
@@ -39,17 +39,17 @@ export default function HelpPage() {
       <div className="mt-8 space-y-4">
         <Card>
           <CardBody>
-            <h2 className="text-lg font-bold">Visiting the reading room</h2>
+            <h2 className="text-lg font-bold">Visiting the search room</h2>
             {inst.openingHours && <p className="mt-2 text-sm">Opening hours: {inst.openingHours}.</p>}
             {inst.address && <p className="mt-1 text-sm">Address: {inst.address}.</p>}
             <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-ink-soft">
-              <li>Find the items you want to see and choose “See it in the reading room”.</li>
+              <li>Find the records you want to see and choose “See it in the search room”.</li>
               <li>
                 Pick a day at least {inst.minNoticeDays} day{inst.minNoticeDays === 1 ? '' : 's'} ahead (up to{' '}
                 {inst.maxItemsPerVisit} items per visit) and say briefly what your research is about.
               </li>
               <li>Staff confirm the date and time by email, or explain why the visit is not possible.</li>
-              <li>On the day, bring an identity document. Items are handed to you at the desk and returned there.</li>
+              <li>On the day, bring an identity document. Records are handed to you at the desk and returned there.</li>
             </ol>
           </CardBody>
         </Card>
@@ -74,7 +74,7 @@ export default function HelpPage() {
               <div>
                 <dt className="font-semibold">Description only</dt>
                 <dd className="text-ink-soft">
-                  The description is online. To read the item, visit the reading room or ask for a copy.
+                  The description is online. To read the record, visit the search room or ask for a copy.
                 </dd>
               </div>
             </dl>
@@ -88,8 +88,8 @@ export default function HelpPage() {
           <CardBody>
             <h2 className="text-lg font-bold">User manual</h2>
             <p className="mt-2 text-sm text-ink-soft">
-              The full guide to the archives system: searching, requests, and how library staff catalogue, digitise and
-              publish items.
+              The full guide to the archives system: searching, requests, and how archive staff describe, digitise and
+              publish records.
             </p>
             <a
               href={MANUAL_URL}

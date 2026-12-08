@@ -213,7 +213,7 @@ function UserMenu() {
             className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-canvas"
             onClick={() => setOpen(false)}
           >
-            <Globe className="h-4 w-4" /> Public catalogue
+            <Globe className="h-4 w-4" /> Public finding aids
           </Link>
           <button
             type="button"
@@ -255,8 +255,8 @@ function GlobalSearch() {
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Find an item by title, reference or shelf…"
-        aria-label="Find an item"
+        placeholder="Find a record by title, reference or location…"
+        aria-label="Find a record"
         className="h-9 w-full rounded-lg border border-line bg-canvas pl-9 pr-3 text-sm focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600/25"
       />
     </form>
@@ -285,7 +285,7 @@ export function AdminLayout() {
       </a>
       <aside
         className={cn(
-          'sticky top-0 hidden h-screen shrink-0 flex-col bg-brand-900 transition-[width] lg:flex',
+          'sticky top-0 hidden h-screen shrink-0 flex-col bg-night transition-[width] lg:flex',
           sidebarCollapsed ? 'w-[72px]' : 'w-64',
         )}
       >
@@ -321,7 +321,7 @@ export function AdminLayout() {
       {mobileNavOpen && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <div className="absolute inset-0 bg-slate-900/40" onClick={() => setMobileNav(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-brand-900">
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-night">
             <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
               <Logo inverted />
               <button

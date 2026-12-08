@@ -1,5 +1,5 @@
 /**
- * Loading the library's units.
+ * Loading the archive's record groups (internally "units") and their classes.
  *
  * @author Kwasi Adabo Boakye
  */
@@ -23,3 +23,12 @@ export const useUnits = (includeRetired = false) =>
 export function useUnitsRequired() {
   return (useUnits().data?.data ?? []).length > 0;
 }
+
+/**
+ * Loads one record group with its classes, in reference order.
+ *
+ * @param {string} [id] The record group; nothing is loaded without one.
+ * @returns {import('@tanstack/react-query').UseQueryResult}
+ */
+export const useRecordGroup = (id) =>
+  useApi(['units', id], id ? `/units/${id}` : null, undefined, { enabled: Boolean(id), staleTime: 30_000 });

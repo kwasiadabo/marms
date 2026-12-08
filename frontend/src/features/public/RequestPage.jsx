@@ -67,8 +67,8 @@ function ItemPicker({ items, onChange, max, copiesOnly = false }) {
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={items.length ? 'Find another item to add' : 'Find an item to add'}
-            aria-label="Find an item to add"
+            placeholder={items.length ? 'Find another record to add' : 'Find a record to add'}
+            aria-label="Find a record to add"
           />
           {results.data && (
             <ul className="mt-1 divide-y divide-line rounded-lg border border-line">
@@ -90,7 +90,7 @@ function ItemPicker({ items, onChange, max, copiesOnly = false }) {
                     </button>
                   </li>
                 ))}
-              {results.data.length === 0 && <li className="px-3 py-2 text-sm text-ink-soft">No items found.</li>}
+              {results.data.length === 0 && <li className="px-3 py-2 text-sm text-ink-soft">No records found.</li>}
             </ul>
           )}
           {copiesOnly && (
@@ -208,7 +208,7 @@ export default function RequestPage() {
 
       {!canMake && (
         <Alert tone="info" className="mt-6" title="Staff accounts cannot make requests">
-          Requests are made by members of the public with their own library account.
+          Requests are made by searchers with their own archive account.
         </Alert>
       )}
 
@@ -224,7 +224,7 @@ export default function RequestPage() {
           <CardBody className="space-y-5">
             {type === 'visit' && inst.openingHours && (
               <Alert tone="brand">
-                The reading room is open {inst.openingHours}. Book at least {inst.minNoticeDays} day
+                The search room is open {inst.openingHours}. Book at least {inst.minNoticeDays} day
                 {inst.minNoticeDays === 1 ? '' : 's'} ahead so the items can be fetched; staff will confirm the time.
               </Alert>
             )}
@@ -232,9 +232,9 @@ export default function RequestPage() {
 
             {type !== 'enquiry' ? (
               <Field
-                label={type === 'visit' ? 'Items you want to see' : 'Items to copy'}
+                label={type === 'visit' ? 'Records you want to see' : 'Records to copy'}
                 required
-                help={type === 'visit' ? `Up to ${inst.maxItemsPerVisit} items per visit` : undefined}
+                help={type === 'visit' ? `Up to ${inst.maxItemsPerVisit} records per visit` : undefined}
                 error={errors.itemIds}
               >
                 <ItemPicker

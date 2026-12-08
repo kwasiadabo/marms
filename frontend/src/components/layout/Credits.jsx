@@ -8,7 +8,7 @@ import { cn } from '../ui/index.js';
 
 /** Release version. Keep in step with package.json (a unit test checks this). */
 export const APP_VERSION = '1.0.0';
-export const DEVELOPED_BY = 'Variable-x Solutions in collaboration with Globe Inform';
+export const DEVELOPED_BY = 'Variable-x Solutions';
 
 /**
  * Renders the version and credit line; stacked on two lines for narrow places, or in compact form (the collapsed

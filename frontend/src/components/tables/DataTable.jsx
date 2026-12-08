@@ -288,7 +288,7 @@ export function DataTable({
         {!loading &&
           !error &&
           data.length === 0 &&
-          (empty || <EmptyState title="Nothing to show" description="No items match the current filters." />)}
+          (empty || <EmptyState title="Nothing to show" description="No records match the current filters." />)}
       </div>
       {total > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-sm text-ink-soft">

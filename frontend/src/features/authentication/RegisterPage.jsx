@@ -76,8 +76,8 @@ export default function RegisterPage() {
   }
   return (
     <AuthShell
-      title="Create a library account"
-      subtitle="Free. Lets you book reading-room visits, request copies and ask questions."
+      title="Create an archive account"
+      subtitle="Free. Lets you book search-room visits, request copies and ask questions."
       footer={
         <>
           Already registered?{' '}

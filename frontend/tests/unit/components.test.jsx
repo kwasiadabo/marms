@@ -72,7 +72,7 @@ describe('ConfirmDialog', () => {
 describe('StatusBadge', () => {
   it('renders a readable status', () => {
     render(<StatusBadge status="awaiting_approval" />);
-    expect(screen.getByText('Awaiting approval')).toBeInTheDocument();
+    expect(screen.getByText('Awaiting review')).toBeInTheDocument();
   });
 });
 
@@ -81,7 +81,7 @@ describe('Credits', () => {
     expect(APP_VERSION).toBe(pkg.version);
     render(<Credits />);
     expect(
-      screen.getByText(`Version ${pkg.version} · Developed by Variable-x Solutions in collaboration with Globe Inform`),
+      screen.getByText(`Version ${pkg.version} · Developed by Variable-x Solutions`),
     ).toBeInTheDocument();
   });
 });

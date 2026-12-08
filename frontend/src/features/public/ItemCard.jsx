@@ -12,16 +12,20 @@ import { Badge } from '../../components/ui/index.js';
 import { ITEM_TYPES, itemDates } from '../items/labels.js';
 
 const TYPE_ICONS = {
-  book: BookOpen,
-  pamphlet: FileText,
-  manuscript: ScrollText,
-  letter: Mail,
+  file: FileText,
+  volume: BookOpen,
+  court_docket: ScrollText,
+  record_book: BookOpen,
+  minute_book: BookOpen,
+  correspondence: Mail,
+  stool_history: ScrollText,
+  account_book: BookOpen,
+  report: FileText,
+  map_plan: Map,
   photograph: Image,
-  map: Map,
+  publication: Newspaper,
   newspaper: Newspaper,
-  periodical: Newspaper,
-  poster: Image,
-  audio_visual: Film,
+  recording: Film,
   other: FileText,
 };
 

@@ -103,7 +103,6 @@ const STATUS_TONE = {
   cataloguing: 'blue',
   digitisation: 'violet',
   declined: 'red',
-  description_only: 'blue',
   success: 'green',
   failure: 'red',
   denied: 'red',
@@ -118,6 +117,11 @@ const STATUS_TONE = {
 
 // Statuses whose label is not simply their code in words.
 const STATUS_LABEL = {
+  // Record stages, in the archive's words.
+  registered: 'Received',
+  cataloguing: 'Being described',
+  awaiting_approval: 'Awaiting review',
+  published: 'Available',
   proposed: 'Awaiting approval',
   digitisation: 'Digitisation',
   not_applicable: 'Not applicable',
@@ -164,12 +168,9 @@ export function StatusBadge({ status, label, className }) {
 
 const ACCESS_TONE = {
   open: 'green',
-  description_only: 'blue',
   staff_only: 'neutral',
   restricted: 'amber',
-  embargoed: 'violet',
-  confidential: 'red',
-  closed: 'red',
+  closed: 'violet',
 };
 
 /**
@@ -181,6 +182,6 @@ const ACCESS_TONE = {
  */
 export function AccessBadge({ level }) {
   if (!level) return null;
-  const labels = { open: 'Open', description_only: 'Description only', staff_only: 'Staff only' };
+  const labels = { open: 'Open', closed: 'Closed', restricted: 'Restricted', staff_only: 'Staff only' };
   return <Badge tone={ACCESS_TONE[level]}>{labels[level] || humanize(level)}</Badge>;
 }

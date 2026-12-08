@@ -287,9 +287,9 @@ export async function listItems(query) {
 async function assertShelfUsable(shelfId, transaction) {
   if (!shelfId) return;
   const shelf = await models.Shelf.findByPk(shelfId, { transaction });
-  if (!shelf) throw validationError([{ path: 'shelfId', message: 'Choose a shelf from the list' }]);
+  if (!shelf) throw validationError([{ path: 'shelfId', message: 'Choose a location from the list' }]);
   if (!shelf.active)
-    throw validationError([{ path: 'shelfId', message: `${shelf.name} has been retired. Choose another shelf.` }]);
+    throw validationError([{ path: 'shelfId', message: `${shelf.name} has been retired. Choose another location.` }]);
 }
 
 /**
@@ -390,11 +390,11 @@ export async function updateItem(id, { version, ...changes }, user) {
     if (!canEdit(item, user))
       throw forbidden(
         item.status === 'withdrawn'
-          ? 'Reopen this item before changing it'
-          : 'You cannot change this item at its current stage',
+          ? 'Reopen this record before changing it'
+          : 'You cannot change this record at its current stage',
       );
     if (item.version !== version)
-      throw conflict('Someone else has saved this item since you opened it. Reload it to see their changes.');
+      throw conflict('Someone else has saved this record since you opened it. Reload it to see their changes.');
     if (changes.shelfId !== undefined && changes.shelfId !== item.shelfId) await assertShelfUsable(changes.shelfId, t);
     if (changes.unitId !== undefined && changes.unitId !== item.unitId)
       await assertUnitUsable(changes.unitId, { required: true, transaction: t });
@@ -486,14 +486,14 @@ export async function transitionItem(id, { action, note }, user) {
     itemWorkflow.assert(
       it.status,
       action,
-      `This item cannot be ${actionLabel(action)} while it is ${statusLabel(it.status)}`,
+      `This record cannot be ${actionLabel(action)} while it is ${statusLabel(it.status)}`,
     );
     if (def.noteRequired && (!note || note.length < 3)) throw badRequest('Please give a reason');
     if (def.batchLocked) {
       const entry = await openEntryFor(it.id, { transaction: t });
       if (entry)
         throw conflict(
-          `This item is in digitisation batch ${entry.batch.batchNumber}. It moves on when the batch is completed.`,
+          `This record is in digitisation batch ${entry.batch.batchNumber}. It moves on when the batch is completed.`,
         );
     }
     const files = await models.ItemFile.findAll({ where: { itemId: it.id, deletedAt: null }, transaction: t });
@@ -501,7 +501,7 @@ export async function transitionItem(id, { action, note }, user) {
 
     if (action === 'submit_for_approval' || action === 'approve') {
       if (missing.length)
-        throw badRequest(`Complete the catalogue first: ${missing.map((m) => m.label).join(', ')}`, { missing });
+        throw badRequest(`Complete the description first: ${missing.map((m) => m.label).join(', ')}`, { missing });
       assertFilesSettled(files, action === 'approve');
     }
     if (action === 'finish_digitisation') {
@@ -509,7 +509,7 @@ export async function transitionItem(id, { action, note }, user) {
       assertFilesSettled(files, false);
     }
     if (action === 'approve' && (await getSetting('workflow.separateApprover')) && it.submittedById === user.id)
-      throw forbidden('Another person must approve an item you sent for approval');
+      throw forbidden('Another person must approve a record you sent for approval');
 
     const fromStatus = it.status;
     const toStatus = itemWorkflow.next(fromStatus, action, { missing });
@@ -527,7 +527,7 @@ export async function transitionItem(id, { action, note }, user) {
 
     const eventNote =
       action === 'finish_digitisation' && toStatus === 'cataloguing'
-        ? `Catalogue incomplete (${missing.map((m) => m.label).join(', ')}), so the item went back to cataloguing.`
+        ? `Catalogue incomplete (${missing.map((m) => m.label).join(', ')}), so the record went back to cataloguing.`
         : note;
     await recordEvent(it, action, { fromStatus, toStatus, note: eventNote }, t, user.id);
     await audit(
@@ -567,7 +567,7 @@ async function notifyFor(action, item, { toStatus }, user, transaction) {
         ...base,
         eventType: 'item.sent_to_digitisation',
         title: `To scan: ${name}`,
-        body: 'An item has been sent for digitisation.',
+        body: 'A record has been sent for digitisation.',
       },
       opts,
     );
@@ -578,7 +578,7 @@ async function notifyFor(action, item, { toStatus }, user, transaction) {
         ...base,
         eventType: 'item.awaiting_approval',
         title: `Awaiting approval: ${name}`,
-        body: 'An item is ready for approval.',
+        body: 'A record is ready for approval.',
       },
       opts,
     );
@@ -591,8 +591,8 @@ async function notifyFor(action, item, { toStatus }, user, transaction) {
         title: `Scanned: ${name}`,
         body:
           toStatus === 'cataloguing'
-            ? 'Digitisation is finished. The catalogue is incomplete, so the item is back with you.'
-            : 'Digitisation is finished and the item has gone for approval.',
+            ? 'Digitisation is finished. The description is incomplete, so the record is back with you.'
+            : 'Digitisation is finished and the record has gone for approval.',
       },
       { transaction },
     );
@@ -609,7 +609,7 @@ async function notifyFor(action, item, { toStatus }, user, transaction) {
         ...base,
         eventType: 'item.approved',
         title: `Published: ${name}`,
-        body: 'The item is now on the public portal.',
+        body: 'The record is now on the public portal.',
       },
       { transaction },
     );

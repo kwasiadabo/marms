@@ -10,7 +10,7 @@ import { uuid, optionalText } from '../../validators/common.js';
 import { paginationSchema } from '../../utils/pagination.js';
 import { REQUEST_TYPES, REQUEST_STATUSES } from '../../database/models/library.js';
 
-const itemIds = z.array(uuid).min(1, 'Choose at least one item').max(20);
+const itemIds = z.array(uuid).min(1, 'Choose at least one record').max(20);
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
 
 export const createRequestSchema = z.discriminatedUnion('type', [

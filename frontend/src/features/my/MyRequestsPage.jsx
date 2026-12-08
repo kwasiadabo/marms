@@ -29,7 +29,7 @@ export default function MyRequestsPage() {
       <p className="label-eyebrow">My account</p>
       <h1 className="mt-1 text-3xl font-extrabold">Welcome, {user.fullName.split(' ')[0]}</h1>
       <div className="mt-6 flex flex-wrap gap-2">
-        <Button to="/search">Find items</Button>
+        <Button to="/search">Find records</Button>
         <Button variant="secondary" to="/request?type=enquiry">
           Ask a question
         </Button>
@@ -44,7 +44,7 @@ export default function MyRequestsPage() {
         <EmptyState
           icon={Inbox}
           title="No requests yet"
-          description="Open an item to book a visit or ask for a copy, or send us a question."
+          description="Open a record to book a visit or ask for a copy, or send us a question."
         />
       )}
       <ul className="mt-4 space-y-3">
@@ -60,7 +60,7 @@ export default function MyRequestsPage() {
                   {r.subject
                     ? `: ${r.subject}`
                     : r.itemCount
-                      ? ` (${r.itemCount} item${r.itemCount === 1 ? '' : 's'})`
+                      ? ` (${r.itemCount} record${r.itemCount === 1 ? '' : 's'})`
                       : ''}
                 </p>
                 <p className="text-xs text-ink-soft">
