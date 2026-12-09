@@ -168,10 +168,21 @@ table.table-stacked td[data-label] > * {
 .auth-panel :is(input, select, textarea)[aria-invalid='true'] {
   border-color: #fca5a5;
 }
-.auth-panel [role='alert'] {
+/* Field errors (short lines under a field) and message boxes (the sign-in error, the idle sign-out notice). */
+.auth-panel p[role='alert'] {
   color: #fecaca;
 }
-.auth-panel .auth-icon-input input {
+.auth-panel div:is([role='alert'], [role='status']) {
+  background: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.2);
+  color: #fff;
+}
+.auth-panel div[role='alert'] {
+  background: rgb(220 38 38 / 0.22);
+  border-color: rgb(252 165 165 / 0.55);
+}
+/* Room for the icon at the start of the sign-in fields; as specific as the underline rule above, and later. */
+.auth-panel .auth-icon-input :is(input:not([type='checkbox']):not([type='radio'])) {
   padding-left: 1.75rem;
 }
 .auth-panel a {
