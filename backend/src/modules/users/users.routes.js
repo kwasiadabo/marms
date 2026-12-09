@@ -3,12 +3,14 @@
  *
  * - GET /directory lists active staff for pickers; GET / searches users; GET /:id shows one with roles and recent
  *   sign-ins.
- * - POST / creates a user and emails an activation link; administrators never set or see passwords. PATCH /:id
- *   updates details and roles; changes to sensitive roles are flagged in the audit trail.
+ * - POST / creates an active user with a random temporary password, returned once in the response (never stored
+ *   readably, never emailed); the person must change it at first sign-in. PATCH /:id updates details and roles;
+ *   changes to sensitive roles are flagged in the audit trail.
  * - POST /:id/activate, POST /:id/suspend and POST /:id/deactivate change the account status; administrators cannot
  *   change their own.
- * - POST /:id/revoke-sessions signs the user out everywhere; POST /:id/resend-invitation re-sends the activation
- *   link; POST /:id/unlock clears a sign-in lockout.
+ * - POST /:id/reset-password issues a new temporary password (also unlocking the account and signing it out
+ *   everywhere); POST /:id/revoke-sessions signs the user out everywhere; POST /:id/resend-invitation re-sends the
+ *   activation link of an emailed invitation not yet accepted; POST /:id/unlock clears a sign-in lockout.
  *
  * @author Kwasi Adabo Boakye
  */
@@ -23,7 +25,7 @@ import { idParams, email, uuid } from '../../validators/common.js';
 import { paginationSchema, pageParams, orderBy, paged } from '../../utils/pagination.js';
 import { notFound, conflict, badRequest, forbidden } from '../../utils/errors.js';
 import { audit, diff } from '../../services/audit.service.js';
-import { revokeAllSessions, sendActivation } from '../auth/auth.service.js';
+import { revokeAllSessions, sendActivation, hashPassword, generateTemporaryPassword } from '../auth/auth.service.js';
 import { USER_STATUSES } from '../../database/models/identity.js';
 import { accountWorkflow } from '../../workflows/account.workflow.js';
 
@@ -96,7 +98,6 @@ const userBody = z.object({
     .or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
     .nullable(),
   roleIds: z.array(uuid).max(20).default([]),
-  sendInvitation: z.boolean().default(true),
 });
 
 /**
@@ -107,7 +108,7 @@ const userBody = z.object({
  *     summary: List users (users.manage)
  *     parameters: [{ in: query, name: q, schema: { type: string } }, { in: query, name: status, schema: { type: string } }, { in: query, name: roleId, schema: { type: string } }, { in: query, name: page, schema: { type: integer } }]
  *     responses: { 200: { description: Paged users } }
- *   post: { tags: [Users], summary: Create a user and send an activation email, responses: { 201: { description: Created } } }
+ *   post: { tags: [Users], summary: Create an active user with a temporary password (returned once), responses: { 201: { description: Created } } }
  */
 router.get(
   '/',
@@ -139,11 +140,16 @@ router.get(
 );
 
 router.post('/', validate({ body: userBody }), async (req, res) => {
-  const { roleIds, sendInvitation, ...data } = req.body;
+  const { roleIds, ...data } = req.body;
   if (await models.User.findOne({ where: { email: data.email } }))
     throw conflict('A user with this email already exists');
+  const temporaryPassword = generateTemporaryPassword();
+  const passwordHash = await hashPassword(temporaryPassword);
   const user = await sequelize.transaction(async (t) => {
-    const u = await models.User.create({ ...data, status: 'pending' }, { transaction: t });
+    const u = await models.User.create(
+      { ...data, status: 'active', emailVerifiedAt: new Date(), passwordHash, mustChangePassword: true },
+      { transaction: t },
+    );
     for (const roleId of roleIds)
       await models.UserRole.create({ userId: u.id, roleId, assignedById: req.user.id }, { transaction: t });
     await audit(
@@ -152,8 +158,8 @@ router.post('/', validate({ body: userBody }), async (req, res) => {
     );
     return u;
   });
-  if (sendInvitation) await sendActivation(user);
-  res.status(201).json({ data: await models.User.findByPk(user.id, { include: userInclude }) });
+  // Shown to the administrator once, to pass on in person; only its hash is kept.
+  res.status(201).json({ data: await models.User.findByPk(user.id, { include: userInclude }), temporaryPassword });
 });
 
 router.get('/:id', validate({ params: idParams }), async (req, res) => {
@@ -180,7 +186,7 @@ router.get('/:id', validate({ params: idParams }), async (req, res) => {
 
 router.patch(
   '/:id',
-  validate({ params: idParams, body: userBody.partial().omit({ sendInvitation: true, email: true }) }),
+  validate({ params: idParams, body: userBody.partial().omit({ email: true }) }),
   async (req, res) => {
     const { roleIds, ...data } = req.body;
     const user = await models.User.findByPk(req.params.id, { include: userInclude });
@@ -226,8 +232,8 @@ router.patch(
 /**
  * Creates a route handler that sets a user's account status.
  *
- * Administrators cannot change their own status, and the account workflow decides which changes are possible: an
- * invited account that has not been accepted cannot be activated by an administrator (resend the invitation instead),
+ * Administrators cannot change their own status, and the account workflow decides which changes are possible: a
+ * pending account is not activated this way (reset its password instead, which activates it),
  * only an active account can be suspended, and a deactivated one can only be reactivated. The lockout is cleared,
  * the deactivation time and reason are recorded (and cleared on reactivation), and every session is revoked when the
  * account becomes anything other than active. The change is audited with the reason.
@@ -238,7 +244,7 @@ router.patch(
 const WHY_NOT = {
   activate: (s) =>
     s === 'pending'
-      ? 'This person has not accepted the invitation yet. Resend the invitation instead.'
+      ? 'This account has not been activated yet. Use Reset password to give it a temporary password.'
       : 'This account is already active.',
   suspend: (s) => `Only an active account can be suspended; this one is ${s}.`,
   deactivate: () => 'This account is already deactivated.',
@@ -281,6 +287,44 @@ router.post('/:id/activate', validate({ params: idParams, body: reasonBody }), s
 router.post('/:id/suspend', validate({ params: idParams, body: reasonBody }), statusChange('suspend'));
 // Deactivation keeps the row so historical audit and workflow references stay attributable.
 router.post('/:id/deactivate', validate({ params: idParams, body: reasonBody }), statusChange('deactivate'));
+
+/**
+ * Issues a new temporary password for a pending or active account, returned once in the response. The person must
+ * change it at their next sign-in; the lockout is cleared, a pending account becomes active, every session is
+ * signed out and the reset is audited as a sensitive event. Not for one's own account (use My account instead), and
+ * a suspended or deactivated account must be reactivated first.
+ */
+router.post('/:id/reset-password', validate({ params: idParams }), async (req, res) => {
+  const user = await models.User.findByPk(req.params.id);
+  if (!user) throw notFound('User');
+  if (user.id === req.user.id) throw forbidden('Change your own password from My account');
+  accountWorkflow.assert(
+    user.status,
+    'reset_password',
+    `This account is ${user.status}. Reactivate it before resetting the password.`,
+  );
+  const temporaryPassword = generateTemporaryPassword();
+  const passwordHash = await hashPassword(temporaryPassword);
+  await sequelize.transaction(async (t) => {
+    await user.update(
+      {
+        passwordHash,
+        mustChangePassword: true,
+        status: accountWorkflow.next(user.status, 'reset_password'),
+        emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
+        failedLoginCount: 0,
+        lockedUntil: null,
+      },
+      { transaction: t },
+    );
+    await revokeAllSessions(user.id, 'admin_reset', t);
+    await audit(
+      { action: 'user.password_reset', resourceType: 'User', resourceId: user.id, sensitive: true },
+      { transaction: t },
+    );
+  });
+  res.json({ data: { id: user.id, status: user.status }, temporaryPassword });
+});
 
 router.post('/:id/revoke-sessions', validate({ params: idParams }), async (req, res) => {
   await sequelize.transaction(async (t) => {

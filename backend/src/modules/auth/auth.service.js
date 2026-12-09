@@ -44,6 +44,22 @@ import {
 export const hashPassword = (pw) =>
   argon2.hash(pw, { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 });
 
+// No 0/O, 1/l/I: the password is read off a screen and typed or dictated.
+const TEMP_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+
+/**
+ * Generates a random temporary password an administrator can pass on, such as `Kp7w-x3Rd-mQ9a`: three groups of
+ * four unambiguous characters (about 70 bits), always with a letter and a digit, so it meets the password rule.
+ *
+ * @returns {string}
+ */
+export function generateTemporaryPassword() {
+  for (;;) {
+    const chars = Array.from({ length: 12 }, () => TEMP_ALPHABET[crypto.randomInt(TEMP_ALPHABET.length)]).join('');
+    if (/[A-Za-z]/.test(chars) && /\d/.test(chars)) return chars.match(/.{4}/g).join('-');
+  }
+}
+
 /**
  * Checks a password against a stored hash. Accounts without a password (for example not yet activated) never match.
  *

@@ -137,3 +137,47 @@ table.table-stacked td[data-label] > * {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Sign-in, registration and password pages: fields on the dark panel are underlined, as in the sign-in design.
+   Unlayered, so these win over the components' utility classes. */
+.auth-panel label {
+  color: rgb(255 255 255 / 0.8);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.auth-panel :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+  background: transparent;
+  border-width: 0 0 1px;
+  border-color: rgb(255 255 255 / 0.4);
+  border-radius: 0;
+  box-shadow: none;
+  color: #fff;
+  padding-left: 0;
+  padding-right: 0;
+}
+.auth-panel select option {
+  color: var(--color-ink);
+}
+.auth-panel :is(input, select, textarea):focus {
+  border-color: var(--color-accent-300);
+  outline: none;
+  box-shadow: 0 1px 0 0 var(--color-accent-300);
+}
+.auth-panel :is(input, select, textarea)[aria-invalid='true'] {
+  border-color: #fca5a5;
+}
+.auth-panel [role='alert'] {
+  color: #fecaca;
+}
+.auth-panel .auth-icon-input input {
+  padding-left: 1.75rem;
+}
+.auth-panel a {
+  color: var(--color-accent-300);
+}
+.auth-panel input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  transition: background-color 9999s;
+}

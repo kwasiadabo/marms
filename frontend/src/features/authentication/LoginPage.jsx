@@ -8,12 +8,25 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useState } from 'react';
+import { forwardRef, useState } from 'react';
+import { Mail, Lock } from 'lucide-react';
 import { api, errorMessage } from '../../lib/api.js';
 import { useAuth, isStaff } from '../../store/auth.js';
 import { useInstitution } from '../../store/institution.js';
 import { Button, Field, Input, Alert } from '../../components/ui/index.js';
 import { AuthShell } from './AuthShell.jsx';
+
+/**
+ * A field input with a small icon at its start, as on the sign-in design. Field passes its id and error state through.
+ */
+const IconInput = forwardRef(function IconInput({ icon: Icon, ...props }, ref) {
+  return (
+    <div className="auth-icon-input relative">
+      <Icon className="pointer-events-none absolute top-1/2 left-0 size-4 -translate-y-1/2 text-white/60" aria-hidden />
+      <Input ref={ref} {...props} />
+    </div>
+  );
+});
 
 const schema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -21,7 +34,8 @@ const schema = z.object({
 });
 
 /**
- * Renders the sign-in form with links to registration and password reset.
+ * Renders the sign-in form with links to registration and the public catalogue. Forgotten passwords are reset by an
+ * administrator, who issues a temporary password.
  *
  * @returns {JSX.Element}
  */
@@ -63,22 +77,22 @@ export default function LoginPage() {
   };
   return (
     <AuthShell
-      title="Sign in"
+      title="Sign in to MARMS"
       subtitle="Archive staff and registered searchers"
       footer={
         <>
           New to the archive?{' '}
-          <Link to="/register" className="font-semibold text-brand-700 hover:underline">
+          <Link to="/register" className="font-semibold hover:underline">
             Create an account
-          </Link>{' '}
-          ·{' '}
-          <Link to="/" className="font-semibold text-brand-700 hover:underline">
+          </Link>
+          <br />
+          <Link to="/" className="font-semibold hover:underline">
             Browse the finding aids
           </Link>
         </>
       }
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
         {!error && params.get('reason') === 'idle' && (
           <Alert tone="info">
             You were signed out after {idleMinutes} minutes without activity. Sign in again to continue.
@@ -86,22 +100,19 @@ export default function LoginPage() {
         )}
         {error && <Alert tone="danger">{error}</Alert>}
         <Field label="Email" error={errors.email?.message}>
-          <Input type="email" autoComplete="username" autoFocus {...register('email')} />
+          <IconInput icon={Mail} type="email" autoComplete="username" autoFocus {...register('email')} />
         </Field>
-        <Field
-          label="Password"
-          error={errors.password?.message}
-          hint={
-            <Link to="/forgot-password" className="text-brand-700 hover:underline">
-              Forgot password?
-            </Link>
-          }
+        <Field label="Password" error={errors.password?.message}>
+          <IconInput icon={Lock} type="password" autoComplete="current-password" {...register('password')} />
+        </Field>
+        <Button
+          type="submit"
+          className="h-11 w-full !bg-accent-400 font-semibold tracking-wide !text-night uppercase hover:!bg-accent-300"
+          loading={isSubmitting}
         >
-          <Input type="password" autoComplete="current-password" {...register('password')} />
-        </Field>
-        <Button type="submit" className="w-full" loading={isSubmitting}>
           Sign in
         </Button>
+        <p className="text-center text-sm text-white/70">Forgotten your password? Ask an administrator to reset it.</p>
       </form>
     </AuthShell>
   );

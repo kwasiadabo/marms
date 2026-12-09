@@ -31,13 +31,14 @@ export const USERS = {
  * as the real frontend does.
  *
  * @param {string} who Key of `USERS` (for example "chief") or an email address.
+ * @param {string} [password=PASSWORD] The password to sign in with (the seeded accounts share one).
  * @returns {Promise<{ agent: object, user: object, csrf: string, get: Function, post: Function, patch: Function,
  *   put: Function, delete: Function }>}
  * @throws {Error} When sign-in fails.
  */
-export async function loginAs(who) {
+export async function loginAs(who, password = PASSWORD) {
   const agent = request.agent(app);
-  const res = await agent.post('/api/v1/auth/login').send({ email: USERS[who] || who, password: PASSWORD });
+  const res = await agent.post('/api/v1/auth/login').send({ email: USERS[who] || who, password });
   if (res.status !== 200) throw new Error(`Login failed for ${who}: ${res.status} ${JSON.stringify(res.body)}`);
   const csrf = res.headers['set-cookie']
     .find((c) => c.startsWith('marms_csrf='))

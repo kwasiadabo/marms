@@ -21,6 +21,9 @@ export function RequireAuth({ children }) {
   const user = useAuth((s) => s.user);
   const location = useLocation();
   if (!user) return <Navigate to={signInPath(location)} replace />;
+  // Someone signing in with a temporary password chooses their own before anything else.
+  if (user.mustChangePassword && !['/account', '/staff/account'].includes(location.pathname))
+    return <Navigate to={`${isStaff(user) ? '/staff/account' : '/account'}?tab=security&required=1`} replace />;
   return children;
 }
 

@@ -15,6 +15,7 @@ import { PageHeader } from '../../components/layout/PageHeader.jsx';
 import { DataTable } from '../../components/tables/DataTable.jsx';
 import { SearchInput, FilterSelect } from '../../components/search/SearchInput.jsx';
 import { Button, StatusBadge, Dialog, Field, Input, Select, Checkbox, Badge } from '../../components/ui/index.js';
+import { TemporaryPasswordDialog } from './TemporaryPasswordDialog.jsx';
 import { relative, humanize } from '../../utils/format.js';
 
 /**
@@ -53,7 +54,8 @@ export function RoleChecklist({ roles, value, onChange }) {
 
 /**
  * Lists accounts with their roles, type, status and last sign-in, filterable by status and role.
- * Administrators can create an account (the person receives an activation email and sets their own password). Deactivated users keep their history so past actions stay attributed.
+ * Administrators can create an account: MARMS shows a temporary password once, which the person must change at first
+ * sign-in. Deactivated users keep their history so past actions stay attributed.
  *
  * @returns {JSX.Element}
  */
@@ -61,12 +63,12 @@ export default function UsersPage() {
   const navigate = useNavigate();
   const [p, set] = useQueryParams({ pageSize: 25, sort: 'fullName', order: 'asc' });
   const [open, setOpen] = useState(false);
+  const [issued, setIssued] = useState(null);
   const [f, setF] = useState({
     email: '',
     fullName: '',
     userType: 'staff',
     roleIds: [],
-    sendInvitation: true,
   });
   const { data, isLoading, error, refetch } = useApi('users', '/users', {
     page: p.page,
@@ -79,9 +81,13 @@ export default function UsersPage() {
   });
   const roles = useQuery({ queryKey: ['roles'], queryFn: () => api.get('/roles').then((r) => r.data.data) });
   const create = useApiMutation((b) => post('/users', b), {
-    success: 'Account created; activation email sent',
+    success: 'Account created',
     invalidate: ['users'],
-    onSuccess: (r) => navigate(`/staff/users/${r.data.id}`),
+    onSuccess: (r) => {
+      setOpen(false);
+      setF({ email: '', fullName: '', userType: 'staff', roleIds: [] });
+      setIssued({ id: r.data.id, fullName: r.data.fullName, email: r.data.email, password: r.temporaryPassword });
+    },
   });
   const columns = useMemo(
     () => [
@@ -199,14 +205,20 @@ export default function UsersPage() {
             <p className="mb-2 text-[13px] font-semibold">Roles</p>
             <RoleChecklist roles={roles.data || []} value={f.roleIds} onChange={(roleIds) => setF({ ...f, roleIds })} />
           </div>
-          <Checkbox
-            className="sm:col-span-2"
-            label="Send activation email"
-            checked={f.sendInvitation}
-            onChange={(e) => setF({ ...f, sendInvitation: e.target.checked })}
-          />
+          <p className="text-[13px] text-ink-soft sm:col-span-2">
+            MARMS creates a temporary password and shows it to you once. The person must change it when they first sign
+            in.
+          </p>
         </div>
       </Dialog>
+      <TemporaryPasswordDialog
+        value={issued}
+        onClose={() => {
+          const id = issued.id;
+          setIssued(null);
+          navigate(`/staff/users/${id}`);
+        }}
+      />
     </div>
   );
 }

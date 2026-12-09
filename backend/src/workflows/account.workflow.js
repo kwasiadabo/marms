@@ -5,8 +5,10 @@
  *      │          │          │
  *      └──────────┴──────────┴─▶ deactivated ─▶ active (reactivated)
  *
- * A pending account becomes active only when its owner accepts the invitation (setting a password) or verifies
- * their email address; an administrator cannot activate it for them, but can resend the invitation. Being locked out
+ * Accounts created by an administrator start active, with a temporary password the person must change at first
+ * sign-in. A pending account (an emailed invitation not yet accepted, or a self-registered searcher who has not
+ * verified their email) becomes active when its owner accepts or verifies, or when an administrator resets its
+ * password; "activate" itself only brings back suspended or deactivated accounts. Being locked out
  * after failed sign-ins, having to change the password and the account's expiry date are separate conditions on top
  * of the status, checked by `inactiveReason` and the sign-in code.
  *
@@ -25,6 +27,8 @@ export const accountWorkflow = defineMachine({
     activate: { from: ['suspended', 'deactivated'], to: 'active' },
     suspend: { from: ['active'], to: 'suspended' },
     deactivate: { from: ['pending', 'active', 'suspended'], to: 'deactivated' },
+    // An administrator issues a temporary password; the person must change it at their next sign-in.
+    reset_password: { from: ['pending', 'active'], to: 'active' },
     // The command-line administrator reset: the way back in when no administrator can sign in.
     emergency_reset: { from: USER_STATUSES, to: 'active', system: true },
   },

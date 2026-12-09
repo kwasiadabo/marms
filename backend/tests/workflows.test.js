@@ -189,9 +189,9 @@ describe('the request workflow', () => {
 
 describe('the account workflow', () => {
   it('only lets the owner activate an invited account, and suspends only active ones', () => {
-    expect(accountWorkflow.actions('pending')).toEqual(['deactivate']);
+    expect(accountWorkflow.actions('pending')).toEqual(['deactivate', 'reset_password']);
     expect(accountWorkflow.can('pending', 'accept_invitation')).toBe(true);
-    expect(accountWorkflow.actions('active')).toEqual(['suspend', 'deactivate']);
+    expect(accountWorkflow.actions('active')).toEqual(['suspend', 'deactivate', 'reset_password']);
     expect(accountWorkflow.actions('deactivated')).toEqual(['activate']);
   });
 

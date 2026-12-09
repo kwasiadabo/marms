@@ -154,7 +154,7 @@ describe('authentication', () => {
     const admin = await loginAs('admin');
     const created = await admin
       .post('/api/v1/users')
-      .send({ email: 'temp.staff@marms.local', fullName: 'Temp Staff', roleIds: [], sendInvitation: false });
+      .send({ email: 'temp.staff@marms.local', fullName: 'Temp Staff', roleIds: [] });
     expect(created.status).toBe(201);
     const { hashPassword } = await import('../src/modules/auth/auth.service.js');
     await models.User.update(
@@ -178,7 +178,7 @@ describe('forced password change', () => {
     const admin = await loginAs('admin');
     const created = await admin
       .post('/api/v1/users')
-      .send({ email: 'must.change@marms.local', fullName: 'Must Change', roleIds: [], sendInvitation: false });
+      .send({ email: 'must.change@marms.local', fullName: 'Must Change', roleIds: [] });
     const { hashPassword } = await import('../src/modules/auth/auth.service.js');
     await models.User.update(
       { status: 'active', mustChangePassword: true, passwordHash: await hashPassword(PASSWORD) },
@@ -233,21 +233,21 @@ describe('audit trail', () => {
 describe('account status changes', () => {
   it('follows the account workflow and clears the deactivation record on reactivation', async () => {
     const admin = await loginAs('admin');
-    const invited = await admin.post('/api/v1/users').send({
-      email: `${uniq('invited').toLowerCase()}@marms.local`,
-      fullName: 'Invited Person',
+    const created = await admin.post('/api/v1/users').send({
+      email: `${uniq('staff').toLowerCase()}@marms.local`,
+      fullName: 'New Person',
       roleIds: [],
-      sendInvitation: false,
     });
-    expect(invited.status).toBe(201);
-    const id = invited.body.data.id;
+    expect(created.status).toBe(201);
+    const id = created.body.data.id;
 
-    // An invitation not yet accepted cannot be activated by an administrator, or suspended.
+    // A pending account (an emailed invitation not yet accepted) cannot be activated or suspended directly.
+    await models.User.update({ status: 'pending' }, { where: { id } });
     let detail = await admin.get(`/api/v1/users/${id}`);
-    expect(detail.body.data.availableActions).toEqual(['deactivate']);
+    expect(detail.body.data.availableActions).toEqual(['deactivate', 'reset_password']);
     const activate = await admin.post(`/api/v1/users/${id}/activate`).send({});
     expect(activate.status).toBe(409);
-    expect(activate.body.error.message).toMatch(/Resend the invitation/);
+    expect(activate.body.error.message).toMatch(/Reset password/);
     expect((await admin.post(`/api/v1/users/${id}/suspend`).send({})).status).toBe(409);
 
     // Deactivated, then reactivated: the old deactivation date and reason are cleared.
@@ -257,8 +257,58 @@ describe('account status changes', () => {
     const row = await models.User.findByPk(id);
     expect(row).toMatchObject({ status: 'active', deactivatedAt: null, deactivationReason: null });
     detail = await admin.get(`/api/v1/users/${id}`);
-    expect(detail.body.data.availableActions).toEqual(['suspend', 'deactivate']);
+    expect(detail.body.data.availableActions).toEqual(['suspend', 'deactivate', 'reset_password']);
     // Nobody is offered changes to their own account.
     expect((await admin.get(`/api/v1/users/${admin.user.id}`)).body.data.availableActions).toEqual([]);
+  });
+});
+
+describe('temporary passwords', () => {
+  it('creates an active account with a one-time temporary password that must be changed', async () => {
+    const admin = await loginAs('admin');
+    const email = `${uniq('temp').toLowerCase()}@marms.local`;
+    const created = await admin.post('/api/v1/users').send({ email, fullName: 'Temp Password', roleIds: [] });
+    expect(created.status).toBe(201);
+    const temp = created.body.temporaryPassword;
+    expect(temp).toMatch(/^[A-Za-z2-9]{4}-[A-Za-z2-9]{4}-[A-Za-z2-9]{4}$/);
+    expect(created.body.data.status).toBe('active');
+    expect(created.body.data.passwordHash).toBeUndefined();
+    // The detail page never shows it again.
+    expect(JSON.stringify((await admin.get(`/api/v1/users/${created.body.data.id}`)).body)).not.toContain(temp);
+
+    const u = await loginAs(email, temp);
+    expect(u.user.mustChangePassword).toBe(true);
+    expect((await u.get('/api/v1/notifications')).body.error.code).toBe('PASSWORD_CHANGE_REQUIRED');
+    expect(
+      (await u.post('/api/v1/auth/change-password').send({ currentPassword: temp, newPassword: 'MyOwnSecret2026' }))
+        .status,
+    ).toBe(200);
+    expect((await u.get('/api/v1/notifications')).status).toBe(200);
+  });
+
+  it('lets an administrator reset a password, which unlocks the account and signs it out', async () => {
+    const admin = await loginAs('admin');
+    const email = `${uniq('reset').toLowerCase()}@marms.local`;
+    const created = await admin.post('/api/v1/users').send({ email, fullName: 'Reset Me', roleIds: [] });
+    const id = created.body.data.id;
+    const before = await loginAs(email, created.body.temporaryPassword);
+    await models.User.update({ lockedUntil: new Date(Date.now() + 600_000) }, { where: { id } });
+
+    const reset = await admin.post(`/api/v1/users/${id}/reset-password`).send({});
+    expect(reset.status).toBe(200);
+    const temp = reset.body.temporaryPassword;
+    expect(temp).not.toBe(created.body.temporaryPassword);
+    expect((await before.get('/api/v1/auth/me')).status).toBe(401);
+    const row = await models.User.findByPk(id);
+    expect(row).toMatchObject({ lockedUntil: null, mustChangePassword: true, status: 'active' });
+    expect((await loginAs(email, temp)).user.mustChangePassword).toBe(true);
+    expect(
+      await models.AuditEvent.findOne({ where: { action: 'user.password_reset', resourceId: id } }),
+    ).not.toBeNull();
+
+    // Not for one's own account, nor for a suspended one.
+    expect((await admin.post(`/api/v1/users/${admin.user.id}/reset-password`).send({})).status).toBe(403);
+    await admin.post(`/api/v1/users/${id}/suspend`).send({ reason: 'Test' });
+    expect((await admin.post(`/api/v1/users/${id}/reset-password`).send({})).status).toBe(409);
   });
 });

@@ -26,12 +26,14 @@ import {
   Input,
 } from '../../components/ui/index.js';
 import { RoleChecklist } from './UsersPage.jsx';
+import { TemporaryPasswordDialog } from './TemporaryPasswordDialog.jsx';
 import { fmtDateTime, humanize } from '../../utils/format.js';
 
 /**
  * Shows an account's profile, roles, status and recent sign-in attempts. Administrators can edit the profile and
  * roles (removing a role signs the user out everywhere), and can activate, suspend, deactivate or unlock the
- * account, resend the invitation or sign out all sessions; status changes require a reason.
+ * account, reset its password (a temporary password shown once) or sign out all sessions; status changes require a
+ * reason.
  *
  * @returns {JSX.Element}
  */
@@ -39,6 +41,7 @@ export default function UserDetailPage() {
   const { id } = useParams();
   const { user: me } = useCan();
   const [action, setAction] = useState(null);
+  const [issued, setIssued] = useState(null);
   const [roleIds, setRoleIds] = useState([]);
   const [profile, setProfile] = useState({});
   const { data, isLoading, error, refetch } = useApi(['user', id], `/users/${id}`);
@@ -55,9 +58,13 @@ export default function UserDetailPage() {
   const inval = [['user', id], 'users'];
   const save = useApiMutation((b) => patch(`/users/${id}`, b), { success: 'Saved', invalidate: inval });
   const act = useApiMutation(({ path, reason }) => post(`/users/${id}/${path}`, { reason }), {
-    success: 'Done',
+    success: (_, v) => (v.path === 'reset-password' ? 'Password reset' : 'Done'),
     invalidate: inval,
-    onSuccess: () => setAction(null),
+    onSuccess: (r) => {
+      setAction(null);
+      if (r.temporaryPassword)
+        setIssued({ fullName: data.data.fullName, email: data.data.email, password: r.temporaryPassword });
+    },
   });
   if (isLoading) return <PageLoader />;
   if (error) return <ErrorState error={error} onRetry={refetch} />;
@@ -65,7 +72,12 @@ export default function UserDetailPage() {
   const self = u.id === me.id;
   const changedRoles = JSON.stringify([...roleIds].sort()) !== JSON.stringify(u.roles.map((r) => r.id).sort());
   const actions = [
-    u.status === 'pending' && { path: 'resend-invitation', label: 'Resend invitation', variant: 'secondary' },
+    u.availableActions.includes('reset_password') && {
+      path: 'reset-password',
+      label: 'Reset password',
+      variant: 'secondary',
+      confirm: true,
+    },
     // Which status changes are possible comes from the server's account workflow.
     u.availableActions.includes('activate') && { path: 'activate', label: 'Reactivate' },
     u.availableActions.includes('suspend') && { path: 'suspend', label: 'Suspend', variant: 'secondary', reason: true },
@@ -96,7 +108,7 @@ export default function UserDetailPage() {
               key={a.path}
               size="sm"
               variant={a.variant || 'primary'}
-              onClick={() => (a.reason ? setAction(a) : act.mutate({ path: a.path }))}
+              onClick={() => (a.reason || a.confirm ? setAction(a) : act.mutate({ path: a.path }))}
             >
               {a.label}
             </Button>
@@ -207,16 +219,20 @@ export default function UserDetailPage() {
         open={Boolean(action)}
         onClose={() => setAction(null)}
         title={action?.label}
-        tone="danger"
-        requireReason
+        tone={action?.confirm ? 'primary' : 'danger'}
+        confirmLabel={action?.confirm ? 'Reset password' : 'Confirm'}
+        requireReason={!action?.confirm}
         loading={act.isPending}
         description={
           action?.path === 'deactivate'
             ? 'Access is removed and all sessions revoked immediately. The account and its history are retained.'
-            : undefined
+            : action?.path === 'reset-password'
+              ? `${u.fullName} is signed out everywhere and gets a temporary password, shown to you once. Their current password stops working, and they must choose a new one when they sign in.`
+              : undefined
         }
         onConfirm={({ reason }) => act.mutate({ path: action.path, reason })}
       />
+      <TemporaryPasswordDialog value={issued} onClose={() => setIssued(null)} />
     </div>
   );
 }
