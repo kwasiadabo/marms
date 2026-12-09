@@ -3,8 +3,11 @@
 # Set the variables in Dokploy's Environment tab (see .env.dokploy.example); Dokploy writes them to a .env file next
 # to this one, which Compose reads to fill in the ${...} values below. Then, in Dokploy:
 #   - Domains: add your domain for service "web", container port 8080, HTTPS on (Let's Encrypt).
-#   - Advanced: turn on Isolated Deployments, so the service names below (api, mssql) cannot clash with other apps.
-# No port is published on the server: Traefik reaches "web", and "web" proxies /api to "api".
+#   - Advanced: turn on Isolated Deployments.
+# No port is published on the server: Traefik reaches "web", and "web" proxies /api to the API.
+#
+# The containers find each other by names only this stack uses (marms-api, marms-mssql, marms-clamav), not by the
+# service names: Dokploy also joins services to its shared network, where other apps' "api" or "mssql" would answer.
 #
 # On every deploy the one-off "migrate" service creates the database if needed, applies new migrations and seeders,
 # and keeps the restricted runtime login in step. The API starts only after it succeeds and never connects as sa.
@@ -16,7 +19,7 @@ name: marms
 x-app-env: &app-env
   NODE_ENV: production
   LOG_FORMAT: json
-  DB_HOST: mssql
+  DB_HOST: marms-mssql
   DB_PORT: 1433
   DB_NAME: ${DB_NAME:-marms}
   # The SQL Server container uses a self-signed certificate on the private network.
@@ -35,7 +38,7 @@ x-app-env: &app-env
   SMTP_PASSWORD: ${SMTP_PASSWORD:-}
   MAIL_FROM: ${MAIL_FROM:?set MAIL_FROM, e.g. "Manhyia Archives <no-reply@example.org>"}
   CLAMAV_ENABLED: "true"
-  CLAMAV_HOST: clamav
+  CLAMAV_HOST: marms-clamav
   CLAMAV_PORT: 3310
   STORAGE_LOCAL_ROOT: /app/storage
   SEED_DEMO_DATA: "false"
@@ -52,6 +55,7 @@ services:
       # Express: free and licensed for production (10 GB per database; scans live on disk, not in the database).
       MSSQL_PID: ${MSSQL_PID:-Express}
     volumes: [mssql-data:/var/opt/mssql]
+    networks: { default: { aliases: [marms-mssql] } }
     healthcheck:
       test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -Q 'SELECT 1' || exit 1"]
       interval: 10s
@@ -63,6 +67,7 @@ services:
     image: clamav/clamav:stable
     restart: unless-stopped
     volumes: [clamav-db:/var/lib/clamav]
+    networks: { default: { aliases: [marms-clamav] } }
 
   migrate:
     build: { context: ./backend }
@@ -96,6 +101,7 @@ services:
       DB_USER: ${APP_DB_USER:-marms_app}
       DB_PASSWORD: ${APP_DB_PASSWORD}
     volumes: [files:/app/storage]
+    networks: { default: { aliases: [marms-api] } }
     depends_on:
       mssql: { condition: service_healthy }
       clamav: { condition: service_started }
@@ -105,6 +111,8 @@ services:
     build: { context: ./frontend }
     restart: unless-stopped
     expose: ["8080"]
+    environment:
+      API_UPSTREAM: marms-api:4301
     depends_on:
       api: { condition: service_healthy }
 
