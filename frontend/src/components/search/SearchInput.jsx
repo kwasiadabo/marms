@@ -38,7 +38,7 @@ export function SearchInput({ value = '', onChange, placeholder = 'Search…', c
         value={v}
         onChange={(e) => setV(e.target.value)}
         placeholder={placeholder}
-        className="h-9 w-full rounded-lg border border-line bg-white pl-9 pr-8 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/25"
+        className="h-9 w-full rounded-md border border-line bg-white pl-9 pr-8 text-sm placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-[3px] focus:ring-brand-600/25"
       />
       {v && (
         <button
@@ -69,7 +69,10 @@ export function FilterSelect({ label, value, onChange, options, className }) {
       aria-label={label}
       value={value || ''}
       onChange={(e) => onChange(e.target.value)}
-      className={cn('h-9 rounded-lg border border-line bg-white px-2.5 text-sm', className)}
+      className={cn(
+        'h-9 rounded-md border border-line bg-white px-2.5 text-[13px] font-medium text-ink shadow-[0_1px_2px_rgb(16_24_40/0.04)] hover:border-slate-300',
+        className,
+      )}
     >
       <option value="">{label}: all</option>
       {options.map((o) => (

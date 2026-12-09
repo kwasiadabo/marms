@@ -9,7 +9,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Columns3 } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ChevronsUpDown, Columns3 } from 'lucide-react';
 import { Button, Skeleton, EmptyState, ErrorState, cn } from '../ui/index.js';
 import { useStackedTable } from '../../hooks/useStackedTable.js';
 
@@ -141,7 +141,7 @@ export function DataTable({
   return (
     <div className="card overflow-hidden">
       {(toolbar || id) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3.5">
           <div className="flex flex-1 flex-wrap items-center gap-2">{toolbar}</div>
           {fit.stacked && sortable.length > 0 && (
             <label className="flex items-center gap-1.5 text-xs text-ink-soft">
@@ -210,7 +210,7 @@ export function DataTable({
       )}
       <div ref={fit.containerRef} className="overflow-x-auto">
         <table ref={fit.tableRef} className={cn('w-full text-left text-sm', fit.className)}>
-          <thead className="bg-canvas/70 text-xs uppercase tracking-wide text-ink-soft">
+          <thead className="border-b border-line bg-canvas/70 text-[13px] text-ink-soft">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
                 {hg.headers.map((h) => {
@@ -220,24 +220,30 @@ export function DataTable({
                     <th
                       key={h.id}
                       scope="col"
-                      className={cn('whitespace-nowrap px-4 py-2.5 font-semibold', h.column.columnDef.className)}
+                      className={cn(
+                        'whitespace-nowrap border-r border-line px-4 py-3 font-medium last:border-r-0',
+                        h.column.columnDef.className,
+                      )}
                       aria-sort={active ? (order === 'asc' ? 'ascending' : 'descending') : undefined}
                     >
                       {sortable ? (
                         <button
                           type="button"
-                          className="inline-flex items-center gap-1 uppercase hover:text-ink"
+                          className={cn(
+                            'flex w-full items-center justify-between gap-3 hover:text-ink',
+                            active && 'text-ink',
+                          )}
                           onClick={() => toggleSort(h.column.columnDef.sortKey)}
                         >
                           {flexRender(h.column.columnDef.header, h.getContext())}
                           {active ? (
                             order === 'asc' ? (
-                              <ArrowUp className="h-3 w-3" />
+                              <ChevronUp className="h-3.5 w-3.5" aria-hidden />
                             ) : (
-                              <ArrowDown className="h-3 w-3" />
+                              <ChevronDown className="h-3.5 w-3.5" aria-hidden />
                             )
                           ) : (
-                            <ArrowUpDown className="h-3 w-3 opacity-40" />
+                            <ChevronsUpDown className="h-3.5 w-3.5 text-slate-400" aria-hidden />
                           )}
                         </button>
                       ) : (
@@ -254,7 +260,7 @@ export function DataTable({
               Array.from({ length: Math.min(pageSize, 8) }).map((_, i) => (
                 <tr key={i}>
                   {table.getVisibleLeafColumns().map((c) => (
-                    <td key={c.id} className="px-4 py-3">
+                    <td key={c.id} className="px-4 py-4">
                       <Skeleton className="h-4 w-full max-w-[180px]" />
                     </td>
                   ))}
@@ -275,7 +281,7 @@ export function DataTable({
                     <td
                       key={cell.id}
                       data-label={labelOf(cell.column)}
-                      className={cn('px-4 py-3 align-top', cell.column.columnDef.cellClassName)}
+                      className={cn('px-4 py-3.5 align-top', cell.column.columnDef.cellClassName)}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
@@ -292,14 +298,18 @@ export function DataTable({
       </div>
       {total > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-sm text-ink-soft">
-          <span>
-            {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total.toLocaleString()}
+          <span className="text-[13px]">
+            Showing{' '}
+            <span className="font-medium text-ink">
+              {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)}
+            </span>{' '}
+            of {total.toLocaleString()} results
           </span>
           <div className="flex items-center gap-2">
             <label className="flex items-center gap-1.5 text-xs">
               Rows
               <select
-                className="rounded-md border border-line bg-white px-1.5 py-1 text-xs"
+                className="rounded-md border border-line bg-white px-1.5 py-1 text-xs font-medium text-ink"
                 value={pageSize}
                 onChange={(e) => onChange?.({ pageSize: e.target.value, page: 1 })}
               >

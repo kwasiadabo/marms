@@ -55,7 +55,7 @@ export default function AccessionReceiptPage() {
       </div>
       <article className="rounded-xl border border-line bg-white p-10 text-sm print:border-0 print:p-0">
         <header className="flex items-start gap-4 border-b-2 border-accent-500 pb-4">
-          <img src="/brand/mark.svg" alt="" className="h-14 w-14" />
+          <img src="/brand/logo.png" alt="" className="h-14 w-auto" />
           <div>
             <h1 className="text-xl font-extrabold">{inst.name}</h1>
             <p className="text-xs text-ink-soft">{inst.address || inst.tagline}</p>

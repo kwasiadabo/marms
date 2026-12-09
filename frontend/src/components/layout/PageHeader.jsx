@@ -1,12 +1,17 @@
 /**
- * Page heading with breadcrumbs, used at the top of every staff page.
+ * Page heading with breadcrumbs, used at the top of every staff page. Inside the staff layout the title is shown in
+ * the top bar (through TitleSlotContext); the rest of the heading stays at the top of the page.
  *
  * @author Kwasi Adabo Boakye
  */
 
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { useEffect } from 'react';
+import { createContext, useContext, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+
+/** The top-bar element that receives the page title, provided by the staff layout; null elsewhere. */
+export const TitleSlotContext = createContext(null);
 
 /**
  * Renders the breadcrumb trail; the last item is marked as the current page.
@@ -49,22 +54,42 @@ export function Breadcrumbs({ items }) {
  * @returns {JSX.Element|null}
  */
 export function PageHeader({ title, description, actions, breadcrumbs, eyebrow, meta, documentTitle }) {
+  const slot = useContext(TitleSlotContext);
   useEffect(() => {
     const t = documentTitle ?? (typeof title === 'string' ? title : null);
     if (t) document.title = `${t} · Manhyia Archives`;
   }, [title, documentTitle]);
+  const heading = (
+    <h1
+      className={
+        slot
+          ? 'truncate text-[17px] font-semibold leading-tight sm:text-lg'
+          : 'text-2xl font-semibold leading-tight sm:text-[26px]'
+      }
+    >
+      {title}
+    </h1>
+  );
+  const rest = eyebrow || description || meta;
   return (
     <header className="mb-6">
+      {slot && createPortal(heading, slot)}
       <Breadcrumbs items={breadcrumbs} />
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          {eyebrow && <p className="mb-1 text-xs font-bold tracking-wide text-brand-700">{eyebrow}</p>}
-          <h1 className="text-2xl font-extrabold leading-tight sm:text-[26px]">{title}</h1>
-          {description && <p className="mt-1.5 max-w-3xl text-sm text-ink-soft">{description}</p>}
-          {meta && <div className="mt-2.5 flex flex-wrap items-center gap-2">{meta}</div>}
+      {(rest || actions || !slot) && (
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            {eyebrow && <p className="mb-1 text-xs font-semibold tracking-wide text-brand-700">{eyebrow}</p>}
+            {!slot && heading}
+            {description && (
+              <p className={slot ? 'max-w-3xl text-sm text-ink-soft' : 'mt-1.5 max-w-3xl text-sm text-ink-soft'}>
+                {description}
+              </p>
+            )}
+            {meta && <div className="mt-2.5 flex flex-wrap items-center gap-2">{meta}</div>}
+          </div>
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-      </div>
+      )}
     </header>
   );
 }

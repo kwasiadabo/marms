@@ -1,6 +1,6 @@
 /**
- * Store of interface preferences: whether the sidebar is collapsed (remembered in this browser) and whether the
- * mobile navigation is open.
+ * Store of interface preferences: whether the sidebar is collapsed to its icon rail (the default; expanding it is
+ * remembered in this browser) and whether the mobile navigation is open.
  *
  * @author Kwasi Adabo Boakye
  */
@@ -24,12 +24,12 @@ const read = (k, d) => {
 };
 
 export const useUi = create((set) => ({
-  sidebarCollapsed: read('marms.sidebarCollapsed', false),
+  sidebarCollapsed: !read('marms.sidebarExpanded', false),
   mobileNavOpen: false,
   toggleSidebar: () =>
     set((s) => {
       try {
-        localStorage.setItem('marms.sidebarCollapsed', JSON.stringify(!s.sidebarCollapsed));
+        localStorage.setItem('marms.sidebarExpanded', JSON.stringify(s.sidebarCollapsed));
       } catch {
         /* ignore */
       }

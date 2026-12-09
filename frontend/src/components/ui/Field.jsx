@@ -8,7 +8,7 @@ import { forwardRef, useId, cloneElement, isValidElement } from 'react';
 import { cn } from './cn.js';
 
 const base =
-  'w-full rounded-lg border bg-white px-3 text-sm text-ink placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-600/25 focus:border-brand-600 disabled:bg-canvas disabled:text-ink-soft';
+  'w-full rounded-md border bg-white px-3 text-sm text-ink placeholder:text-slate-400 shadow-[0_1px_2px_rgb(16_24_40/0.04)] transition-colors focus:outline-none focus:ring-[3px] focus:ring-brand-600/25 focus:border-brand-600 disabled:bg-canvas disabled:text-ink-soft';
 
 /**
  * Text input styled for the theme; `invalid` shows the error state and sets aria-invalid.
@@ -21,7 +21,7 @@ export const Input = forwardRef(function Input({ className, invalid, ...props },
   return (
     <input
       ref={ref}
-      className={cn(base, 'h-10', invalid ? 'border-red-500' : 'border-line', className)}
+      className={cn(base, 'h-9', invalid ? 'border-red-500' : 'border-line', className)}
       aria-invalid={invalid || undefined}
       {...props}
     />
@@ -58,7 +58,7 @@ export const Select = forwardRef(function Select({ className, invalid, children,
   return (
     <select
       ref={ref}
-      className={cn(base, 'h-10 pr-8', invalid ? 'border-red-500' : 'border-line', className)}
+      className={cn(base, 'h-9 pr-8', invalid ? 'border-red-500' : 'border-line', className)}
       aria-invalid={invalid || undefined}
       {...props}
     >
@@ -123,7 +123,7 @@ export function Field({ label, required, help, error, children, className, hint 
     <div className={cn('space-y-1.5', className)}>
       {label && (
         <div className="flex items-baseline justify-between gap-2">
-          <label htmlFor={id} className="text-[13px] font-semibold text-ink">
+          <label htmlFor={id} className="text-[13px] font-medium text-ink">
             {label}
             {required && (
               <span className="ml-0.5 text-red-600" aria-hidden>

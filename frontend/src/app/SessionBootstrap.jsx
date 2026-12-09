@@ -57,7 +57,7 @@ export function SessionBootstrap({ children }) {
   if (status === 'unknown') {
     return (
       <div className="flex min-h-screen items-center justify-center" role="status" aria-label="Loading">
-        <Mark className="h-10 w-10 animate-pulse" />
+        <Mark className="h-12 w-auto animate-pulse" />
       </div>
     );
   }

@@ -41,7 +41,7 @@ export default function App() {
         position="top-right"
         richColors
         closeButton
-        toastOptions={{ style: { fontFamily: "'Google Sans Flex', sans-serif" } }}
+        toastOptions={{ style: { fontFamily: "'Inter', sans-serif" } }}
       />
     </QueryClientProvider>
   );

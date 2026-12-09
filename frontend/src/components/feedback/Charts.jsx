@@ -26,7 +26,7 @@ const tooltip = {
   contentStyle: {
     borderRadius: 10,
     border: '1px solid #e2e6ee',
-    fontFamily: "'Google Sans Flex', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     fontSize: 12,
   },
 };

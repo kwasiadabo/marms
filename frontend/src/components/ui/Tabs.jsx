@@ -40,7 +40,7 @@ export function Tabs({ tabs, value, onChange, className }) {
     }
   };
   return (
-    <div role="tablist" className={cn('flex gap-1 overflow-x-auto border-b border-line', className)}>
+    <div role="tablist" className={cn('flex gap-6 overflow-x-auto border-b border-line', className)}>
       {tabs.map(
         (t, i) =>
           !t.hidden && (
@@ -56,7 +56,7 @@ export function Tabs({ tabs, value, onChange, className }) {
               onClick={() => onChange(t.value)}
               onKeyDown={(e) => onKey(e, i)}
               className={cn(
-                '-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors',
+                '-mb-px whitespace-nowrap border-b-2 px-1 py-2.5 text-[14px] font-medium transition-colors',
                 value === t.value
                   ? 'border-brand-700 text-brand-800'
                   : 'border-transparent text-ink-soft hover:text-ink',
@@ -64,7 +64,7 @@ export function Tabs({ tabs, value, onChange, className }) {
             >
               {t.label}
               {t.count !== undefined && (
-                <span className="ml-1.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] text-ink-soft">
+                <span className="ml-1.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-ink-soft">
                   {t.count}
                 </span>
               )}
