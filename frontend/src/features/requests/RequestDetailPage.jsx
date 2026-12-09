@@ -186,7 +186,7 @@ export default function RequestDetailPage() {
           </>
         }
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-6">
           <RequestSummary request={r} />
           {r.requestItems.length > 0 && (
@@ -299,7 +299,7 @@ export default function RequestDetailPage() {
             </Field>
           )}
           {dialog === 'approve' && ['copy', 'certification', 'research'].includes(r.type) && (
-            <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[160px_minmax(0,1fr)]">
               <Field
                 label="Price (GH¢)"
                 required={r.type === 'research'}

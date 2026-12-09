@@ -64,7 +64,7 @@ function RegisterDialog({ open, onClose }) {
         </>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Title" required error={errors.title} className="sm:col-span-2">
           <Input
             {...bind('title')}
@@ -109,7 +109,7 @@ function Backlog() {
     ['Completed', ['completed']],
   ];
   return (
-    <div className="mb-5 grid gap-3 lg:grid-cols-[2fr_1fr]">
+    <div className="mb-5 grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {cells.map(([label, stages]) => {
           const n = stages.reduce((acc, s) => acc + at(s).recordings, 0);

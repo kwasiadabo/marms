@@ -55,7 +55,7 @@ export function ProfileFields({ values, onChange, errors = {} }) {
   const ticket = ticketFee(fees, 'ticket', values.category);
   const pass = ticketFee(fees, 'pass', values.category);
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field
         label="Category"
         required

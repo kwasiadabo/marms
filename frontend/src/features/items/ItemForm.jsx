@@ -198,7 +198,7 @@ export function ItemForm({
     <div className="space-y-6">
       <Card>
         <CardHeader title="Arrangement" description="Where the record sits in the archive's arrangement." />
-        <CardBody className="grid gap-4 sm:grid-cols-2">
+        <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
             label="Record group"
             required={unitRequired}
@@ -276,7 +276,7 @@ export function ItemForm({
       {isCourt && (
         <Card>
           <CardHeader title="Court case" description="The title follows the parties: Plaintiff vrs. Defendant." />
-          <CardBody className="grid gap-4 sm:grid-cols-2">
+          <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Plaintiff" error={errors.plaintiff}>
               <Input
                 value={values.plaintiff ?? ''}
@@ -315,7 +315,7 @@ export function ItemForm({
       {isStool && (
         <Card>
           <CardHeader title="Stool history" />
-          <CardBody className="grid gap-4 sm:grid-cols-2">
+          <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Stool" error={errors.stool}>
               <Input {...bind('stool')} maxLength={255} />
             </Field>
@@ -334,7 +334,7 @@ export function ItemForm({
 
       <Card>
         <CardHeader title="The record" />
-        <CardBody className="grid gap-4 sm:grid-cols-2">
+        <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Title" required className="sm:col-span-2" error={errors.title}>
             <Input {...bind('title')} maxLength={1000} />
           </Field>
@@ -383,7 +383,7 @@ export function ItemForm({
       {!registering && (
         <Card>
           <CardHeader title="Description" />
-          <CardBody className="grid gap-4">
+          <CardBody className="grid grid-cols-1 gap-4">
             <Field
               label="Description"
               help="What the record contains. Shown in the public finding aids unless the record is for staff only."
@@ -415,7 +415,7 @@ export function ItemForm({
 
       <Card>
         <CardHeader title="Location and condition" />
-        <CardBody className="grid gap-4 sm:grid-cols-2">
+        <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
             label="Location"
             error={errors.shelfId || need('shelfId')}
@@ -444,7 +444,7 @@ export function ItemForm({
 
       <Card>
         <CardHeader title="Acquisition" description="How the archive received it. Not shown publicly." />
-        <CardBody className="grid gap-4 sm:grid-cols-3">
+        <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="How it was received" error={errors.acquisitionMethod}>
             <Select {...bind('acquisitionMethod')} placeholder="Not recorded">
               {Object.entries(ACQUISITION_METHODS).map(([v, l]) => (
@@ -468,10 +468,10 @@ export function ItemForm({
 
       <Card>
         <CardHeader title="Access" />
-        <CardBody className="grid gap-4">
+        <CardBody className="grid grid-cols-1 gap-4">
           <fieldset disabled={readOnly}>
             <legend className="mb-2 text-[13px] font-semibold">Access</legend>
-            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
               {Object.entries(ACCESS_LEVELS).map(([v, a]) => (
                 <label
                   key={v}
@@ -506,7 +506,7 @@ export function ItemForm({
               <Input type="date" {...bind('closedUntil')} />
             </Field>
           )}
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Checkbox
               label="Copies may be requested"
               description="Searchers can ask for a copy, with the Archivist's approval."

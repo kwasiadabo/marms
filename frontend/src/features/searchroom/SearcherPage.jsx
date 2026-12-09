@@ -160,7 +160,7 @@ export default function SearcherPage() {
       )}
 
       {p && (
-        <div className="grid gap-5 lg:grid-cols-[1fr_1fr]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <Card>
             <CardHeader
               title="Application"
@@ -196,7 +196,7 @@ export default function SearcherPage() {
             />
             <CardBody className="space-y-4">
               {status === 'approved' && can('searchers.register') && (
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {['pass', 'ticket'].map((kind) => (
                     <button
                       key={kind}

@@ -39,7 +39,7 @@ const cedis = (n) => (n === undefined || n === null ? '—' : `GH¢${Number(n).t
  */
 function Fees({ fees }) {
   return (
-    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-xs uppercase tracking-wide text-ink-soft">

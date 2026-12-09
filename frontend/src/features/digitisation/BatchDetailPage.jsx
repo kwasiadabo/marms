@@ -327,7 +327,7 @@ export default function BatchDetailPage() {
           {b.history.find((h) => h.action === 'digitisation.batch_request_rework')?.reason}
         </Alert>
       )}
-      <div className="mb-6 grid gap-4 sm:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
           ['Captured', `${pr.captured} of ${pr.items}`],
           ['Passed review', pr.qaPassed],
@@ -584,7 +584,7 @@ export default function BatchDetailPage() {
           <div className="space-y-4">
             <fieldset>
               <legend className="mb-2 text-[13px] font-semibold">Checks</legend>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {Object.entries(QA_CHECKS).map(([c, label]) => (
                   <Checkbox
                     key={c}
@@ -603,7 +603,7 @@ export default function BatchDetailPage() {
                 ))}
               </div>
             </fieldset>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Outcome">
                 <select
                   className="h-10 w-full rounded-lg border border-line bg-white px-2 text-sm"
@@ -678,7 +678,7 @@ export default function BatchDetailPage() {
         }
       >
         {editing && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Capture operator" className="sm:col-span-2">
               <OperatorSelect
                 value={editing.operatorId}

@@ -207,7 +207,7 @@ export default function DeskPage() {
         </Alert>
       )}
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           ['In the room', inRoom.length],
           ['Signed in today', d.visits.length],
@@ -221,7 +221,7 @@ export default function DeskPage() {
         ))}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {d.approvals.length > 0 && (
           <Card className="lg:col-span-2">
             <CardHeader

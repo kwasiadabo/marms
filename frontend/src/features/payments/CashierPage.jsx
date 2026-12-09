@@ -70,7 +70,7 @@ function Due({ onReceive }) {
     </li>
   );
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <Card>
         <CardHeader title="Tickets and passes" description="Issued at the desk; usable once paid" />
         {tickets.length ? (
@@ -158,7 +158,7 @@ function Takings() {
           Print the day&apos;s takings
         </Button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Card className="px-5 py-4">
           <p className="text-xs font-semibold text-ink-soft uppercase">Total, {fmtDate(day)}</p>
           <p className="mt-1 text-2xl font-extrabold">{cedis(t.total)}</p>

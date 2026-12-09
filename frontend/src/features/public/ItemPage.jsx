@@ -291,7 +291,7 @@ export default function ItemPage() {
         </Link>{' '}
         / {ITEM_TYPES[item.itemType]}
       </nav>
-      <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
           <header>
             <p className="label-eyebrow">{ITEM_TYPES[item.itemType]}</p>

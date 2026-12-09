@@ -307,7 +307,7 @@ export default function RequestPage() {
             )}
 
             {type === 'visit' && (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Preferred day" required error={errors.preferredDate}>
                   <Input type="date" min={earliest} value={f.preferredDate} onChange={set('preferredDate')} />
                 </Field>
@@ -322,7 +322,7 @@ export default function RequestPage() {
             )}
 
             {(type === 'copy' || type === 'certification') && (
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <Field label="A4 pages" error={errors.pagesA4}>
                   <Input type="number" min="0" value={f.pagesA4} onChange={set('pagesA4')} />
                 </Field>
@@ -344,7 +344,7 @@ export default function RequestPage() {
             )}
 
             {(type === 'copy' || type === 'certification') && (
-              <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_160px]">
                 <Field
                   label="Which pages or parts"
                   required

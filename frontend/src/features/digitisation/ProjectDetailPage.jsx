@@ -136,7 +136,7 @@ export default function ProjectDetailPage() {
           approved.
         </Alert>
       )}
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card>
           <CardHeader title="Batches" />
           <ul className="divide-y divide-line">
@@ -285,7 +285,7 @@ export default function ProjectDetailPage() {
         }
       >
         {batch && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field
               label="Capture operator"
               className="sm:col-span-2"

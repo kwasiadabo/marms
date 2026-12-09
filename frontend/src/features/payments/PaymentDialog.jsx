@@ -93,7 +93,7 @@ export function PaymentDialog({ target, onClose, onPaid }) {
             <span className="text-lg font-extrabold">{cedis(target.amount)}</span>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Payer" required error={errors.payerName}>
               <Input {...bind('payerName')} maxLength={255} autoFocus />
             </Field>
@@ -136,7 +136,7 @@ export function PaymentDialog({ target, onClose, onPaid }) {
         </div>
 
         {v.method === 'momo' && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Network" required error={errors.momoNetwork}>
               <Select {...bind('momoNetwork')}>
                 {Object.entries(MOMO_NETWORKS).map(([k, label]) => (

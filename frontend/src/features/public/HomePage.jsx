@@ -126,7 +126,7 @@ export default function HomePage() {
             See more
           </Link>
         </div>
-        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {isLoading && [1, 2, 3].map((i) => <Skeleton key={i} className="h-36" />)}
           {s?.recent.map((item) => (
             <ItemCard key={item.id} item={item} compact />
@@ -137,7 +137,7 @@ export default function HomePage() {
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <h2 className="text-xl font-extrabold">Using the collections</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
           {HOW.map((h) => (
             <div key={h.title} className="card p-5">
               <h.icon className="h-6 w-6 text-accent-600" aria-hidden />

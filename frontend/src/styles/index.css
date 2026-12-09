@@ -112,7 +112,14 @@ table.table-stacked td[data-label] {
   grid-template-columns: minmax(6.5rem, 40%) minmax(0, 1fr);
   gap: 0.75rem;
   justify-items: start;
+  /* Top-aligned: a field beside a tall one (a long title) must not stretch its badge into a blob. */
+  align-items: start;
+  align-content: start;
   overflow-wrap: anywhere;
+}
+/* Empty fields ("—") are left out of a stacked row (marked by useStackedTable); after the rule above, which it overrides. */
+table.table-stacked td[data-label][data-blank] {
+  display: none;
 }
 table.table-stacked td[data-label]::before {
   content: attr(data-label);
@@ -191,4 +198,13 @@ table.table-stacked td[data-label] > * {
 .auth-panel input:-webkit-autofill {
   -webkit-text-fill-color: #fff;
   transition: background-color 9999s;
+}
+
+/* Phones: iOS zooms the page into any field whose text is under 16px when it is tapped, so fields use 16px there. */
+@media (max-width: 639.98px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }

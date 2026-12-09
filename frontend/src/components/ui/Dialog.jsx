@@ -46,7 +46,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
       )}
     >
       {open && (
-        <div className="flex max-h-[85vh] flex-col">
+        <div className="flex max-h-[85dvh] flex-col">
           <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
             <div>
               <h2 id={titleId} className="text-base font-bold">

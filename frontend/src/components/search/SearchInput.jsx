@@ -27,7 +27,7 @@ export function SearchInput({ value = '', onChange, placeholder = 'Search…', c
     if (d !== value) onChange(d);
   }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className={cn('relative w-full max-w-xs', className)}>
+    <div className={cn('relative w-full sm:max-w-xs', className)}>
       <Search
         className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft"
         aria-hidden
@@ -70,7 +70,9 @@ export function FilterSelect({ label, value, onChange, options, className }) {
       value={value || ''}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
-        'h-9 rounded-md border border-line bg-white px-2.5 text-[13px] font-medium text-ink shadow-[0_1px_2px_rgb(16_24_40/0.04)] hover:border-slate-300',
+        // On a phone filters share the row (two to a line) and never grow past it; a select is otherwise as wide as
+        // its longest option.
+        'h-9 min-w-0 max-w-full flex-1 basis-36 rounded-md border border-line bg-white px-2.5 text-[13px] font-medium text-ink shadow-[0_1px_2px_rgb(16_24_40/0.04)] hover:border-slate-300 sm:flex-none sm:basis-auto',
         className,
       )}
     >

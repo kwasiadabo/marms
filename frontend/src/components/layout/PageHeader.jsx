@@ -1,6 +1,8 @@
 /**
  * Page heading with breadcrumbs, used at the top of every staff page. Inside the staff layout the title is shown in
- * the top bar (through TitleSlotContext); the rest of the heading stays at the top of the page.
+ * the top bar (through TitleSlotContext); the rest of the heading stays at the top of the page. On phones and
+ * portrait tablets a long title (a record's name, say) stays on the page instead, where it can wrap: the top bar
+ * would cut it short, and then shows the section's name.
  *
  * @author Kwasi Adabo Boakye
  */
@@ -9,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { createContext, useContext, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 
 /** The top-bar element that receives the page title, provided by the staff layout; null elsewhere. */
 export const TitleSlotContext = createContext(null);
@@ -54,7 +57,10 @@ export function Breadcrumbs({ items }) {
  * @returns {JSX.Element|null}
  */
 export function PageHeader({ title, description, actions, breadcrumbs, eyebrow, meta, documentTitle }) {
-  const slot = useContext(TitleSlotContext);
+  const topBar = useContext(TitleSlotContext);
+  const wide = useMediaQuery('(min-width: 1024px)');
+  // Short plain titles ("Records", "Cashier") fit the top bar on any screen.
+  const slot = topBar && (wide || (typeof title === 'string' && title.length <= 22)) ? topBar : null;
   useEffect(() => {
     const t = documentTitle ?? (typeof title === 'string' ? title : null);
     if (t) document.title = `${t} · Manhyia Archives`;

@@ -82,7 +82,7 @@ export function ReportMissingDialog({ item, onClose }) {
       }
     >
       <div className="space-y-4">
-        <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="What is wrong">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="What is wrong">
           {Object.entries(MISSING_KINDS).map(([k, label]) => (
             <button
               key={k}
@@ -142,7 +142,7 @@ export function ItemSafeguarding({ item }) {
   if (error) return <ErrorState error={error} onRetry={refetch} />;
   const s = data.data;
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <div className="space-y-5">
         {s.openMissing ? (
           <Alert

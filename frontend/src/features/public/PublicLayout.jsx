@@ -174,7 +174,7 @@ export function PublicLayout() {
             ) : (
               <Link
                 to="/login"
-                className="rounded-full bg-brand-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-800"
+                className="shrink-0 whitespace-nowrap rounded-full bg-brand-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-800"
               >
                 Sign in
               </Link>
@@ -233,7 +233,7 @@ export function PublicLayout() {
         <Outlet />
       </main>
       <footer className="mt-16 border-t border-line bg-brand-900 text-brand-100 print:hidden">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
+        <div className="mx-auto grid grid-cols-1 max-w-7xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
           <div>
             <Logo to="/" inverted />
             <p className="mt-3 text-sm text-brand-100/70">

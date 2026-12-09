@@ -131,7 +131,7 @@ function DetailsForm({ a, queryKey }) {
       }}
     >
       <Card className="p-5">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field label="Title" required error={errors.title} className="md:col-span-2">
             <Input {...bind('title')} maxLength={500} />
           </Field>
@@ -700,7 +700,7 @@ function MakeRecordsDialog({ a, lines, queryKey, onClose }) {
     >
       {lines && (
         <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Record group" required>
               <UnitSelect value={v.unitId} onChange={(e) => setV({ ...v, unitId: e.target.value, classId: '' })} />
             </Field>

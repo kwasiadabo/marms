@@ -88,7 +88,7 @@ function RecordDialog({ open, onClose }) {
       }
     >
       <div className="space-y-4">
-        <div className="grid gap-2 sm:grid-cols-4" role="radiogroup" aria-label="How it came">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="How it came">
           {Object.entries(ACCESSION_METHODS).map(([k, label]) => (
             <button
               key={k}

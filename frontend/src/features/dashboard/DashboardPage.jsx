@@ -87,7 +87,7 @@ export default function DashboardPage() {
           retry or remove {d.failedScans === 1 ? 'it' : 'them'}.
         </Alert>
       )}
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard
           label="Being described"
           value={(c.registered || 0) + (c.cataloguing || 0)}
@@ -115,7 +115,7 @@ export default function DashboardPage() {
           to="/staff/items?status=published"
         />
       </div>
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         {d.queues.approval && (
           <Queue
             title="To approve"
@@ -249,19 +249,25 @@ export default function DashboardPage() {
             </div>
           </Card>
         )}
-        {canManageUsers && !d.queues.approval && !d.queues.cataloguing && !d.queues.digitisation && !d.openRequests && !d.accessions && !d.recordings && (
-          <Card>
-            <CardHeader title="Administration" description="Use the menu to manage accounts, roles and settings." />
-            <div className="px-5 pb-5">
-              <Link
-                to="/staff/users"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline"
-              >
-                <Inbox className="h-4 w-4" /> Manage users
-              </Link>
-            </div>
-          </Card>
-        )}
+        {canManageUsers &&
+          !d.queues.approval &&
+          !d.queues.cataloguing &&
+          !d.queues.digitisation &&
+          !d.openRequests &&
+          !d.accessions &&
+          !d.recordings && (
+            <Card>
+              <CardHeader title="Administration" description="Use the menu to manage accounts, roles and settings." />
+              <div className="px-5 pb-5">
+                <Link
+                  to="/staff/users"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline"
+                >
+                  <Inbox className="h-4 w-4" /> Manage users
+                </Link>
+              </div>
+            </Card>
+          )}
       </div>
     </div>
   );

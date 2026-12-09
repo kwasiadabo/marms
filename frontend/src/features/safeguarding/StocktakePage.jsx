@@ -198,7 +198,7 @@ export default function StocktakePage() {
       </p>
       {st.notes && <Alert className="mb-4">{st.notes}</Alert>}
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-5">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[
           ['To check', c.pending],
           ['Present', c.present],

@@ -120,7 +120,7 @@ export default function UserDetailPage() {
           You cannot change your own roles or status. Ask another administrator.
         </Alert>
       )}
-      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           <Card>
             <CardHeader
@@ -162,7 +162,7 @@ export default function UserDetailPage() {
                 </Button>
               }
             />
-            <CardBody className="grid gap-4 sm:grid-cols-2">
+            <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Full name">
                 <Input
                   value={profile.fullName || ''}

@@ -90,7 +90,10 @@ export function MetaList({ items, columns = 2 }) {
   if (!shown.length) return null;
   return (
     <dl
-      className={cn('grid gap-x-8 gap-y-4', columns === 2 ? 'sm:grid-cols-2' : columns === 3 ? 'sm:grid-cols-3' : '')}
+      className={cn(
+        'grid grid-cols-1 gap-x-8 gap-y-4',
+        columns === 2 ? 'sm:grid-cols-2' : columns === 3 ? 'sm:grid-cols-3' : '',
+      )}
     >
       {shown.map((i) => (
         <div key={i.label} className={cn(i.wide && 'sm:col-span-full')}>

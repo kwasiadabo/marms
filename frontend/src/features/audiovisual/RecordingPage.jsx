@@ -285,7 +285,7 @@ function DetailsDialog({ r, queryKey, onClose }) {
         </>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Date recorded" error={errors.recordedOn}>
           <Input type="date" {...bind('recordedOn')} />
         </Field>
@@ -520,7 +520,7 @@ function SegmentRow({ r, s, onSeek, now, onHistory, queryKey }) {
           </div>
         </div>
       ) : (
-        <div className="grid gap-3 text-sm md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
           {layer === 'twi' && s.speaker && <p className="font-semibold md:col-span-2">{s.speaker}</p>}
           {ownText('twiText', 'Twi')}
           {(layer === 'english' || r.status === 'completed' || s.englishText) && ownText('englishText', 'English')}
@@ -753,7 +753,7 @@ export default function RecordingPage() {
         </Alert>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
           <MediaPanel r={r} player={player} queryKey={queryKey} />
           {r.playable && r.hasMedia && (

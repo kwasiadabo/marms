@@ -90,7 +90,7 @@ function ClassDialog({ group, cls, onClose }) {
     >
       <form
         id="class-form"
-        className="grid gap-4 sm:grid-cols-[140px_1fr]"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-[140px_minmax(0,1fr)]"
         onSubmit={(e) => {
           e.preventDefault();
           save.mutate({

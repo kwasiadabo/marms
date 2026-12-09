@@ -47,6 +47,17 @@ export function useStackedTable(watch) {
     measure();
   }, [measure, watch, stacked]);
 
+  // In the stacked layout, fields with nothing in them ("—") are hidden so each row stays short on a phone.
+  useLayoutEffect(() => {
+    const table = tableRef.current;
+    if (!table) return;
+    for (const td of table.querySelectorAll('td[data-label]')) {
+      const blank =
+        ['', '—', '–', '-'].includes(td.textContent.trim()) && !td.querySelector('img, svg, input, button, a, select');
+      td.toggleAttribute('data-blank', blank);
+    }
+  }, [watch, stacked]);
+
   useLayoutEffect(() => {
     const box = containerRef.current;
     if (!box || typeof ResizeObserver === 'undefined') return undefined;

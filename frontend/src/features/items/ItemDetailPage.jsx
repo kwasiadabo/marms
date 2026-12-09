@@ -135,7 +135,7 @@ function OcrDialog({ item, file, onClose }) {
       }
     >
       {file && (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <a
             href={apiUrl(`/api/v1/items/${item.id}/files/${file.id}/view`)}
             target="_blank"

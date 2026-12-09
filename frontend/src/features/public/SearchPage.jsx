@@ -77,7 +77,7 @@ export default function SearchPage() {
         <Button type="submit">Search</Button>
       </form>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[240px_1fr]">
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
         <aside aria-label="Filters" className="space-y-6">
           <div>
             <p className="text-sm font-bold">Type</p>

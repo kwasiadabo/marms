@@ -142,7 +142,9 @@ export function DataTable({
     <div className="card overflow-hidden">
       {(toolbar || id) && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3.5">
-          <div className="flex flex-1 flex-wrap items-center gap-2">{toolbar}</div>
+          <div className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2 sm:min-w-auto sm:basis-0">
+            {toolbar}
+          </div>
           {fit.stacked && sortable.length > 0 && (
             <label className="flex items-center gap-1.5 text-xs text-ink-soft">
               Sort by

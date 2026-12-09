@@ -24,7 +24,7 @@ export function FormSection({ title, description, children, className, id }) {
         </h2>
         {description && <p className="mt-0.5 text-sm text-ink-soft">{description}</p>}
       </div>
-      <div className="grid gap-4 px-5 py-5 sm:grid-cols-2">{children}</div>
+      <div className="grid grid-cols-1 gap-4 px-5 py-5 sm:grid-cols-2">{children}</div>
     </section>
   );
 }
