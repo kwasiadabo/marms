@@ -1,0 +1,115 @@
+# MARMS production stack for Dokploy (a "Docker Compose" service, Compose Path: ./docker-compose.dokploy.yml).
+#
+# Set the variables in Dokploy's Environment tab (see .env.dokploy.example); Dokploy writes them to a .env file next
+# to this one, which Compose reads to fill in the ${...} values below. Then, in Dokploy:
+#   - Domains: add your domain for service "web", container port 8080, HTTPS on (Let's Encrypt).
+#   - Advanced: turn on Isolated Deployments, so the service names below (api, mssql) cannot clash with other apps.
+# No port is published on the server: Traefik reaches "web", and "web" proxies /api to "api".
+#
+# On every deploy the one-off "migrate" service creates the database if needed, applies new migrations and seeders,
+# and keeps the restricted runtime login in step. The API starts only after it succeeds and never connects as sa.
+# The full procedure is in docs/DEPLOY-DOKPLOY.md.
+
+name: marms
+
+# Settings shared by the API and the migrate step (both validate them at start-up).
+x-app-env: &app-env
+  NODE_ENV: production
+  LOG_FORMAT: json
+  DB_HOST: mssql
+  DB_PORT: 1433
+  DB_NAME: ${DB_NAME:-marms}
+  # The SQL Server container uses a self-signed certificate on the private network.
+  DB_ENCRYPT: "true"
+  DB_TRUST_SERVER_CERT: "true"
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET (64+ random characters)}
+  JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET (64+ random characters, different)}
+  COOKIE_SECURE: "true"
+  TRUST_PROXY: "true"
+  PUBLIC_APP_URL: ${PUBLIC_APP_URL:?set PUBLIC_APP_URL, e.g. https://archives.example.org}
+  CORS_ORIGINS: ${PUBLIC_APP_URL}
+  SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  MAIL_FROM: ${MAIL_FROM:?set MAIL_FROM, e.g. "Manhyia Archives <no-reply@example.org>"}
+  CLAMAV_ENABLED: "true"
+  CLAMAV_HOST: clamav
+  CLAMAV_PORT: 3310
+  STORAGE_LOCAL_ROOT: /app/storage
+  SEED_DEMO_DATA: "false"
+  SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+  ERROR_WEBHOOK_URL: ${ERROR_WEBHOOK_URL:-}
+
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD}
+      # Express: free and licensed for production (10 GB per database; scans live on disk, not in the database).
+      MSSQL_PID: ${MSSQL_PID:-Express}
+    volumes: [mssql-data:/var/opt/mssql]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      retries: 18
+      start_period: 30s
+
+  # Needs a few minutes after the first start to download its signatures; they are kept in a volume.
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    volumes: [clamav-db:/var/lib/clamav]
+
+  migrate:
+    build: { context: ./backend }
+    restart: "no"
+    environment:
+      <<: *app-env
+      DB_USER: sa
+      DB_PASSWORD: ${MSSQL_SA_PASSWORD}
+      APP_DB_USER: ${APP_DB_USER:-marms_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD}
+      # First administrator; leave SEED_ADMIN_PASSWORD empty to have a random one printed in this service's log.
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:?set SEED_ADMIN_EMAIL}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    command:
+      - sh
+      - -ec
+      - |
+        node src/database/cli.js create
+        node src/database/cli.js up
+        node src/database/cli.js seed
+        node scripts/provision-app-login.mjs
+    healthcheck: { disable: true }
+    depends_on:
+      mssql: { condition: service_healthy }
+
+  api:
+    build: { context: ./backend }
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      DB_USER: ${APP_DB_USER:-marms_app}
+      DB_PASSWORD: ${APP_DB_PASSWORD}
+    volumes: [files:/app/storage]
+    depends_on:
+      mssql: { condition: service_healthy }
+      clamav: { condition: service_started }
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build: { context: ./frontend }
+    restart: unless-stopped
+    expose: ["8080"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  mssql-data:
+  # Scans and delivered copies: back these up together with the database.
+  files:
+  clamav-db:

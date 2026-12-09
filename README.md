@@ -163,6 +163,9 @@ cd frontend && npm run test:e2e        # browser journeys against the running AP
 - **Monitoring:** see `infrastructure/monitoring/README.md`. Administrators are notified when disk space runs low.
 - **Lost administrator password:** `docker compose exec api node scripts/reset-admin.mjs --email <address>` creates or
   resets the administrator, unlocks the account, ends its sessions and prints a temporary password once (audited).
+- **Dokploy:** deploy with `docker-compose.dokploy.yml`; follow [docs/DEPLOY-DOKPLOY.md](docs/DEPLOY-DOKPLOY.md) and
+  fill in the variables from `.env.dokploy.example`. Each deploy migrates the database and provisions the restricted
+  `marms_app` login (`backend/scripts/provision-app-login.mjs`) before the API starts.
 - **Production:**
   - Set real secrets, `COOKIE_SECURE=true`, `TRUST_PROXY=true`, `SEED_DEMO_DATA=false`, `CLAMAV_ENABLED=true` and the
     public URL in `backend/.env`; serve over HTTPS; do not set `MARMS_NODE_ENV`.
