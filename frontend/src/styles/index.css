@@ -199,6 +199,21 @@ table.table-stacked td[data-label] > * {
   -webkit-text-fill-color: #fff;
   transition: background-color 9999s;
 }
+/* Secondary text (hints, notices) and the main button on every page with the dark panel, like Sign in. */
+.auth-panel .text-ink-soft {
+  color: rgb(255 255 255 / 0.62);
+}
+.auth-panel button[type='submit'] {
+  height: 2.75rem;
+  background-color: var(--color-accent-400);
+  color: var(--color-night);
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+.auth-panel button[type='submit']:hover:not(:disabled) {
+  background-color: var(--color-accent-300);
+}
 
 /* Phones: iOS zooms the page into any field whose text is under 16px when it is tapped, so fields use 16px there. */
 @media (max-width: 639.98px) {
