@@ -1,7 +1,14 @@
 # Serves the React build and proxies /api to the API containers. Terminate TLS in front of this
 # (or add a TLS server block) in production; set COOKIE_SECURE=true and TRUST_PROXY=true on the API.
 # The nginx image fills in ${API_UPSTREAM} (host:port of the API, default api:4301) when the container starts.
-upstream marms_api { server ${API_UPSTREAM}; keepalive 16; }
+# The API's address is looked up again through Docker's DNS (127.0.0.11) while nginx runs: when a deploy recreates the
+# API container with a new address, a name resolved only at start-up would keep pointing at the old one (502).
+upstream marms_api {
+  zone marms_api 64k;
+  resolver 127.0.0.11 valid=10s ipv6=off;
+  server ${API_UPSTREAM} resolve;
+  keepalive 16;
+}
 
 server {
   listen 8080;
