@@ -424,6 +424,39 @@ function LinesEditor({ a, queryKey }) {
   );
 }
 
+/** How each stage of digitisation reads, and its badge colour. */
+const DIGITISATION_STAGE = {
+  not_sent: { label: 'Not sent for digitising', tone: 'neutral' },
+  waiting: { label: 'Waiting for a batch', tone: 'amber' },
+  in_batch: { label: 'In a batch', tone: 'blue' },
+  digitised: { label: 'Digitised', tone: 'green' },
+  recording: { label: 'Recording', tone: 'violet' },
+};
+
+/**
+ * Where a record made from a line stands in digitisation: a badge, with a link to its batch while it is in one.
+ *
+ * @param {object} props
+ * @param {object} [props.state] The record's state from the accession's digitisation summary.
+ * @returns {JSX.Element|null}
+ */
+function DigitisationStage({ state }) {
+  if (!state) return null;
+  const { label, tone } = DIGITISATION_STAGE[state.stage] || DIGITISATION_STAGE.not_sent;
+  if (state.stage === 'in_batch' && state.batch) {
+    return (
+      <Link to={`/staff/digitisation/batches/${state.batch.id}`} title="Open the batch" className="hover:opacity-80">
+        <Badge tone={tone}>In batch {state.batch.batchNumber}</Badge>
+      </Link>
+    );
+  }
+  return (
+    <Badge tone={tone}>
+      {state.stage === 'digitised' ? `Digitised · ${state.scans} scan${state.scans === 1 ? '' : 's'}` : label}
+    </Badge>
+  );
+}
+
 /**
  * The lines once submitted: their decision, and after approval the record each became, with ways to make records or
  * link a line to an existing record.
@@ -441,6 +474,12 @@ function LinesView({ a, onMake, onLink }) {
   const [chosen, setChosen] = useState(new Set());
   // Only lines still open count: those just made into records drop out of the choice.
   const picked = open.filter((l) => chosen.has(l.id));
+  const made = a.lines.filter((l) => l.itemId).length;
+  const counts = a.digitisation?.counts || {};
+  const summary = Object.entries(DIGITISATION_STAGE)
+    .filter(([stage]) => counts[stage])
+    .map(([stage, { label }]) => `${counts[stage]} ${label.toLowerCase()}`)
+    .join(' · ');
   const toggle = (id) => {
     const next = new Set(chosen);
     next.has(id) ? next.delete(id) : next.add(id);
@@ -451,9 +490,19 @@ function LinesView({ a, onMake, onLink }) {
       <CardHeader
         title="What was received"
         description={
-          arranging
-            ? 'Choose the accepted lines to make into records in a class, or add a line to a record already in the catalogue.'
-            : `${a.counts.lines} line${a.counts.lines === 1 ? '' : 's'}`
+          <>
+            {arranging
+              ? 'Choose the accepted lines to make into records in a class, or add a line to a record already in the catalogue.'
+              : `${a.counts.lines} line${a.counts.lines === 1 ? '' : 's'}`}
+            {made > 0 && (
+              <span className="mt-1 block">
+                Digitisation: {summary || 'no records yet'} ·{' '}
+                <Link to={`/staff/items?accessionId=${a.id}`} className="font-medium text-brand-700 hover:underline">
+                  View these {made} record{made === 1 ? '' : 's'}
+                </Link>
+              </span>
+            )}
+          </>
         }
         actions={
           arranging &&
@@ -519,6 +568,7 @@ function LinesView({ a, onMake, onLink }) {
                   </Button>
                 )
               )}
+              {l.itemId && <DigitisationStage state={a.digitisation?.records?.[l.itemId]} />}
               {l.status !== 'pending' && <StatusBadge status={l.status} label={LINE_STATUS[l.status]} />}
             </li>
           ))}

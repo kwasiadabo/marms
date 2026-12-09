@@ -435,6 +435,96 @@ async function takeIntoDigitisation(b, items, user, t) {
 }
 
 /**
+ * Says why a record cannot join a batch, or nothing when it can: it must not already be in this batch, must not
+ * have gone for approval yet, and must not be in another batch still being worked on.
+ *
+ * @param {object} item The library item.
+ * @param {string} batchId The batch it would join.
+ * @param {object[]} already The batch's current entries.
+ * @param {import('sequelize').Transaction} t Current transaction.
+ * @returns {Promise<string|null>} The reason, worded to follow the record's reference ("is already in this batch").
+ */
+async function whyNotAddable(item, batchId, already, t) {
+  if (already.some((e) => e.itemId === item.id)) return 'is already in this batch';
+  if (!ITEM_STAGES_FOR_BATCH.includes(item.status))
+    return `is ${item.status.replace(/_/g, ' ')}; only records not yet sent for approval can be digitised`;
+  const other = await openEntryFor(item.id, { transaction: t, exceptBatchId: batchId });
+  if (other) return `is already in batch ${other.batch.batchNumber}`;
+  return null;
+}
+
+/**
+ * Locks a batch for adding records, checking it can still take them.
+ *
+ * @param {string} batchId The batch.
+ * @param {import('sequelize').Transaction} t Current transaction.
+ * @returns {Promise<object>} The batch.
+ * @throws {AppError} 404 when it does not exist, 409 when it has been sent for processing.
+ */
+async function editableBatch(batchId, t) {
+  const b = await models.DigitisationBatch.findByPk(batchId, { transaction: t, lock: t.LOCK.UPDATE });
+  if (!b) throw notFound('Batch');
+  if (!BATCH_EDITABLE.includes(b.status))
+    throw conflict('Records can be added only before the batch is sent for processing');
+  return b;
+}
+
+/**
+ * Creates the entries for records already checked, numbered after the batch's existing ones, records the addition
+ * in each record's history and the audit trail, and moves the records into digitisation if capture is under way.
+ *
+ * @param {object} b The locked batch.
+ * @param {object[]} items The records, in the order to add them.
+ * @param {Map<string, { expectedPages?: number, notes?: string }>} details Optional details by record.
+ * @param {object[]} already The batch's current entries.
+ * @param {object} user The principal.
+ * @param {import('sequelize').Transaction} t Current transaction.
+ * @param {string} [note] History note, when added other than one by one.
+ * @returns {Promise<object[]>} The new entries.
+ */
+async function insertEntries(b, items, details, already, user, t, note) {
+  let sequence = already.reduce((n, e) => Math.max(n, e.sequence), 0);
+  const created = [];
+  for (const item of items) {
+    const e = details.get(item.id) || {};
+    sequence += 1;
+    created.push(
+      await models.DigitisationItem.create(
+        {
+          batchId: b.id,
+          itemId: item.id,
+          sequence,
+          label: itemName(item),
+          expectedPages: e.expectedPages ?? null,
+          notes: e.notes ?? null,
+        },
+        { transaction: t },
+      ),
+    );
+    await models.ItemEvent.create(
+      {
+        itemId: item.id,
+        action: 'added_to_batch',
+        note: note ?? `Added to digitisation batch ${b.batchNumber}`,
+        userId: user.id,
+      },
+      { transaction: t },
+    );
+  }
+  if (['in_progress', 'rework_required'].includes(b.status)) await takeIntoDigitisation(b, items, user, t);
+  await audit(
+    {
+      action: 'digitisation.items_added',
+      resourceType: 'DigitisationBatch',
+      resourceId: b.id,
+      after: { items: items.map((i) => i.referenceCode) },
+    },
+    { transaction: t },
+  );
+  return created;
+}
+
+/**
  * Adds library items to a batch that has not yet been sent for processing. Entries are numbered after the existing
  * ones. Each item must be before approval and not in another open batch. If capture is already under way the
  * items move to the Digitisation stage at once.
@@ -447,10 +537,7 @@ async function takeIntoDigitisation(b, items, user, t) {
  */
 export async function addItems(batchId, entries, user) {
   return sequelize.transaction(async (t) => {
-    const b = await models.DigitisationBatch.findByPk(batchId, { transaction: t, lock: t.LOCK.UPDATE });
-    if (!b) throw notFound('Batch');
-    if (!BATCH_EDITABLE.includes(b.status))
-      throw conflict('Records can be added only before the batch is sent for processing');
+    const b = await editableBatch(batchId, t);
     const ids = [...new Set(entries.map((e) => e.itemId))];
     const items = await models.Item.findAll({ where: { id: ids }, transaction: t, lock: t.LOCK.UPDATE });
     const byId = new Map(items.map((i) => [i.id, i]));
@@ -462,63 +549,135 @@ export async function addItems(batchId, entries, user) {
         problems.push({ path: id, message: 'Record not found' });
         continue;
       }
-      if (already.some((e) => e.itemId === id))
-        problems.push({ path: item.referenceCode, message: `${item.referenceCode} is already in this batch` });
-      else if (!ITEM_STAGES_FOR_BATCH.includes(item.status))
-        problems.push({
-          path: item.referenceCode,
-          message: `${item.referenceCode} is ${item.status.replace(/_/g, ' ')}; only records not yet sent for approval can be digitised`,
-        });
-      else {
-        const other = await openEntryFor(id, { transaction: t, exceptBatchId: batchId });
-        if (other)
-          problems.push({
-            path: item.referenceCode,
-            message: `${item.referenceCode} is already in batch ${other.batch.batchNumber}`,
-          });
-      }
+      const why = await whyNotAddable(item, batchId, already, t);
+      if (why) problems.push({ path: item.referenceCode, message: `${item.referenceCode} ${why}` });
     }
     if (problems.length) throw validationError(problems, 'Some records cannot be added to this batch');
-    let sequence = already.reduce((n, e) => Math.max(n, e.sequence), 0);
-    const created = [];
-    for (const e of entries.filter((x, i, all) => all.findIndex((y) => y.itemId === x.itemId) === i)) {
-      const item = byId.get(e.itemId);
-      sequence += 1;
-      created.push(
-        await models.DigitisationItem.create(
-          {
-            batchId,
-            itemId: item.id,
-            sequence,
-            label: itemName(item),
-            expectedPages: e.expectedPages ?? null,
-            notes: e.notes ?? null,
-          },
-          { transaction: t },
-        ),
-      );
-      await models.ItemEvent.create(
-        {
-          itemId: item.id,
-          action: 'added_to_batch',
-          note: `Added to digitisation batch ${b.batchNumber}`,
-          userId: user.id,
-        },
-        { transaction: t },
-      );
-    }
-    if (['in_progress', 'rework_required'].includes(b.status)) await takeIntoDigitisation(b, items, user, t);
-    await audit(
-      {
-        action: 'digitisation.items_added',
-        resourceType: 'DigitisationBatch',
-        resourceId: batchId,
-        after: { items: items.map((i) => i.referenceCode) },
-      },
-      { transaction: t },
+    const details = new Map(entries.map((e) => [e.itemId, e]));
+    return insertEntries(
+      b,
+      ids.map((id) => byId.get(id)),
+      details,
+      already,
+      user,
+      t,
     );
-    return created;
   });
+}
+
+/**
+ * Adds every record made from an accession that is ready to be digitised, and lists the others with the reason:
+ * recordings (transcribed, not scanned), records already gone for approval or published, and records already in
+ * this or another open batch. The same rules as adding records one by one; nothing undescribed is pulled in, as
+ * only the accession's catalogued records are considered.
+ *
+ * @param {string} batchId The batch.
+ * @param {string} accessionId The accession.
+ * @param {object} user The principal.
+ * @returns {Promise<{ added: Array<{ id: string, referenceCode: string, title: string }>,
+ *   skipped: Array<{ id: string, referenceCode: string, title: string, reason: string }> }>}
+ * @throws {AppError} 404 for an unknown batch or accession, 409 when the batch cannot take records.
+ */
+export async function addAccessionRecords(batchId, accessionId, user) {
+  return sequelize.transaction(async (t) => {
+    const b = await editableBatch(batchId, t);
+    const accession = await models.Accession.findByPk(accessionId, { attributes: ['id', 'number'], transaction: t });
+    if (!accession) throw notFound('Accession');
+    const lines = await models.AccessionItem.findAll({
+      where: { accessionId, itemId: { [Op.ne]: null } },
+      attributes: ['itemId', 'lineNumber'],
+      order: [['lineNumber', 'ASC']],
+      transaction: t,
+    });
+    const ids = [...new Set(lines.map((l) => l.itemId))];
+    const items = ids.length
+      ? await models.Item.findAll({ where: { id: ids }, transaction: t, lock: t.LOCK.UPDATE })
+      : [];
+    const byId = new Map(items.map((i) => [i.id, i]));
+    const already = await models.DigitisationItem.findAll({ where: { batchId }, transaction: t });
+    const ready = [];
+    const skipped = [];
+    for (const id of ids) {
+      const item = byId.get(id);
+      if (!item) continue;
+      const why =
+        item.itemType === 'recording'
+          ? 'is a recording: it is transcribed, not scanned'
+          : await whyNotAddable(item, batchId, already, t);
+      if (why) skipped.push({ id: item.id, referenceCode: item.referenceCode, title: item.title, reason: why });
+      else ready.push(item);
+    }
+    if (ready.length)
+      await insertEntries(
+        b,
+        ready,
+        new Map(),
+        already,
+        user,
+        t,
+        `Added to digitisation batch ${b.batchNumber} from accession ${accession.number}`,
+      );
+    const brief = (i) => ({ id: i.id, referenceCode: i.referenceCode, title: i.title });
+    return { added: ready.map(brief), skipped };
+  });
+}
+
+/**
+ * Where each record stands in digitisation, for the accession page: "recording" (transcribed, not scanned),
+ * "in_batch" (in a batch still being worked on), "digitised" (has usable scans), "waiting" (sent for digitisation,
+ * not yet in a batch) or "not_sent".
+ *
+ * @param {string[]} itemIds The records.
+ * @returns {Promise<Map<string, { stage: string, scans: number,
+ *   batch: { id: string, batchNumber: string, status: string, entryStatus: string }|null }>>}
+ */
+export async function digitisationStates(itemIds) {
+  const result = new Map();
+  if (!itemIds.length) return result;
+  const [items, scans, entries] = await Promise.all([
+    models.Item.findAll({ where: { id: itemIds }, attributes: ['id', 'itemType', 'needsDigitisation'] }),
+    models.ItemFile.findAll({
+      where: { itemId: itemIds, status: USABLE_FILE },
+      attributes: ['itemId', [sequelize.fn('COUNT', sequelize.col('id')), 'n']],
+      group: ['itemId'],
+      raw: true,
+    }),
+    models.DigitisationItem.findAll({
+      where: { itemId: itemIds },
+      attributes: ['itemId', 'status', 'createdAt'],
+      include: [{ model: models.DigitisationBatch, as: 'batch', attributes: ['id', 'batchNumber', 'status'] }],
+      order: [['createdAt', 'DESC']],
+    }),
+  ]);
+  const scanCount = new Map(scans.map((r) => [r.itemId, Number(r.n)]));
+  for (const item of items) {
+    const entry = entries.find((e) => e.itemId === item.id);
+    const open = entry && OPEN_BATCH_STATUSES.includes(entry.batch.status);
+    const n = scanCount.get(item.id) || 0;
+    const stage =
+      item.itemType === 'recording'
+        ? 'recording'
+        : open
+          ? 'in_batch'
+          : n > 0
+            ? 'digitised'
+            : item.needsDigitisation
+              ? 'waiting'
+              : 'not_sent';
+    result.set(item.id, {
+      stage,
+      scans: n,
+      batch: entry
+        ? {
+            id: entry.batch.id,
+            batchNumber: entry.batch.batchNumber,
+            status: entry.batch.status,
+            entryStatus: entry.status,
+          }
+        : null,
+    });
+  }
+  return result;
 }
 
 /**

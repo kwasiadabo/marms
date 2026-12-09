@@ -6,7 +6,7 @@
 
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Plus, Upload, CheckCircle2, XCircle, RotateCcw, SkipForward, Trash2, ScanText } from 'lucide-react';
+import { Plus, Archive, Upload, CheckCircle2, XCircle, RotateCcw, SkipForward, Trash2, ScanText } from 'lucide-react';
 import { api, apiUrl } from '../../lib/api.js';
 import { useApi, useApiMutation, post, del, patch } from '../../lib/query.js';
 import { useCan } from '../../hooks/useCan.js';
@@ -27,6 +27,7 @@ import {
   Input,
   MetaList,
   PageLoader,
+  Select,
   StatusBadge,
   Tabs,
   Textarea,
@@ -224,6 +225,7 @@ export default function BatchDetailPage() {
   const [tab, setTab] = useState('items');
   const [action, setAction] = useState(null);
   const [adding, setAdding] = useState(null);
+  const [fromAccession, setFromAccession] = useState(false);
   const [review, setReview] = useState(null);
   const [editing, setEditing] = useState(null);
   const { data, isLoading, error, refetch } = useApi(['dig-batch', id], `/digitisation/batches/${id}`, null, {
@@ -302,6 +304,11 @@ export default function BatchDetailPage() {
             {['planned', 'in_progress', 'rework_required'].includes(b.status) && canCapture && (
               <Button size="sm" variant="secondary" icon={Plus} onClick={() => setAdding([])}>
                 Add records
+              </Button>
+            )}
+            {['planned', 'in_progress', 'rework_required'].includes(b.status) && canCapture && (
+              <Button size="sm" variant="secondary" icon={Archive} onClick={() => setFromAccession(true)}>
+                Add from an accession
               </Button>
             )}
           </>
@@ -741,6 +748,101 @@ export default function BatchDetailPage() {
           </div>
         )}
       </Dialog>
+      <AddFromAccessionDialog
+        open={fromAccession}
+        batchId={id}
+        invalidate={inval}
+        onClose={() => setFromAccession(false)}
+      />
     </div>
+  );
+}
+
+/**
+ * Adds every ready record made from one accession to the batch in one step. Only records that could be added one by
+ * one are taken; recordings, records already in a batch and records past cataloguing are left out, and the result
+ * lists each one left out with the reason.
+ *
+ * @param {object} props
+ * @param {boolean} props.open Whether the dialog is open.
+ * @param {string} props.batchId The batch.
+ * @param {Array} props.invalidate Query keys to refresh after adding.
+ * @param {() => void} props.onClose Closes the dialog.
+ * @returns {JSX.Element}
+ */
+function AddFromAccessionDialog({ open, batchId, invalidate, onClose }) {
+  const [accessionId, setAccessionId] = useState('');
+  const [result, setResult] = useState(null);
+  const accessions = useApi('accessions-with-records', '/accessions/with-records', null, { enabled: open });
+  const list = accessions.data?.data ?? [];
+  const add = useApiMutation(() => post(`/digitisation/batches/${batchId}/items/from-accession`, { accessionId }), {
+    invalidate,
+    onSuccess: (r) => setResult(r.data),
+  });
+  const close = () => {
+    setAccessionId('');
+    setResult(null);
+    onClose();
+  };
+  return (
+    <Dialog
+      open={open}
+      onClose={close}
+      title="Add records from an accession"
+      description="Adds every record made from the accession that is ready for scanning. Anything not ready is left out and listed with the reason."
+      footer={
+        result ? (
+          <Button onClick={close}>Done</Button>
+        ) : (
+          <>
+            <Button variant="secondary" onClick={close}>
+              Cancel
+            </Button>
+            <Button disabled={!accessionId} loading={add.isPending} onClick={() => add.mutate()}>
+              Add its records
+            </Button>
+          </>
+        )
+      }
+    >
+      {result ? (
+        <div className="space-y-3 text-sm">
+          <Alert tone={result.added.length ? 'success' : 'warning'}>
+            {result.added.length
+              ? `${result.added.length} record${result.added.length === 1 ? '' : 's'} added to the batch.`
+              : 'No records were added.'}
+          </Alert>
+          {result.skipped.length > 0 && (
+            <div>
+              <p className="mb-1.5 font-medium">Left out ({result.skipped.length}):</p>
+              <ul className="max-h-64 divide-y divide-line overflow-y-auto rounded-lg border border-line">
+                {result.skipped.map((s) => (
+                  <li key={s.id} className="px-3 py-2">
+                    <span className="font-mono text-xs text-accent-700">{s.referenceCode}</span> {s.title}
+                    <p className="text-xs text-ink-soft">This record {s.reason}.</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      ) : (
+        <Field label="Accession" help="Only accessions that already have records made from them are listed.">
+          <Select
+            value={accessionId}
+            onChange={(e) => setAccessionId(e.target.value)}
+            placeholder={
+              accessions.isLoading ? 'Loading…' : list.length ? 'Choose an accession' : 'No accessions have records yet'
+            }
+          >
+            {list.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.number} · {a.title}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
+    </Dialog>
   );
 }

@@ -396,6 +396,20 @@ router.post(
 
 /**
  * @openapi
+ * /digitisation/batches/{id}/items/from-accession:
+ *   post: { tags: [Digitisation], summary: "Add an accession's records that are ready to a batch; the rest are listed with the reason", responses: { 200: { description: Added and skipped records } } }
+ */
+router.post(
+  '/batches/:id/items/from-accession',
+  requireAnyPermission('digitisation.manage', 'digitisation.capture'),
+  validate({ params: idParams, body: z.object({ accessionId: uuid }) }),
+  async (req, res) => {
+    res.json({ data: await svc.addAccessionRecords(req.params.id, req.body.accessionId, req.user) });
+  },
+);
+
+/**
+ * @openapi
  * /digitisation/entries/{id}:
  *   delete: { tags: [Digitisation], summary: Take an item out of a batch before capture starts, responses: { 204: { description: Removed } } }
  */

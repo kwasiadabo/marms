@@ -116,6 +116,15 @@ router.get(
   },
 );
 
+/**
+ * @openapi
+ * /accessions/with-records:
+ *   get: { tags: [Accessions], summary: "Accessions that have records (number and title only), for choosing one when filtering records or digitising (items.read)", responses: { 200: { description: List } } }
+ */
+router.get('/with-records', requirePermission('items.read'), async (req, res) => {
+  res.json({ data: await svc.listAccessionsWithRecords() });
+});
+
 router.post('/bodies', RECORD, validate({ body: bodySchema }), async (req, res) => {
   res.status(201).json({ data: await svc.saveBody(null, req.body) });
 });

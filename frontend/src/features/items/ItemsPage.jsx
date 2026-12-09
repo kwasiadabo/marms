@@ -1,6 +1,6 @@
 /**
  * Staff list of items, with a tab for each workflow stage showing how many items are at that stage, a search box and
- * filters for type, access level, unit and shelf.
+ * filters for type, access level, unit, accession and shelf.
  *
  * @author Kwasi Adabo Boakye
  */
@@ -43,7 +43,9 @@ export default function ItemsPage() {
     shelfId: p.shelfId,
     unitId: p.unitId,
     classId: p.classId,
+    accessionId: p.accessionId,
   });
+  const accessions = useApi('accessions-with-records', '/accessions/with-records').data?.data ?? [];
   const shelves = useShelves(true).data?.data ?? [];
   const units = useUnits(true).data?.data ?? [];
   const counts = data?.meta?.statusCounts || {};
@@ -185,6 +187,14 @@ export default function ItemsPage() {
                 value={p.unitId}
                 onChange={(v) => set({ unitId: v })}
                 options={units.map((u) => ({ value: u.id, label: `${u.code} · ${u.name}` }))}
+              />
+            )}
+            {(accessions.length > 0 || p.accessionId) && (
+              <FilterSelect
+                label="Accession"
+                value={p.accessionId}
+                onChange={(v) => set({ accessionId: v })}
+                options={accessions.map((a) => ({ value: a.id, label: `${a.number} · ${a.title}` }))}
               />
             )}
             {shelves.length > 0 && (

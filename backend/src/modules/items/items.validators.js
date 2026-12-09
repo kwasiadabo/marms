@@ -147,6 +147,7 @@ export const listQuery = paginationSchema.extend({
   shelfId: uuid.optional(),
   unitId: uuid.optional(),
   classId: uuid.optional(),
+  accessionId: uuid.optional(),
 });
 
 export const fileUpdateSchema = z

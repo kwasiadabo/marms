@@ -29,6 +29,7 @@ import { containsPattern } from '../../utils/search.js';
 import { pageParams } from '../../utils/pagination.js';
 import { accessionWorkflow, EDITABLE } from '../../workflows/accession.workflow.js';
 import { registerItem } from '../items/items.service.js';
+import { digitisationStates } from '../digitisation/digitisation.service.js';
 import { nextArchivalReference } from '../units/units.service.js';
 import { readYears } from '../units/classListImport.js';
 
@@ -277,6 +278,27 @@ function actionsFor(a, user, { unarranged }) {
 }
 
 /**
+ * Lists the accessions that have records (made from their lines or linked to them), newest first, with only their
+ * number, title and status: what someone needs to pick one when filtering records or digitising an accession.
+ *
+ * @returns {Promise<Array<{ id: string, number: string, title: string, status: string }>>}
+ */
+export async function listAccessionsWithRecords() {
+  const lines = await models.AccessionItem.findAll({
+    where: { itemId: { [Op.ne]: null } },
+    attributes: ['accessionId'],
+    group: ['accessionId'],
+    raw: true,
+  });
+  if (!lines.length) return [];
+  return models.Accession.findAll({
+    where: { id: lines.map((l) => l.accessionId) },
+    attributes: ['id', 'number', 'title', 'status'],
+    order: [['createdAt', 'DESC']],
+  });
+}
+
+/**
  * One accession with everything its page shows: source, people, lines with the records made from them, documents
  * (without their storage keys), missing information, counts and the actions open to the user.
  *
@@ -309,11 +331,16 @@ export async function getAccession(id, user) {
     unarranged: accepted.filter((l) => !l.itemId).length,
   };
   const missing = describeMissing(a, lines);
+  // Where each record made from the accession stands in digitisation, and how many are at each stage.
+  const states = await digitisationStates([...new Set(lines.map((l) => l.itemId).filter(Boolean))]);
+  const digitisation = { records: Object.fromEntries(states), counts: {} };
+  for (const st of states.values()) digitisation.counts[st.stage] = (digitisation.counts[st.stage] || 0) + 1;
   return {
     ...a.toJSON(),
     documents: [...a.documents].sort((x, y) => new Date(x.createdAt) - new Date(y.createdAt)),
     lines,
     counts,
+    digitisation,
     missing,
     editable: EDITABLE.includes(a.status) && can(user, 'accessions.create'),
     actions: actionsFor(a, user, counts),

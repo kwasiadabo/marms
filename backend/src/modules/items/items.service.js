@@ -189,8 +189,8 @@ export async function getItemDetail(id, user) {
  * Words are matched separately in the reference code, title, creator, publisher, call number, shelf name and
  * unit name.
  *
- * @param {object} query Validated query: q, status, itemType, accessLevel, needsDigitisation, page, pageSize, sort,
- *   order.
+ * @param {object} query Validated query: q, status, itemType, accessLevel, needsDigitisation, accessionId (records
+ *   made from that accession or added to by one of its lines), page, pageSize, sort, order.
  * @returns {Promise<{ rows: object[], count: number, statusCounts: Record<string, number> }>}
  */
 export async function listItems(query) {
@@ -219,6 +219,15 @@ export async function listItems(query) {
   if (query.classId) base.classId = query.classId;
   if (query.accessLevel) base.accessLevel = query.accessLevel;
   if (query.needsDigitisation !== undefined) base.needsDigitisation = query.needsDigitisation;
+  if (query.accessionId) {
+    const lines = await models.AccessionItem.findAll({
+      where: { accessionId: query.accessionId, itemId: { [Op.ne]: null } },
+      attributes: ['itemId'],
+    });
+    (base[Op.and] ??= []).push({
+      [Op.or]: [{ accessionId: query.accessionId }, { id: [...new Set(lines.map((l) => l.itemId))] }],
+    });
+  }
   const where = query.status ? { ...base, status: query.status } : base;
   const sortable = ['referenceCode', 'archivalReference', 'title', 'status', 'yearStart', 'createdAt', 'updatedAt'];
   const [result, counts] = await Promise.all([

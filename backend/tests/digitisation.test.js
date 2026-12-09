@@ -15,6 +15,7 @@ import {
   rec,
   testUnitId,
   searcherWithPass,
+  uniq,
 } from './helpers.js';
 import { models } from '../src/database/models/index.js';
 import { storeOcrRun } from '../src/services/ocrReview.service.js';
@@ -373,5 +374,90 @@ describe('project and batch status changes leave a record', () => {
       after: { status: 'failed' },
     });
     expect(shown.history[0].reason).toContain('Funding withdrawn');
+  });
+});
+
+describe('digitising an accession', () => {
+  /**
+   * Records, approves and makes records from a transfer: three files and one recording.
+   *
+   * @returns {Promise<{ accession: object, records: object[] }>}
+   */
+  async function accessionWithRecords() {
+    const ktc = await models.DepositingBody.findOne({ where: { name: 'Kumasi Traditional Council' } });
+    const made = await archivist.post('/api/v1/accessions').send({
+      title: `KTC transfer ${uniq('D')}`,
+      method: 'transfer',
+      depositingBodyId: ktc.id,
+      receivedDate: '2026-12-01',
+      authority: 'Letter KTC/ADM/14',
+      extent: '1 box',
+      physicalCondition: 'Dry',
+      dateRange: '1950-1955',
+    });
+    const id = made.body.data.id;
+    const saved = await archivist.put(`/api/v1/accessions/${id}/lines`).send({
+      lines: ['Land file', 'Court returns', 'Minutes', 'Arbitration recording'].map((description, i) => ({
+        description,
+        boxNumber: String(i + 1),
+        quantity: 1,
+      })),
+    });
+    const lines = saved.body.data.lines;
+    await archivist.post(`/api/v1/accessions/${id}/actions`).send({ action: 'submit' });
+    await head.post(`/api/v1/accessions/${id}/actions`).send({ action: 'approve' });
+    const unitId = await testUnitId();
+    const files = await archivist
+      .post(`/api/v1/accessions/${id}/records`)
+      .send({ lineIds: lines.slice(0, 3).map((l) => l.id), unitId, itemType: 'file', numbered: false });
+    expect(files.status).toBe(201);
+    const av = await archivist
+      .post(`/api/v1/accessions/${id}/records`)
+      .send({ lineIds: [lines[3].id], unitId, itemType: 'recording', numbered: false });
+    expect(av.status).toBe(201);
+    return { accession: saved.body.data, records: [...files.body.data, ...av.body.data] };
+  }
+
+  it("adds an accession's ready records to a batch and lists the rest with the reason", async () => {
+    const { accession, records } = await accessionWithRecords();
+    // One record has already gone for approval, so it cannot be digitised in a batch.
+    await models.Item.update({ status: 'awaiting_approval' }, { where: { id: records[2].id } });
+    const { batch } = await plannedBatch();
+
+    // The batch's operator can find the accession and add its records, without access to accessions themselves.
+    expect((await digitiser.get(`/api/v1/accessions/${accession.id}`)).status).toBe(403);
+    const picks = await digitiser.get('/api/v1/accessions/with-records');
+    expect(picks.body.data.find((x) => x.id === accession.id)).toMatchObject({ number: accession.number });
+    const res = await digitiser
+      .post(`/api/v1/digitisation/batches/${batch.id}/items/from-accession`)
+      .send({ accessionId: accession.id });
+    expect(res.status).toBe(200);
+    expect(res.body.data.added.map((r) => r.id)).toEqual([records[0].id, records[1].id]);
+    const why = Object.fromEntries(res.body.data.skipped.map((r) => [r.id, r.reason]));
+    expect(why[records[2].id]).toMatch(/awaiting approval/);
+    expect(why[records[3].id]).toMatch(/recording/);
+    expect((await entriesOf(batch.id)).map((e) => e.itemId)).toEqual([records[0].id, records[1].id]);
+    const event = await models.ItemEvent.findOne({ where: { itemId: records[0].id, action: 'added_to_batch' } });
+    expect(event.note).toContain(accession.number);
+
+    // Adding again changes nothing: both are already in the batch.
+    const again = await head
+      .post(`/api/v1/digitisation/batches/${batch.id}/items/from-accession`)
+      .send({ accessionId: accession.id });
+    expect(again.body.data.added).toEqual([]);
+    expect(again.body.data.skipped.find((r) => r.id === records[0].id).reason).toMatch(/already in this batch/);
+
+    // The accession page shows where each record stands, and the records list filters by accession.
+    const page = (await archivist.get(`/api/v1/accessions/${accession.id}`)).body.data.digitisation;
+    expect(page.records[records[0].id]).toMatchObject({ stage: 'in_batch', batch: { id: batch.id } });
+    expect(page.records[records[3].id].stage).toBe('recording');
+    expect(page.counts).toMatchObject({ in_batch: 2, recording: 1 });
+    const list = await archivist.get(`/api/v1/items?accessionId=${accession.id}&pageSize=50`);
+    expect(list.body.data.map((r) => r.id).sort()).toEqual(records.map((r) => r.id).sort());
+
+    const unknown = await head
+      .post(`/api/v1/digitisation/batches/${batch.id}/items/from-accession`)
+      .send({ accessionId: '00000000-0000-4000-8000-000000000000' });
+    expect(unknown.status).toBe(404);
   });
 });
