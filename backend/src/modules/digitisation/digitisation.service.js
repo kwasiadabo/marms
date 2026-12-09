@@ -296,7 +296,7 @@ async function assertOperator(userId, t) {
     ],
     transaction: t,
   });
-  if (!u) throw badRequest('The operator must be an active searcher of staff who can capture');
+  if (!u) throw badRequest('The operator must be an active member of staff who can capture');
 }
 
 /**

@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MARMS Explained — a guide to becoming an expert</title>
+<link rel="stylesheet" href="marms.css">
+<style>
+  body { font-size: 10.6pt; line-height: 1.55; }
+  header.doc .mark { width: auto; height: 54px; }
+  h2 { font-size: 16pt; margin-top: 0; }
+  h2 .num { display: inline-block; min-width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 50%; background: var(--gold-bright); color: var(--green-dark); font-size: 12pt; margin-right: 8px; vertical-align: 2px; }
+  .chapter { break-before: page; }
+  .lede { font-size: 11.5pt; color: var(--soft); margin: 2px 0 10px; }
+  .big { background: var(--gold-soft); border: 1.5px solid var(--gold-bright); border-radius: 10px; padding: 10px 14px 10px 14px; margin: 10px 0; break-inside: avoid; }
+  .big b.t { display: block; color: var(--gold); font-size: 8.5pt; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
+  .say { background: var(--green-dark); color: #fff; border-radius: 10px; padding: 9px 14px; margin: 10px 0; break-inside: avoid; }
+  .say b.t { display: block; color: var(--gold-bright); font-size: 8.5pt; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
+  .say p { margin: 0; font-size: 11pt; }
+  .quiz { border: 1.5px dashed var(--green); border-radius: 10px; padding: 8px 14px; margin: 12px 0 4px; break-inside: avoid; }
+  .quiz b.t { color: var(--green); font-size: 8.5pt; letter-spacing: .08em; text-transform: uppercase; }
+  .quiz ol { margin: 4px 0 2px; }
+  .pic { text-align: center; margin: 10px 0 12px; break-inside: avoid; }
+  .pic svg { max-width: 100%; height: auto; }
+  .pic .cap { font-size: 8.6pt; color: var(--soft); margin-top: 3px; }
+  .grown { border-left: 3px solid var(--line); padding-left: 10px; color: #333; }
+  .grown > b.t { color: var(--soft); font-size: 8.5pt; letter-spacing: .08em; text-transform: uppercase; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; break-inside: avoid; background: #fff; }
+  .card b { color: var(--green-dark); }
+  .card small { display: block; color: var(--soft); font-size: 8.6pt; margin-top: 2px; }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .cover h1 { font-size: 34pt; color: var(--green-dark); margin: 14px 0 6px; }
+  .cover .sub { font-size: 13pt; color: var(--soft); }
+  .cover .logo { height: 110px; width: auto; margin: 0 auto; }
+  .toc2 { columns: 2; column-gap: 26px; font-size: 10.5pt; margin-top: 8px; }
+  .toc2 li { margin: 4px 0; break-inside: avoid; }
+  .n { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--green-dark); }
+  table td, table th { font-size: 9.4pt; }
+  .ans li { margin-bottom: 4px; }
+  .kbd { display: inline-block; border: 1px solid #bbb; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 8.8pt; background: #fafafa; }
+</style>
+</head>
+<body>
+
+<!-- Reusable drawings -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="person" viewBox="0 0 40 60">
+      <circle cx="20" cy="13" r="10" fill="currentColor"/>
+      <path d="M4 58 C4 36 10 27 20 27 C30 27 36 36 36 58 Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="box" viewBox="0 0 60 50">
+      <path d="M5 15 L30 5 L55 15 L55 42 L30 49 L5 42 Z" fill="#c8955a" stroke="#7a5427" stroke-width="2"/>
+      <path d="M5 15 L30 25 L55 15 M30 25 L30 49" fill="none" stroke="#7a5427" stroke-width="2"/>
+    </symbol>
+    <symbol id="file" viewBox="0 0 40 50">
+      <path d="M3 3 H27 L37 13 V47 H3 Z" fill="#fff" stroke="#145a3c" stroke-width="2.5"/>
+      <path d="M27 3 V13 H37" fill="none" stroke="#145a3c" stroke-width="2.5"/>
+      <path d="M9 22 H31 M9 29 H31 M9 36 H24" stroke="#145a3c" stroke-width="2.5"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 30 20">
+      <path d="M0 10 H22 M15 3 L24 10 L15 17" fill="none" stroke="#d9a521" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="lock" viewBox="0 0 30 36">
+      <path d="M8 16 V10 A7 7 0 0 1 22 10 V16" fill="none" stroke="#9f1d1d" stroke-width="3"/>
+      <rect x="3" y="16" width="24" height="18" rx="3" fill="#9f1d1d"/>
+    </symbol>
+    <symbol id="tick" viewBox="0 0 30 30">
+      <circle cx="15" cy="15" r="14" fill="#145a3c"/>
+      <path d="M8 15 L13 20 L22 10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="cross" viewBox="0 0 30 30">
+      <circle cx="15" cy="15" r="14" fill="#9f1d1d"/>
+      <path d="M10 10 L20 20 M20 10 L10 20" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <img class="logo" src="../../frontend/public/brand/logo.png" alt="">
+  <p style="color:var(--gold);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:9pt;margin-top:18px">Manhyia Archives · MARMS 1.0.1.4</p>
+  <h1>MARMS Explained</h1>
+  <p class="sub">Every feature and every process, broken down so simply that you could explain it to a ten-year-old —<br>and therefore to anyone.</p>
+  <div class="pic" style="margin-top:26px">
+    <svg viewBox="0 0 560 90" width="520">
+      <use href="#box" x="0" y="20" width="70" height="58"/>
+      <use href="#arrow" x="78" y="38" width="36" height="24"/>
+      <use href="#file" x="122" y="18" width="48" height="60"/>
+      <use href="#arrow" x="178" y="38" width="36" height="24"/>
+      <rect x="222" y="22" width="70" height="52" rx="6" fill="#0f3d2c"/><rect x="230" y="30" width="54" height="34" rx="2" fill="#e7f2ec"/><path d="M236 56 L250 42 L262 52 L270 46 L280 56 Z" fill="#145a3c"/>
+      <use href="#arrow" x="300" y="38" width="36" height="24"/>
+      <rect x="344" y="44" width="80" height="10" rx="2" fill="#7a5427"/><rect x="352" y="54" width="6" height="22" fill="#7a5427"/><rect x="410" y="54" width="6" height="22" fill="#7a5427"/>
+      <use href="#file" x="368" y="24" width="18" height="22"/>
+      <use href="#person" x="392" y="6" width="28" height="42" style="color:#145a3c"/>
+      <use href="#arrow" x="432" y="38" width="36" height="24"/>
+      <use href="#tick" x="478" y="26" width="44" height="44"/>
+    </svg>
+    <div class="cap">A box of papers arrives → it becomes a described record → it is photographed → a searcher reads it at the desk → safely back on the shelf.</div>
+  </div>
+  <p style="margin-top:30px;color:var(--soft);font-size:9pt">December 2026 · Developed by Variable-x Solutions</p>
+</section>
+
+<!-- ============ HOW TO USE ============ -->
+<section class="chapter">
+<h2>How to use this guide</h2>
+<p>To be an expert in MARMS you need to be able to answer three questions about every feature: <b>what is it for</b>,
+<b>who does it</b>, and <b>what are the rules</b>. Each chapter gives you those answers in the same shape:</p>
+<div class="cards">
+  <div class="card"><b>The big idea</b><small>A picture from everyday life that works exactly like the feature. Start your explanations here.</small></div>
+  <div class="card"><b>How it really works</b><small>The actual steps and screens in MARMS, in order.</small></div>
+  <div class="card"><b>Rules to remember</b><small>The numbers and limits MARMS enforces. People will ask you about these.</small></div>
+  <div class="card"><b>Say it in one breath</b><small>One sentence you can use when someone asks "what does this do?"</small></div>
+</div>
+<p>Every chapter ends with <b>Check yourself</b> questions. The answers are at the back. If you can answer them all without
+looking, you can explain MARMS to anyone.</p>
+<div class="tip"><b>Best way to learn:</b> read a chapter, then sign in to the demonstration system with the matching account
+(see <i>MARMS Demonstration Accounts and Roles</i>) and do the thing yourself. Then try explaining it out loud to someone.</div>
+
+<h3>What's inside</h3>
+<ol class="toc2">
+  <li>What MARMS is</li>
+  <li>The people and their jobs</li>
+  <li>How records are arranged and who may see them</li>
+  <li>Accessions: receiving records</li>
+  <li>The life of a record</li>
+  <li>Digitisation and OCR</li>
+  <li>Searchers, tickets and passes</li>
+  <li>The search room desk</li>
+  <li>Requests from searchers</li>
+  <li>The Cashier</li>
+  <li>Safeguarding the records</li>
+  <li>Audio-visual recordings</li>
+  <li>The public portal</li>
+  <li>Administration</li>
+  <li>Under the hood: how MARMS keeps things safe</li>
+  <li>One record's whole story</li>
+  <li>Cheat sheet: the numbers and words</li>
+  <li>Questions people will ask you</li>
+  <li>Answers to "Check yourself"</li>
+</ol>
+</section>
+
+<!-- ============ 1 WHAT IS MARMS ============ -->
+<section class="chapter">
+<h2><span class="num">1</span>What MARMS is</h2>
+<p class="lede">The careful notebook and rule-keeper of the Manhyia Archives.</p>
+
+<div class="big"><b class="t">The big idea</b>
+Imagine the Asante kingdom has a giant memory box: letters, court cases, stool histories, minute books, photographs and
+videos going back many years. That box is the <b>Manhyia Archives</b> at Manhyia Palace in Kumasi. Now imagine a very
+careful helper who writes down <i>every</i> paper that goes into the box, knows exactly which shelf it sits on, decides
+who is allowed to read it, watches it whenever someone borrows it, and never forgets anything that happened.
+That helper is <b>MARMS</b>: the <b>M</b>anhyia <b>A</b>rchives <b>R</b>ecords <b>M</b>anagement <b>S</b>ystem.
+</div>
+
+<div class="pic">
+<svg viewBox="0 0 640 170" width="600">
+  <g font-family="Helvetica, Arial" font-size="11" text-anchor="middle" fill="#161616">
+    <rect x="5" y="20" width="110" height="120" rx="10" fill="#fbf3dc" stroke="#d9a521"/>
+    <use href="#box" x="30" y="35" width="60" height="50"/>
+    <text x="60" y="105" font-weight="700">1. Arrives</text><text x="60" y="120">Accessions</text>
+    <use href="#arrow" x="118" y="70" width="26" height="18"/>
+    <rect x="147" y="20" width="110" height="120" rx="10" fill="#e7f2ec" stroke="#145a3c"/>
+    <use href="#file" x="182" y="32" width="40" height="52"/>
+    <text x="202" y="105" font-weight="700">2. Described</text><text x="202" y="120">Records</text>
+    <use href="#arrow" x="260" y="70" width="26" height="18"/>
+    <rect x="289" y="20" width="110" height="120" rx="10" fill="#e7f2ec" stroke="#145a3c"/>
+    <rect x="314" y="38" width="60" height="44" rx="5" fill="#0f3d2c"/><circle cx="344" cy="60" r="12" fill="#e7f2ec"/><circle cx="344" cy="60" r="6" fill="#0f3d2c"/>
+    <text x="344" y="105" font-weight="700">3. Photographed</text><text x="344" y="120">Digitisation</text>
+    <use href="#arrow" x="402" y="70" width="26" height="18"/>
+    <rect x="431" y="20" width="110" height="120" rx="10" fill="#e7f2ec" stroke="#145a3c"/>
+    <use href="#person" x="466" y="30" width="34" height="52" style="color:#145a3c"/>
+    <text x="486" y="105" font-weight="700">4. Read</text><text x="486" y="120">Search room</text>
+    <use href="#arrow" x="544" y="70" width="26" height="18"/>
+    <rect x="573" y="20" width="62" height="120" rx="10" fill="#0f3d2c"/>
+    <use href="#lock" x="589" y="40" width="30" height="36" />
+    <text x="604" y="105" font-weight="700" fill="#fff">5. Safe</text><text x="604" y="120" fill="#d6e8dd">Back on</text><text x="604" y="133" fill="#d6e8dd">the shelf</text>
+  </g>
+</svg>
+<div class="cap">The journey every record makes. Each step is a chapter in this guide.</div>
+</div>
+
+<h3>How it really works</h3>
+<p>MARMS has two doors:</p>
+<table>
+  <thead><tr><th style="width:22%">Door</th><th style="width:28%">Who walks through it</th><th>What happens inside</th></tr></thead>
+  <tbody>
+    <tr><td><b>The staff area</b></td><td>Archivists, the Cashier, transcribers, translators, management, the Administrator</td><td>All the work: receiving records, describing them, photographing them, running the search room, taking money, protecting the records, transcribing videos.</td></tr>
+    <tr><td><b>The public portal</b></td><td>Anyone; registered searchers for more</td><td>Searching the lists of records (the <i>finding aids</i>), applying for a ticket, viewing photos of open records, asking for visits and copies.</td></tr>
+  </tbody>
+</table>
+<p>Two ideas run through the whole system. Remember them; they explain almost every rule:</p>
+<div class="cards">
+  <div class="card"><b>1. Everything follows fixed steps.</b><small>Like a board game, each thing (a record, a request, a recording) can only move to certain squares, and only certain players may move it. A screen only shows the buttons that are allowed right now.</small></div>
+  <div class="card"><b>2. Everything is written down for ever.</b><small>Every change, by anyone, goes into the audit trail, which is sealed so that nobody can secretly change the past (chapter 15).</small></div>
+</div>
+<div class="say"><b class="t">Say it in one breath</b><p>MARMS keeps track of every record in the Manhyia Archives from the day it arrives until a researcher reads it, and makes sure only the right people do the right things with it.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol>
+  <li>What do the letters MARMS stand for?</li>
+  <li>What are the two "doors" into MARMS, and who uses each?</li>
+  <li>Why does a screen sometimes not show a button you expected?</li>
+</ol></div>
+</section>
+
+<!-- ============ 2 PEOPLE ============ -->
+<section class="chapter">
+<h2><span class="num">2</span>The people and their jobs</h2>
+<p class="lede">Nine staff roles and one public role. Each person gets only the keys their job needs.</p>
+
+<div class="big"><b class="t">The big idea</b>
+Think of a school. The <b>headteacher</b> makes the big decisions; <b>teachers</b> do the daily teaching; the
+<b>librarian</b> lends books; the <b>bursar</b> takes the fees; the <b>caretaker</b> holds the building keys but doesn't
+mark exams. Nobody marks their <i>own</i> homework. MARMS works the same way: each role is a job with its own keys, and
+important things always need a <b>second person</b> to check.
+</div>
+
+<div class="pic">
+<svg viewBox="0 0 640 150" width="600">
+  <g font-family="Helvetica, Arial" font-size="9.5" text-anchor="middle" fill="#161616">
+    <g><use href="#person" x="18" y="10" width="40" height="60" style="color:#0f3d2c"/><text x="38" y="88" font-weight="700">Senior</text><text x="38" y="100" font-weight="700">Archivist</text><text x="38" y="114" fill="#555149">headteacher</text></g>
+    <g><use href="#person" x="82" y="10" width="40" height="60" style="color:#145a3c"/><text x="102" y="88" font-weight="700">Archivist</text><text x="102" y="114" fill="#555149">teacher</text></g>
+    <g><use href="#person" x="146" y="10" width="40" height="60" style="color:#3fa574"/><text x="166" y="88" font-weight="700">Attendant</text><text x="166" y="114" fill="#555149">librarian</text></g>
+    <g><use href="#person" x="210" y="10" width="40" height="60" style="color:#d9a521"/><text x="230" y="88" font-weight="700">Cashier</text><text x="230" y="114" fill="#555149">bursar</text></g>
+    <g><use href="#person" x="274" y="10" width="40" height="60" style="color:#6e4f07"/><text x="294" y="88" font-weight="700">Digitisation</text><text x="294" y="100" font-weight="700">Officer</text><text x="294" y="114" fill="#555149">photographer</text></g>
+    <g><use href="#person" x="338" y="10" width="40" height="60" style="color:#7a5427"/><text x="358" y="88" font-weight="700">Transcriber</text><text x="358" y="114" fill="#555149">writes Twi</text></g>
+    <g><use href="#person" x="402" y="10" width="40" height="60" style="color:#a86d32"/><text x="422" y="88" font-weight="700">Translator</text><text x="422" y="114" fill="#555149">writes English</text></g>
+    <g><use href="#person" x="466" y="10" width="40" height="60" style="color:#57534a"/><text x="486" y="88" font-weight="700">Management</text><text x="486" y="114" fill="#555149">school board</text></g>
+    <g><use href="#person" x="530" y="10" width="40" height="60" style="color:#24211c"/><text x="550" y="88" font-weight="700">Admin&#173;istrator</text><text x="550" y="114" fill="#555149">caretaker</text></g>
+    <g><use href="#person" x="594" y="10" width="40" height="60" style="color:#9b9384"/><text x="614" y="88" font-weight="700">Searcher</text><text x="614" y="114" fill="#555149">visitor</text></g>
+  </g>
+</svg>
+<div class="cap">The ten roles, with the school job each one is most like.</div>
+</div>
+
+<table>
+  <thead><tr><th style="width:21%">Role</th><th>What they do</th><th style="width:27%">What they can NOT do</th></tr></thead>
+  <tbody>
+    <tr><td><b>Senior Archivist</b><br><small>head of the archives</small></td><td>The final "yes" on what the public sees: releases records, approves accessions, plans digitisation, assigns video work, voids wrong receipts. Can also do everything an Archivist does.</td><td>Take money; manage accounts; approve their own work</td></tr>
+    <tr><td><b>Archivist</b></td><td>Receives and describes records, approves searchers and restricted access, works the desk, handles copies, keeps the missing register, reviews other people's scanning, OCR and transcription work.</td><td>Release records; approve accessions</td></tr>
+    <tr><td><b>Search Room Attendant</b></td><td>Runs the reading room: visitors' book, walk-in applications, fetching, issuing and receiving records, copies.</td><td>Approve searchers or restricted access</td></tr>
+    <tr><td><b>Cashier</b></td><td>Takes cash and MoMo, prints numbered receipts, sees daily takings.</td><td>See the records; cancel a receipt</td></tr>
+    <tr><td><b>Digitisation Officer</b></td><td>Photographs (scans) records in batches, checks colleagues' batches, corrects OCR text.</td><td>Check their own batch</td></tr>
+    <tr><td><b>Transcriber / Translator</b></td><td>Writes down what's said in videos in Twi / turns approved Twi into English.</td><td>Approve their own work</td></tr>
+    <tr><td><b>Management</b></td><td>Reads reports and the audit trail.</td><td>Change anything</td></tr>
+    <tr><td><b>Administrator</b></td><td>Accounts, roles, settings and fees, record groups and locations, system health.</td><td>Describe, release or hand out records; change their own roles</td></tr>
+    <tr><td><b>Searcher</b> (public)</td><td>Searches, applies for a ticket, views photos of open records, makes requests.</td><td>See the staff area</td></tr>
+  </tbody>
+</table>
+
+<h3>The "two keys" rule (separation of duties)</h3>
+<div class="pic">
+<svg viewBox="0 0 520 110" width="470">
+  <g font-family="Helvetica, Arial" font-size="11" text-anchor="middle">
+    <use href="#person" x="20" y="15" width="44" height="66" style="color:#145a3c"/>
+    <text x="42" y="98">Kofi sends it</text>
+    <use href="#file" x="90" y="30" width="34" height="42"/>
+    <use href="#arrow" x="132" y="42" width="34" height="20"/>
+    <use href="#person" x="175" y="15" width="44" height="66" style="color:#0f3d2c"/>
+    <text x="197" y="98">Ama checks it</text>
+    <use href="#tick" x="226" y="34" width="30" height="30"/>
+    <line x1="290" y1="10" x2="290" y2="100" stroke="#e5e0d4" stroke-width="2"/>
+    <use href="#person" x="320" y="15" width="44" height="66" style="color:#145a3c"/>
+    <text x="400" y="98">Kofi can't check his own</text>
+    <use href="#file" x="372" y="30" width="34" height="42"/>
+    <use href="#arrow" x="412" y="42" width="34" height="20"/>
+    <use href="#cross" x="452" y="30" width="38" height="38"/>
+  </g>
+</svg>
+</div>
+<p>Nobody approves their own work. The person who sends a record for review cannot release it; the person who submits an
+accession cannot approve it; nobody reviews their own transcription, translation or scanning batch. Money is split too:
+the Cashier takes payments but only the Senior Archivist can cancel (void) one.</p>
+<div class="grown"><b class="t">The grown-up version</b><br>
+Each role is a bundle of <i>permissions</i> (for example "release records" or "receive payments"). The menu shows only the
+pages your permissions allow, and the <b>server checks the same permissions on every action</b>, so hiding a button is
+not the only protection: typing a page's address won't get you in. The Administrator can change which permissions each
+role has, and a person can hold more than one role.</div>
+<div class="say"><b class="t">Say it in one breath</b><p>Everyone gets only the keys their job needs, and anything important needs a second person to say yes.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol start="4">
+  <li>Which role is the only one that can release a record into the public finding aids?</li>
+  <li>The Administrator controls everyone's account. Can the Administrator hand a record to a searcher?</li>
+  <li>A Cashier takes GH¢100 by mistake. Who can cancel the receipt?</li>
+  <li>If you hide a button, is that enough to stop someone? What else does MARMS do?</li>
+</ol></div>
+</section>
+
+<!-- ============ 3 ARRANGEMENT ============ -->
+<section class="chapter">
+<h2><span class="num">3</span>How records are arranged and who may see them</h2>
+<p class="lede">Every record has an address, and a traffic light that says who may look.</p>
+
+<div class="big"><b class="t">The big idea: an address</b>
+A letter reaches your house because of its address: <i>town → street → house number</i>. A record in the archive has an
+address too: <b>record group → class → number</b>. So <b>MAG 1/6/23</b> means "group MAG 1 (Kumasi Traditional Council),
+class 6, record number 23". Like house numbers on a street, no two records can share the same address.
+</div>
+
+<div class="pic">
+<svg viewBox="0 0 560 120" width="520">
+  <g font-family="Helvetica, Arial" text-anchor="middle">
+    <text x="280" y="40" font-size="38" font-weight="700" fill="#0f3d2c" font-family="Menlo, monospace">MAG 1 / 6 / 23</text>
+    <path d="M150 52 V70 H230 V52" fill="none" stroke="#d9a521" stroke-width="2.5"/>
+    <path d="M276 52 V70 H306 V52" fill="none" stroke="#d9a521" stroke-width="2.5"/>
+    <path d="M350 52 V70 H412 V52" fill="none" stroke="#d9a521" stroke-width="2.5"/>
+    <g font-size="11.5" fill="#161616">
+      <text x="190" y="90" font-weight="700">Record group</text><text x="190" y="105">the "town": who made it</text>
+      <text x="291" y="90" font-weight="700">Class</text><text x="291" y="105">the "street"</text>
+      <text x="381" y="90" font-weight="700">Number</text><text x="381" y="105">the "house"</text>
+    </g>
+  </g>
+</svg>
+</div>
+
+<table>
+  <thead><tr><th style="width:24%">A record has…</th><th>What it is</th></tr></thead>
+  <tbody>
+    <tr><td><b>Archival reference</b></td><td>The address, e.g. <span class="mono">MAG 1/6/23</span>. MARMS suggests the next free number in the class.</td></tr>
+    <tr><td><b>System number</b></td><td>Like a birth certificate number, e.g. <span class="mono">MA/2026/0013</span>. Given the moment the record is registered; it never changes, even if the address does.</td></tr>
+    <tr><td><b>Former reference</b></td><td>The old number written on the record itself, kept so nothing is lost.</td></tr>
+    <tr><td><b>Kind</b></td><td>File, volume, court docket, minute book, stool history, photograph, map, recording… Court dockets also note court, case number, plaintiff and defendant ("Plaintiff vrs. Defendant"); stool histories note the stool, division, informant and recorder.</td></tr>
+    <tr><td><b>Dates</b></td><td>As written ("c. 1950s") plus a first and last year. The last year drives the thirty-year rule.</td></tr>
+    <tr><td><b>Location and condition</b></td><td>Which repository, bay and shelf (picked from a list so it's always spelled the same), and good / fair / poor / fragile.</td></tr>
+  </tbody>
+</table>
+<p>Record groups have <b>MAG codes</b>: MAG 1 Kumasi Traditional Council, MAG 2 Asantehene's Private Secretary's Office,
+MAG 4 Treasury, MAG 7 Chief Court Registrar's Office, MAG 21 Asanteman Council, and so on. A group or class that is in use
+is <i>retired</i>, never deleted.</p>
+
+<h3>The access traffic light</h3>
+<div class="big"><b class="t">The big idea: a traffic light</b>
+Every record carries a light that tells MARMS who may see it.
+</div>
+<div class="pic">
+<svg viewBox="0 0 600 150" width="560">
+  <g font-family="Helvetica, Arial" font-size="11" text-anchor="middle" fill="#161616">
+    <rect x="10" y="10" width="130" height="130" rx="12" fill="#e7f2ec"/><circle cx="75" cy="50" r="24" fill="#1f8a5a"/>
+    <text x="75" y="96" font-weight="700">OPEN</text><text x="75" y="111">anyone may read;</text><text x="75" y="124">photos shown online</text>
+    <rect x="155" y="10" width="130" height="130" rx="12" fill="#fbf3dc"/><circle cx="220" cy="50" r="24" fill="#e8b524"/>
+    <text x="220" y="96" font-weight="700">RESTRICTED</text><text x="220" y="111">ask the Archivist</text><text x="220" y="124">every time</text>
+    <rect x="300" y="10" width="130" height="130" rx="12" fill="#fbeaea"/><circle cx="365" cy="50" r="24" fill="#9f1d1d"/>
+    <text x="365" y="96" font-weight="700">CLOSED</text><text x="365" y="111">asleep until a date</text><text x="365" y="124">(thirty-year rule)</text>
+    <rect x="445" y="10" width="145" height="130" rx="12" fill="#eeeeee"/><circle cx="517" cy="50" r="24" fill="#57534a"/>
+    <text x="517" y="96" font-weight="700">STAFF ONLY</text><text x="517" y="111">not in the public</text><text x="517" y="124">lists at all</text>
+  </g>
+</svg>
+</div>
+<table>
+  <tbody>
+    <tr><td style="width:20%"><b>Open</b></td><td>Listed in the finding aids, can be read in the search room, and its photos are shown online to searchers with a valid ticket or pass.</td></tr>
+    <tr><td><b>Restricted</b></td><td>Listed, but <i>each</i> reading needs the Archivist's approval with a reason written down. Used for sensitive chieftaincy, stool land and court material.</td></tr>
+    <tr><td><b>Closed</b></td><td>Listed, but not produced or shown until a date. If nobody picks a date, MARMS works it out: <b>last year + 30</b>.</td></tr>
+    <tr><td><b>Staff only</b></td><td>Not in the public finding aids at all.</td></tr>
+  </tbody>
+</table>
+<div class="tip"><b>Worked example of the thirty-year rule:</b> a minute book's last entry is from 1999. 1999 + 30 = <b>2029</b>. So in
+December 2026 it is still closed; it opens in 2029. A file whose last year is 1950 opened in 1980, so it can be open now.</div>
+<p>Some things are <b>never</b> shown to the public whatever the light says: how the archive got the record, its shelf
+location, and staff's internal notes.</p>
+<div class="say"><b class="t">Say it in one breath</b><p>Every record has an address like MAG 1/6/23 and a traffic light (open, restricted, closed or staff only) that decides who may see it.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol start="8">
+  <li>In <span class="mono">MAG 7/2/14</span>, what is 7, what is 2 and what is 14?</li>
+  <li>What is the difference between the archival reference and the system number?</li>
+  <li>A court record book's last year is 2001. Under the thirty-year rule, when does it open?</li>
+  <li>A searcher wants to read a restricted record. What has to happen first?</li>
+</ol></div>
+</section>
+
+<!-- ============ 4 ACCESSIONS ============ -->
+<section class="chapter">
+<h2><span class="num">4</span>Accessions: receiving records</h2>
+<p class="lede">How a delivery of papers becomes part of the archive.</p>
+
+<div class="big"><b class="t">The big idea: a delivery with a packing list</b>
+When a parcel arrives, a careful person writes down who sent it, opens it, ticks each thing off the packing list, puts
+aside anything dirty to clean first, and only then puts things on the shelves. An <b>accession</b> is exactly that: the
+record of one delivery of papers to the archive.
+</div>
+
+<div class="pic">
+<svg viewBox="0 0 640 120" width="600">
+  <g font-family="Helvetica, Arial" font-size="11" text-anchor="middle" fill="#161616">
+    <rect x="5" y="15" width="110" height="80" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="60" y="48" font-weight="700">Draft</text><text x="60" y="64">staff write down</text><text x="60" y="78">what came</text>
+    <use href="#arrow" x="120" y="45" width="30" height="20"/>
+    <rect x="155" y="15" width="110" height="80" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="210" y="48" font-weight="700">Submitted</text><text x="210" y="64">sent to the Senior</text><text x="210" y="78">Archivist</text>
+    <use href="#arrow" x="270" y="45" width="30" height="20"/>
+    <rect x="305" y="15" width="110" height="80" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="360" y="48" font-weight="700">Approved</text><text x="360" y="64">each line accepted</text><text x="360" y="78">or refused</text>
+    <use href="#arrow" x="420" y="45" width="30" height="20"/>
+    <rect x="455" y="15" width="110" height="80" rx="10" fill="#0f3d2c"/><text x="510" y="48" font-weight="700" fill="#fff">Closed</text><text x="510" y="64" fill="#d6e8dd">every line made</text><text x="510" y="78" fill="#d6e8dd">into records</text>
+    <text x="320" y="113" fill="#555149">The Senior Archivist may instead <tspan font-weight="700">query</tspan> it (back for changes) or <tspan font-weight="700">reject</tspan> it, always with a note.</text>
+  </g>
+</svg>
+</div>
+
+<h3>How it really works</h3>
+<ol>
+  <li><b>Who sent it.</b> The <i>depositing body</i> (a council, office or donor) is picked from a list. Each body has the record group its papers usually go to: Kumasi Traditional Council → MAG 1, Private Secretary's Office → MAG 2, Treasury → MAG 4, Chief Court Registrar → MAG 7, Asanteman Council → MAG 21. Staff record it for them; depositing bodies don't use MARMS.</li>
+  <li><b>Write it down.</b> <span class="ui">Record an accession</span>: method (transfer, donation, deposit or purchase), date received, who delivered it, summary. It gets a number like <span class="mono">ACC/2026/0004</span>.</li>
+  <li><b>Tick off the packing list.</b> A <i>line</i> for each box, file or volume (lines can be pasted from a spreadsheet). Attach the transfer letter or deed of gift; attachments are virus-checked.</li>
+  <li><b>Clean first?</b> Material needing cleaning or fumigation goes into <b>quarantine</b>. An accession in quarantine cannot be approved.</li>
+  <li><b>Submit.</b> The Senior Archivist is notified. The person who submitted can still recall it while it waits.</li>
+  <li><b>Decide.</b> Someone <i>else</i> approves (accepting or refusing each line), queries it, or rejects it.</li>
+  <li><b>Arrange.</b> For each accepted line: <span class="ui">Make records</span> (creates new records with the next free references) or <span class="ui">Link</span> (joins it to a record that already exists). Each record remembers which accession it came from.</li>
+  <li><b>Close</b> once every accepted line is arranged, and print the <b>acknowledgement</b> for the depositing body: a receipt that says "we got your papers".</li>
+</ol>
+<div class="say"><b class="t">Say it in one breath</b><p>An accession is the record of one delivery: who sent what, checked line by line by a second person, then turned into records on the shelves.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol start="12">
+  <li>Name the four methods by which records can arrive.</li>
+  <li>Why can't an accession in quarantine be approved?</li>
+  <li>What is the difference between "Make records" and "Link"?</li>
+  <li>What does the depositing body get at the end?</li>
+</ol></div>
+</section>
+
+<!-- ============ 5 LIFE OF A RECORD ============ -->
+<section class="chapter">
+<h2><span class="num">5</span>The life of a record</h2>
+<p class="lede">From "just arrived" to "anyone can find it": six stages, like a board game.</p>
+
+<div class="big"><b class="t">The big idea: baking and selling a cake</b>
+First you bring the ingredients in (<b>Received</b>). You bake it (<b>Being described</b>). Maybe you photograph it for the
+menu (<b>Digitisation</b>). A <i>different</i> chef tastes it (<b>Awaiting review</b>). If it's good it goes in the shop
+window (<b>Available</b>); if not, it goes back to the kitchen with a note. If something's wrong later, it's taken out of
+the window (<b>Withdrawn</b>).
+</div>
+
+<div class="pic">
+<svg viewBox="0 0 650 150" width="610">
+  <g font-family="Helvetica, Arial" font-size="10.5" text-anchor="middle" fill="#161616">
+    <rect x="2" y="30" width="92" height="56" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.6"/><text x="48" y="55" font-weight="700">Received</text><text x="48" y="70">registered</text>
+    <use href="#arrow" x="96" y="48" width="22" height="16"/>
+    <rect x="120" y="30" width="96" height="56" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.6"/><text x="168" y="55" font-weight="700">Being</text><text x="168" y="70" font-weight="700">described</text>
+    <use href="#arrow" x="218" y="48" width="22" height="16"/>
+    <rect x="242" y="30" width="96" height="56" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.6" stroke-dasharray="5 3"/><text x="290" y="55" font-weight="700">Digitisation</text><text x="290" y="70">(optional)</text>
+    <use href="#arrow" x="340" y="48" width="22" height="16"/>
+    <rect x="364" y="30" width="96" height="56" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.6"/><text x="412" y="55" font-weight="700">Awaiting</text><text x="412" y="70" font-weight="700">review</text>
+    <use href="#arrow" x="462" y="48" width="22" height="16"/>
+    <rect x="486" y="30" width="80" height="56" rx="10" fill="#0f3d2c"/><text x="526" y="55" font-weight="700" fill="#fff">Available</text><text x="526" y="70" fill="#d6e8dd">public</text>
+    <use href="#arrow" x="568" y="48" width="22" height="16"/>
+    <rect x="592" y="30" width="56" height="56" rx="10" fill="#eee" stroke="#9b9384"/><text x="620" y="55" font-weight="700">With-</text><text x="620" y="70" font-weight="700">drawn</text>
+    <path d="M412 88 C412 130 168 130 168 90" fill="none" stroke="#9f1d1d" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#)"/>
+    <path d="M162 98 L168 88 L175 98" fill="none" stroke="#9f1d1d" stroke-width="2"/>
+    <text x="290" y="140" fill="#9f1d1d">returned with a note if it isn't ready</text>
+  </g>
+</svg>
+</div>
+
+<table>
+  <thead><tr><th style="width:17%">Step</th><th style="width:17%">Who</th><th>What happens</th></tr></thead>
+  <tbody>
+    <tr><td><b>Register</b></td><td>Archivist</td><td>Group, class, reference, kind, title. The system number is given at once. (Records made from an accession are registered there.)</td></tr>
+    <tr><td><b>Describe</b></td><td>Archivist</td><td>Fill in the full description. The first save moves it to <i>Being described</i>.</td></tr>
+    <tr><td><b>Digitise</b></td><td>Archivist or Digitisation Officer</td><td>Optional: upload scans (chapter 6).</td></tr>
+    <tr><td><b>Send for review</b></td><td>Archivist</td><td>Only when complete: group, reference, title, kind, dates, extent or volumes, language and location must all be filled in.</td></tr>
+    <tr><td><b>Release</b></td><td>Senior Archivist</td><td>It becomes <i>Available</i> in the finding aids, or goes back with a note. Whoever sent it can't release it.</td></tr>
+    <tr><td><b>Withdraw</b></td><td>Senior Archivist</td><td>Takes it out of public view, with a reason. It can be reopened for description.</td></tr>
+  </tbody>
+</table>
+<p>Each record's page has tabs: the description, the scans, the <b>history</b> of every change, <b>safeguarding</b> (every time it was
+issued, condition notes, missing-register entries) and, for recordings, the transcription.</p>
+<h3>The Class List</h3>
+<p>The <span class="ui">Class list</span> button makes a <b>Word document</b> laid out like the archive's traditional printed class lists:
+each group, each class, then its records with Reference, Title, Vols, Date, Remarks and Access. Withdrawn records are left out.
+Old class lists in Word can also be <b>imported</b>: each row becomes a registered record, and rows already imported are skipped, so
+running it twice is safe.</p>
+<div class="say"><b class="t">Say it in one breath</b><p>A record is registered, described, optionally photographed, checked by a second person and then released for the public to find.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol start="16">
+  <li>List the six stages of a record in order.</li>
+  <li>Kofi described a record and sent it for review. Can Kofi release it? Who can?</li>
+  <li>Name four things a record must have before it can be released.</li>
+  <li>What does the Class list button produce?</li>
+</ol></div>
+</section>
+
+<!-- ============ 6 DIGITISATION ============ -->
+<section class="chapter">
+<h2><span class="num">6</span>Digitisation and OCR</h2>
+<p class="lede">Taking careful photos of the pages, and teaching the computer to read them.</p>
+
+<div class="big"><b class="t">The big idea: a tray of cookies</b>
+Bakers don't bake one cookie at a time; they bake a <b>tray</b> (a <b>batch</b>). Several trays make one big order (a
+<b>project</b>). When a tray comes out, a <i>different</i> baker checks every cookie: is it whole? Is it the right colour?
+Is it burnt? Good trays go to the shop; bad ones go back in the oven (<b>rework</b>).
+</div>
+
+<div class="pic">
+<svg viewBox="0 0 650 120" width="610">
+  <g font-family="Helvetica, Arial" font-size="10.5" text-anchor="middle" fill="#161616">
+    <g><rect x="2" y="25" width="90" height="50" rx="9" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="47" y="54" font-weight="700">Planned</text></g>
+    <use href="#arrow" x="94" y="40" width="20" height="16"/>
+    <g><rect x="116" y="25" width="90" height="50" rx="9" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="161" y="48" font-weight="700">Capturing</text><text x="161" y="62">scanning</text></g>
+    <use href="#arrow" x="208" y="40" width="20" height="16"/>
+    <g><rect x="230" y="25" width="90" height="50" rx="9" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="275" y="48" font-weight="700">Processing</text><text x="275" y="62">computer work</text></g>
+    <use href="#arrow" x="322" y="40" width="20" height="16"/>
+    <g><rect x="344" y="25" width="90" height="50" rx="9" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="389" y="48" font-weight="700">Quality</text><text x="389" y="62" font-weight="700">review</text></g>
+    <use href="#arrow" x="436" y="40" width="20" height="16"/>
+    <g><rect x="458" y="25" width="90" height="50" rx="9" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="503" y="48" font-weight="700">Passed</text><text x="503" y="62" font-weight="700">review</text></g>
+    <use href="#arrow" x="550" y="40" width="20" height="16"/>
+    <g><rect x="572" y="25" width="76" height="50" rx="9" fill="#0f3d2c"/><text x="610" y="54" font-weight="700" fill="#fff">Completed</text></g>
+    <path d="M389 77 C389 112 161 112 161 80" fill="none" stroke="#9f1d1d" stroke-width="2" stroke-dasharray="4 3"/>
+    <path d="M155 88 L161 78 L168 88" fill="none" stroke="#9f1d1d" stroke-width="2"/>
+    <text x="275" y="116" fill="#9f1d1d">rework: back to capturing</text>
+  </g>
+</svg>
+</div>
+
+<h3>How it really works</h3>
+<ol>
+  <li><b>Project</b> (<span class="mono">DP/2026/0001</span>): proposed by the Senior Archivist, approved by someone else.</li>
+  <li><b>Batch</b> (<span class="mono">DB/2026/0001</span>): a group of records with a capture <i>operator</i>, capture settings and an OCR language.</li>
+  <li><b>Capturing:</b> the operator uploads each record's scans and marks it <i>captured</i> or <i>skipped</i>. From <i>Processing</i> on, the scans are frozen.</li>
+  <li><b>Quality review</b> by someone who is <i>not</i> the operator. Seven checks for each record:</li>
+</ol>
+<div class="cards" style="grid-template-columns: repeat(4, 1fr)">
+  <div class="card"><b>1</b> All pages present</div><div class="card"><b>2</b> Right way up and straight</div>
+  <div class="card"><b>3</b> Pages in order</div><div class="card"><b>4</b> Colour and tone</div>
+  <div class="card"><b>5</b> Resolution</div><div class="card"><b>6</b> In focus</div>
+  <div class="card"><b>7</b> Files named correctly</div><div class="card"><small>Outcome: <b>pass</b>, <b>fail</b> or <b>rework</b></small></div>
+</div>
+<ol start="5">
+  <li><b>Completing</b> the batch sends each captured record on for review (or back to description if its description isn't complete). While a record sits in an open batch, its own scan buttons are locked so two people can't change it at once.</li>
+</ol>
+
+<h3>What happens to every scan the moment it's uploaded</h3>
+<div class="pic">
+<svg viewBox="0 0 650 110" width="610">
+  <g font-family="Helvetica, Arial" font-size="10.5" text-anchor="middle" fill="#161616">
+    <rect x="5" y="15" width="115" height="70" rx="10" fill="#fbeaea"/><text x="62" y="42" font-weight="700">1. Virus check</text><text x="62" y="58">like airport</text><text x="62" y="71">security</text>
+    <use href="#arrow" x="123" y="40" width="24" height="16"/>
+    <rect x="150" y="15" width="115" height="70" rx="10" fill="#fbf3dc"/><text x="207" y="42" font-weight="700">2. Fingerprint</text><text x="207" y="58">a SHA-256 checksum</text><text x="207" y="71">is recorded</text>
+    <use href="#arrow" x="268" y="40" width="24" height="16"/>
+    <rect x="295" y="15" width="115" height="70" rx="10" fill="#e7f2ec"/><text x="352" y="42" font-weight="700">3. Copies made</text><text x="352" y="58">a viewing copy and</text><text x="352" y="71">a small thumbnail</text>
+    <use href="#arrow" x="413" y="40" width="24" height="16"/>
+    <rect x="440" y="15" width="115" height="70" rx="10" fill="#e7f2ec"/><text x="497" y="42" font-weight="700">4. OCR</text><text x="497" y="58">the computer</text><text x="497" y="71">reads the words</text>
+    <use href="#arrow" x="558" y="40" width="24" height="16"/>
+    <use href="#tick" x="590" y="30" width="40" height="40"/>
+  </g>
+</svg>
+<div class="cap">An infected file is put in quarantine and never processed again; it can only be removed.</div>
+</div>
+
+<h3>OCR: teaching the computer to read</h3>
+<div class="big"><b class="t">The big idea: a child learning to read old handwriting</b>
+A photo of a page is just dots of colour to a computer. <b>OCR</b> (Optical Character Recognition) is the computer looking
+at the dots and guessing the letters, like a child sounding out messy handwriting. It also says how <b>sure</b> it is.
+Old typewritten and handwritten pages are hard, so a person checks its guesses.
+</div>
+<ul>
+  <li>The OCR review screen shows the machine-read text <b>page by page next to the image</b>.</li>
+  <li>Pages where the computer was less than <b class="n">75%</b> sure are flagged for attention.</li>
+  <li>A person corrects the text and approves the page. <b>Only approved text becomes searchable</b>, and every revision is kept.</li>
+  <li>Why it matters: once approved, the public search can find words <i>inside</i> the documents, not just in their titles.</li>
+</ul>
+<div class="say"><b class="t">Say it in one breath</b><p>Records are photographed in batches, a second person checks every photo against seven quality checks, and the computer's reading of the words is corrected by a person before anyone can search it.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol start="20">
+  <li>What is the difference between a project and a batch?</li>
+  <li>Yaw scanned batch DB/2026/0003. Can Yaw do its quality review?</li>
+  <li>Name the seven quality checks.</li>
+  <li>What does OCR stand for, and why does a person still have to check it?</li>
+  <li>OCR text exists for a page but hasn't been approved. Can the public find words from it?</li>
+</ol></div>
+</section>
+
+<!-- ============ 7 SEARCHERS ============ -->
+<section class="chapter">
+<h2><span class="num">7</span>Searchers, tickets and passes</h2>
+<p class="lede">Who may come in and read, and how they get their card.</p>
+
+<div class="big"><b class="t">The big idea: a theme-park pass</b>
+At a theme park you can buy a <b>season pass</b> (all year) or a <b>day ticket</b>. You must show ID, it's printed with your
+name, and it only works <b>after you've paid</b>. The archive is the same: a <b>Searcher's Ticket</b> lasts a <b>year</b>; a
+<b>Temporary Visitor's Pass</b> lasts a <b>day</b>.
+</div>
+
+<div class="pic">
+<svg viewBox="0 0 620 110" width="580">
+  <g font-family="Helvetica, Arial" font-size="11" text-anchor="middle" fill="#161616">
+    <rect x="5" y="15" width="120" height="70" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="65" y="44" font-weight="700">Application</text><text x="65" y="60">online or at</text><text x="65" y="73">the desk</text>
+    <use href="#arrow" x="130" y="40" width="28" height="18"/>
+    <rect x="163" y="15" width="120" height="70" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="223" y="44" font-weight="700">Approved</text><text x="223" y="60">by the Archivist,</text><text x="223" y="73">on proof of ID</text>
+    <use href="#arrow" x="288" y="40" width="28" height="18"/>
+    <rect x="321" y="15" width="120" height="70" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="381" y="44" font-weight="700">Issued</text><text x="381" y="60">TKT/… or PASS/…</text><text x="381" y="73">awaiting payment</text>
+    <use href="#arrow" x="446" y="40" width="28" height="18"/>
+    <rect x="479" y="15" width="135" height="70" rx="10" fill="#0f3d2c"/><text x="546" y="44" font-weight="700" fill="#fff">Paid = Valid</text><text x="546" y="60" fill="#d6e8dd">the moment the</text><text x="546" y="73" fill="#d6e8dd">Cashier is paid</text>
+  </g>
+</svg>
+</div>
+<ol>
+  <li><b>Apply.</b> Online: create an account and choose <span class="ui">Apply</span> on My account. At the desk: staff use <span class="ui">Register a walk-in</span>. The form records nationality, student status (this sets the price), ID document, address, institution and research topic.</li>
+  <li><b>Approve.</b> The Archivist checks the ID and approves, or rejects with a reason (they may apply again). An approved searcher can later be <b>suspended</b> with a reason, and reinstated.</li>
+  <li><b>Issue.</b> A ticket (<span class="mono">TKT/2026/0001</span>) or pass (<span class="mono">PASS/2026/0006</span>) is created and waits for payment.</li>
+  <li><b>Pay.</b> At the Cashier. It becomes valid at once.</li>
+</ol>
+<table>
+  <thead><tr><th>Category</th><th class="n">Ticket (a year)</th><th class="n">Pass (a day)</th></tr></thead>
+  <tbody>
+    <tr><td>Ghanaian</td><td class="n">GH¢100</td><td class="n">GH¢10</td></tr>
+    <tr><td>Non-Ghanaian</td><td class="n">GH¢200</td><td class="n">GH¢20</td></tr>
+    <tr><td>Ghanaian student</td><td class="n">GH¢50</td><td class="n">GH¢5</td></tr>
+    <tr><td>Non-Ghanaian student</td><td class="n">GH¢100</td><td class="n">GH¢10</td></tr>
+  </tbody>
+</table>
+<div class="tip"><b>Memory trick:</b> a pass is always <b>one tenth</b> of the ticket; non-Ghanaians pay <b>double</b>; students pay <b>half</b>.</div>
+<div class="say"><b class="t">Say it in one breath</b><p>To read records you apply, the Archivist checks your ID, you get a year ticket or a day pass, and it works once you've paid.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol start="25">
+  <li>How long does a Searcher's Ticket last? A Temporary Visitor's Pass?</li>
+  <li>How much is a pass for a Ghanaian student? A ticket for a non-Ghanaian?</li>
+  <li>A ticket has been issued but not paid for. Can the searcher sign in at the desk with it?</li>
+</ol></div>
+</section>
+
+<!-- ============ 8 DESK ============ -->
+<section class="chapter">
+<h2><span class="num">8</span>The search room desk</h2>
+<p class="lede">Where records meet readers, watched every second.</p>
+
+<div class="big"><b class="t">The big idea: a careful restaurant</b>
+You sit at a table (<b>sign in</b> to the visitors' book). You order (<b>ask</b> for a record). The kitchen fetches it from the
+store (<b>fetch</b>). The waiter brings it and notes if the plate is chipped (<b>issue</b>, with its condition). When you've
+finished you hand it back and the waiter checks the plate again (<b>return</b>, with its condition). You may only have
+<b>three plates</b> at a time, the kitchen stops taking orders at <b>15:00</b>, and nobody takes a plate home.
+</div>
+
+<div class="pic">
+<svg viewBox="0 0 640 170" width="600">
+  <g font-family="Helvetica, Arial" font-size="10.5" text-anchor="middle" fill="#161616">
+    <rect x="200" y="96" width="240" height="12" rx="3" fill="#7a5427"/><rect x="215" y="108" width="8" height="40" fill="#7a5427"/><rect x="417" y="108" width="8" height="40" fill="#7a5427"/>
+    <use href="#person" x="300" y="30" width="44" height="66" style="color:#9b9384"/>
+    <use href="#file" x="240" y="72" width="20" height="24"/><use href="#file" x="268" y="72" width="20" height="24"/><use href="#file" x="356" y="72" width="20" height="24"/>
+    <text x="320" y="165" font-weight="700">At most 3 records at a seat</text>
+    <g><circle cx="70" cy="55" r="40" fill="#fff" stroke="#0f3d2c" stroke-width="3"/><path d="M70 55 L70 25 M70 55 L95 55" stroke="#0f3d2c" stroke-width="3" stroke-linecap="round"/><text x="70" y="115" font-weight="700">15:00</text><text x="70" y="129">last fetch</text></g>
+    <g><circle cx="570" cy="55" r="40" fill="#fff" stroke="#9f1d1d" stroke-width="3"/><path d="M570 55 L570 25 M570 55 L570 85" stroke="#9f1d1d" stroke-width="3" stroke-linecap="round"/><text x="570" y="115" font-weight="700">16:00</text><text x="570" y="129">room closes</text></g>
+  </g>
+</svg>
+</div>
+
+<h3>A day at the desk, step by step</h3>
+<ol>
+  <li><b>Sign in</b> the searcher on a ticket or pass valid <i>today</i>, noting the seat. The visitors' book records the time.</li>
+  <li><b>Ask</b> for records (at the desk, in advance online, or via a visit request). Each appears under <i>Waiting to be fetched</i> with its shelf location.</li>
+  <li><b>Restricted?</b> It waits for the Archivist, who approves or refuses with a reason, right from the desk.</li>
+  <li><b>Fetch and Issue</b>, noting the condition. If it isn't on the shelf: <span class="ui">Not found</span>. The request is cancelled and the record goes on the <b>missing register</b> (chapter 11).</li>
+  <li><b>Return</b> when handed back, noting the condition again.</li>
+  <li><b>Sign out</b>: only possible when all their records are back.</li>
+</ol>
+<h3>Rules to remember</h3>
+<div class="cards">
+  <div class="card"><b>3</b> records at a seat at once</div>
+  <div class="card"><b>15:00</b> no more fetching after this</div>
+  <div class="card"><b>16:00</b> room closes; records still out turn <span style="color:#9f1d1d;font-weight:700">red</span> and desk staff and the Archivist are notified</div>
+  <div class="card"><b>Closed</b> records are never produced; records with an open missing entry can't be asked for</div>
+</div>
+<div class="say"><b class="t">Say it in one breath</b><p>The desk signs readers in, fetches and hands out records with their condition noted both ways, and won't let anyone leave holding one.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol start="28">
+  <li>A searcher has three records and asks for a fourth. What happens?</li>
+  <li>It is 15:20. Can a new record be fetched?</li>
+  <li>The attendant goes to the shelf and the record isn't there. What button, and what happens next?</li>
+  <li>Why is the condition noted twice?</li>
+</ol></div>
+</section>
+
+<!-- ============ 9 REQUESTS ============ -->
+<section class="chapter">
+<h2><span class="num">9</span>Requests from searchers</h2>
+<p class="lede">Ordering from home: visits, copies, research and questions.</p>
+<div class="big"><b class="t">The big idea: ordering online</b>
+You choose what you want, the shop confirms it and tells you the price, you pay, and they deliver. Searchers do this from
+the portal; staff handle it under <span class="ui">Requests</span>.
+</div>
+<div class="pic">
+<svg viewBox="0 0 600 90" width="560">
+  <g font-family="Helvetica, Arial" font-size="11" text-anchor="middle" fill="#161616">
+    <rect x="5" y="15" width="120" height="56" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="65" y="40" font-weight="700">Submitted</text><text x="65" y="56">by the searcher</text>
+    <use href="#arrow" x="130" y="34" width="28" height="18"/>
+    <rect x="163" y="15" width="120" height="56" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="223" y="40" font-weight="700">Approved</text><text x="223" y="56">dated or priced</text>
+    <use href="#arrow" x="288" y="34" width="28" height="18"/>
+    <rect x="321" y="15" width="120" height="56" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.5" stroke-dasharray="5 3"/><text x="381" y="40" font-weight="700">Paid</text><text x="381" y="56">if there's a charge</text>
+    <use href="#arrow" x="446" y="34" width="28" height="18"/>
+    <rect x="479" y="15" width="115" height="56" rx="10" fill="#0f3d2c"/><text x="536" y="40" font-weight="700" fill="#fff">Completed</text><text x="536" y="56" fill="#d6e8dd">done or delivered</text>
+  </g>
+</svg>
+</div>
+<table>
+  <thead><tr><th style="width:22%">Kind</th><th>How it works</th></tr></thead>
+  <tbody>
+    <tr><td><b>Search-room visit</b></td><td>Up to <b>10</b> records and a preferred day at least <b>2 days</b> ahead. Staff approve with a date and time (the records are queued at the desk for that day) or decline.</td></tr>
+    <tr><td><b>Copies</b></td><td>Pages at A4 (GH¢2) or A3 (GH¢5), plus binding. MARMS prices it from the fees list. The Archivist may refuse a copy that would damage the record.</td></tr>
+    <tr><td><b>Certified copy</b></td><td>Copies plus the authentication fee (GH¢350).</td></tr>
+    <tr><td><b>Remote research</b></td><td>For people who can't visit. Staff approve it with a quote (0 if free).</td></tr>
+    <tr><td><b>Enquiry</b></td><td>A question. Answering it completes the request.</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li>A request with a charge <b>can't be delivered until it's paid</b> at the Cashier.</li>
+  <li>Copies and results are delivered as files (virus-checked) that the searcher downloads from My account.</li>
+  <li>Both sides can send messages on a request; staff can add <b>internal notes</b> the searcher never sees. Searchers are emailed at each step. Staff can decline; the searcher can cancel.</li>
+</ul>
+<div class="say"><b class="t">Say it in one breath</b><p>Searchers order visits, copies, certified copies, research or answers online; staff approve and price them, and anything with a charge is delivered after it's paid.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol start="32">
+  <li>What are the five kinds of request?</li>
+  <li>Today is Monday. What's the earliest day a searcher can ask to visit?</li>
+  <li>How much would 10 A4 pages plus a certificate of authentication cost (without binding)?</li>
+</ol></div>
+</section>
+
+<!-- ============ 10 CASHIER ============ -->
+<section class="chapter">
+<h2><span class="num">10</span>The Cashier</h2>
+<p class="lede">Money in, receipts out, and nothing ever rubbed out.</p>
+<div class="big"><b class="t">The big idea: writing in pen, not pencil</b>
+A shop till prints a numbered receipt for every sale. If the cashier makes a mistake, they don't rub it out: the manager
+draws a line through it and writes why, so you can still read what happened. In MARMS a payment is <b>never deleted</b>;
+a wrong receipt is <b>voided</b> by the Senior Archivist with a reason, and the void stays on record.
+</div>
+<div class="pic">
+<svg viewBox="0 0 520 140" width="470">
+  <g font-family="Helvetica, Arial" font-size="11" fill="#161616">
+    <rect x="20" y="10" width="190" height="120" rx="6" fill="#fff" stroke="#145a3c" stroke-width="2"/>
+    <text x="35" y="34" font-weight="700">RECEIPT  RCP/2026/0042</text><text x="35" y="56">Searcher's Ticket</text><text x="35" y="74">GH¢100.00 · MoMo</text><text x="35" y="92">Txn ID 8XK2…</text>
+    <use href="#tick" x="168" y="94" width="28" height="28"/>
+    <rect x="300" y="10" width="190" height="120" rx="6" fill="#fff" stroke="#9b9384" stroke-width="2"/>
+    <text x="315" y="34" font-weight="700" fill="#9b9384">RECEIPT  RCP/2026/0043</text><text x="315" y="56" fill="#9b9384">Copies, 10 pages</text><text x="315" y="74" fill="#9b9384">GH¢20.00 · Cash</text>
+    <line x1="305" y1="70" x2="485" y2="40" stroke="#9f1d1d" stroke-width="3"/>
+    <text x="315" y="100" fill="#9f1d1d" font-weight="700">VOID: wrong amount</text><text x="315" y="117" fill="#9f1d1d">by Senior Archivist</text>
+  </g>
+</svg>
+<div class="cap">Left: a normal receipt. Right: a voided one, still kept, with its reason. (Receipt numbers here are only an illustration.)</div>
+</div>
+<ol>
+  <li><b>To be paid</b> lists tickets and passes issued at the desk and requests priced on approval. Choose one and <span class="ui">Receive</span>. The amount is filled in and must match.</li>
+  <li>Choose <b>Cash</b> or <b>MoMo</b>. For MoMo, record the network, the payer's number and the <b>transaction ID</b>; the same transaction ID can't be recorded twice (so one MoMo payment can't be used for two things).</li>
+  <li>MARMS issues a <b>numbered receipt</b> to print; the searcher also sees it in My account. The ticket, pass or request becomes paid at once.</li>
+  <li><b>Other payment</b> records anything else (e.g. a publication) with the payer's name and purpose.</li>
+  <li><b>Takings</b> shows each day's money by method and by cashier, for cashing up.</li>
+</ol>
+<p>When a receipt is voided, the ticket, pass or request it paid for goes back to <b>unpaid</b>.</p>
+<div class="say"><b class="t">Say it in one breath</b><p>The Cashier takes cash or MoMo and prints a numbered receipt; payments are never deleted, only voided with a reason by the Senior Archivist.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol start="35">
+  <li>Why can't the same MoMo transaction ID be entered twice?</li>
+  <li>What happens to a ticket when its receipt is voided?</li>
+  <li>Can the Cashier look at the records in the archive?</li>
+</ol></div>
+</section>
+
+<!-- ============ 11 SAFEGUARDING ============ -->
+<section class="chapter">
+<h2><span class="num">11</span>Safeguarding the records</h2>
+<p class="lede">The Asantehene asked for strict supervision. MARMS keeps four kinds of evidence.</p>
+<div class="big"><b class="t">The big idea: the school register and lost property</b>
+Teachers take the <b>register</b> to know who is present. The school keeps a <b>lost-property book</b>. Once a term someone
+<b>counts all the chairs</b> to check none have gone. And if something goes missing, the head can look back at
+<b>who borrowed it, and when</b>. MARMS does all four for the records.
+</div>
+<div class="cards">
+  <div class="card"><b>1. The issue log</b><small>Every record issued and returned at the desk: the time, the staff member, the searcher, and the condition both ways.</small></div>
+  <div class="card"><b>2. The missing register</b><small>A record goes on it when it's missing in a stocktake, not found when fetched, or reported by staff. While its entry is open it can't be asked for. Closed as <b>found</b> (saying where) or <b>written off</b> by the Senior Archivist, each with a note; it can be reopened.</small></div>
+  <div class="card"><b>3. Stocktaking</b><small>Pick a group, class or location; MARMS lists what <i>should</i> be there. Mark each one <b>Present</b>, <b>Missing</b> or <b>Elsewhere</b> (wrong place), with its condition. "Mark the rest present" saves time. Completing it opens register entries for anything missing or misplaced.</small></div>
+  <div class="card"><b>4. Searcher history</b><small>Who had which record, and when, searchable by searcher, reference, title and date. Its times can be matched against CCTV footage in an investigation.</small></div>
+</div>
+<div class="pic">
+<svg viewBox="0 0 600 110" width="560">
+  <g font-family="Helvetica, Arial" font-size="11" text-anchor="middle" fill="#161616">
+    <rect x="10" y="20" width="150" height="70" rx="10" fill="#fbeaea"/><text x="85" y="46" font-weight="700">Not on the shelf</text><text x="85" y="62">at the desk, in a stocktake,</text><text x="85" y="76">or reported by staff</text>
+    <use href="#arrow" x="168" y="44" width="30" height="20"/>
+    <rect x="205" y="20" width="160" height="70" rx="10" fill="#fff" stroke="#9f1d1d" stroke-width="2"/><text x="285" y="46" font-weight="700" fill="#9f1d1d">Missing register</text><text x="285" y="62">entry open:</text><text x="285" y="76">record can't be asked for</text>
+    <use href="#arrow" x="372" y="44" width="30" height="20"/>
+    <rect x="410" y="12" width="180" height="38" rx="9" fill="#e7f2ec"/><text x="500" y="36" font-weight="700">Found (and where)</text>
+    <rect x="410" y="60" width="180" height="38" rx="9" fill="#eee"/><text x="500" y="84" font-weight="700">Written off (Senior Archivist)</text>
+  </g>
+</svg>
+</div>
+<div class="say"><b class="t">Say it in one breath</b><p>MARMS logs every hand-over, keeps a register of anything missing, supports regular stocktakes, and can show exactly who had a record and when.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol start="38">
+  <li>Name the four kinds of safeguarding evidence.</li>
+  <li>What three things can put a record on the missing register?</li>
+  <li>In a stocktake, what's the difference between "Missing" and "Elsewhere"?</li>
+  <li>Who can write off a missing record?</li>
+</ol></div>
+</section>
+
+<!-- ============ 12 AUDIO-VISUAL ============ -->
+<section class="chapter">
+<h2><span class="num">12</span>Audio-visual recordings</h2>
+<p class="lede">Turning videos of cases into written Twi, then English, one piece at a time.</p>
+<div class="big"><b class="t">The big idea: subtitles for a film, like a comic strip</b>
+Think of a comic strip: the story is cut into <b>boxes</b>, and each box has a <b>speech bubble</b>. A recording is cut into
+<b>segments</b> (usually one speaker's turn). For each segment the <b>Transcriber</b> writes the Twi bubble, a reviewer stamps
+it, then the <b>Translator</b> writes the English bubble, and a reviewer stamps that too.
+</div>
+<div class="pic">
+<svg viewBox="0 0 620 150" width="590">
+  <g font-family="Helvetica, Arial" font-size="10.5" fill="#161616">
+    <rect x="10" y="10" width="600" height="20" rx="4" fill="#0f3d2c"/>
+    <rect x="10" y="10" width="140" height="20" fill="#3fa574"/><rect x="150" y="10" width="190" height="20" fill="#1f8a5a"/><rect x="340" y="10" width="120" height="20" fill="#3fa574"/>
+    <text x="16" y="25" fill="#fff" font-size="9.5">00:00–00:42</text><text x="156" y="25" fill="#fff" font-size="9.5">00:42–01:50</text><text x="346" y="25" fill="#fff" font-size="9.5">01:50–02:30</text>
+    <g><rect x="10" y="42" width="190" height="98" rx="8" fill="#fff" stroke="#e5e0d4"/><text x="20" y="60" font-weight="700">Segment 1 · Okyeame</text><text x="20" y="80" fill="#6e4f07">TWI: (what was said in Twi)</text><text x="20" y="100" fill="#145a3c">ENGLISH: (its translation)</text><use href="#tick" x="168" y="110" width="22" height="22"/></g>
+    <g><rect x="215" y="42" width="190" height="98" rx="8" fill="#fff" stroke="#e5e0d4"/><text x="225" y="60" font-weight="700">Segment 2 · Plaintiff</text><text x="225" y="80" fill="#6e4f07">TWI: …</text><text x="225" y="100" fill="#145a3c">ENGLISH: …</text><use href="#tick" x="373" y="110" width="22" height="22"/></g>
+    <g><rect x="420" y="42" width="190" height="98" rx="8" fill="#fff" stroke="#9f1d1d"/><text x="430" y="60" font-weight="700">Segment 3 · Defendant</text><text x="430" y="80" fill="#6e4f07">TWI: …</text><text x="430" y="100" fill="#9f1d1d">Returned: "check the</text><text x="430" y="116" fill="#9f1d1d">name at 02:10"</text></g>
+  </g>
+</svg>
+<div class="cap">A recording cut into segments. Each segment gets Twi, then English, and each is approved or returned with a note.</div>
+</div>
+<div class="pic">
+<svg viewBox="0 0 650 70" width="610">
+  <g font-family="Helvetica, Arial" font-size="9.5" text-anchor="middle" fill="#161616">
+    <rect x="2" y="10" width="98" height="46" rx="8" fill="#fff" stroke="#145a3c"/><text x="51" y="30" font-weight="700">Waiting for a</text><text x="51" y="43" font-weight="700">transcriber</text>
+    <use href="#arrow" x="101" y="26" width="10" height="14"/>
+    <rect x="112" y="10" width="98" height="46" rx="8" fill="#fff" stroke="#145a3c"/><text x="161" y="30" font-weight="700">Being</text><text x="161" y="43" font-weight="700">transcribed</text>
+    <use href="#arrow" x="211" y="26" width="10" height="14"/>
+    <rect x="222" y="10" width="98" height="46" rx="8" fill="#fff" stroke="#145a3c"/><text x="271" y="30" font-weight="700">Transcription</text><text x="271" y="43" font-weight="700">in review</text>
+    <use href="#arrow" x="321" y="26" width="10" height="14"/>
+    <rect x="332" y="10" width="98" height="46" rx="8" fill="#fff" stroke="#145a3c"/><text x="381" y="30" font-weight="700">Being</text><text x="381" y="43" font-weight="700">translated</text>
+    <use href="#arrow" x="431" y="26" width="10" height="14"/>
+    <rect x="442" y="10" width="98" height="46" rx="8" fill="#fff" stroke="#145a3c"/><text x="491" y="30" font-weight="700">Translation</text><text x="491" y="43" font-weight="700">in review</text>
+    <use href="#arrow" x="541" y="26" width="10" height="14"/>
+    <rect x="552" y="10" width="96" height="46" rx="8" fill="#0f3d2c"/><text x="600" y="37" font-weight="700" fill="#fff">Completed</text>
+  </g>
+</svg>
+</div>
+<h3>How it really works</h3>
+<ol>
+  <li><b>Set up</b> (Senior Archivist): <span class="ui">Register a recording</span> with title, date, case or event, parties, place and language. Add the video or sound file (up to <b>2 GB</b>). MP4, WebM and common sound formats play in the page; MOV, AVI and MKV must be downloaded to watch.</li>
+  <li><b>Assign</b> a transcriber and a translator. They're notified, and it moves to <i>Being transcribed</i>.</li>
+  <li><b>Transcribe:</b> play; when a speaker finishes, pause and press <span class="ui">End segment here</span>. Enter the speaker and the Twi words. <span class="ui">Back 5 s</span> replays the last few seconds. Segments can't overlap. When every segment has text, <span class="ui">Submit transcription for review</span>.</li>
+  <li><b>Review</b> (Archivist or Senior Archivist, never your own): approve each segment or <b>return it with a note</b>. Returned segments go back with the note shown. When every Twi segment is approved, it moves to translation.</li>
+  <li><b>Translate</b> the same way, segment by segment, then review. When all English segments are approved: <b>Completed</b>.</li>
+</ol>
+<p>Every segment keeps a full <b>history</b> of edits, submissions, notes and approvals. The transcript downloads as text (Twi and
+English) or as <b>subtitles (SRT)</b> to play with the video. Transcripts are for staff only, never shown on the portal. Every
+recording is also a normal record (in the audio-visual group), so it's described, located and safeguarded like any other.</p>
+<div class="say"><b class="t">Say it in one breath</b><p>Videos are cut into segments; each segment is written in Twi, checked, translated into English and checked again, and the result can be downloaded as subtitles.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol start="42">
+  <li>What is a segment?</li>
+  <li>List the six stages of a recording.</li>
+  <li>A reviewer returns segment 7. What does the transcriber see, and what do they do?</li>
+  <li>What is an SRT file for?</li>
+</ol></div>
+</section>
+
+<!-- ============ 13 PORTAL ============ -->
+<section class="chapter">
+<h2><span class="num">13</span>The public portal</h2>
+<p class="lede">The archive's front window, open to everyone.</p>
+<div class="big"><b class="t">The big idea: a museum's front hall</b>
+Anyone can walk into the front hall and read the signs (search the lists). To go into the reading rooms you need a pass.
+The portal is the front hall: <b>searching is free and needs no account</b>; seeing photos and making requests needs a
+registered searcher with a valid ticket or pass.
+</div>
+<table>
+  <thead><tr><th style="width:30%">Without an account</th><th style="width:35%">With an account</th><th>With a valid ticket or pass</th></tr></thead>
+  <tbody><tr>
+    <td>Search the finding aids by title, person, place, subject or reference, and inside the approved OCR text of open digitised records.</td>
+    <td>Apply for a Searcher's Ticket from My account; see requests and receipts.</td>
+    <td>View digitised images of <b>open</b> records; make requests. Closed and restricted records say why their images aren't shown.</td>
+  </tr></tbody>
+</table>
+<p>The Help page links to the user manual.</p>
+<div class="say"><b class="t">Say it in one breath</b><p>Anyone can search the archive's lists online; registered searchers with a paid ticket or pass can also see photos of open records and order visits and copies.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol start="46">
+  <li>Can someone without an account search the finding aids?</li>
+  <li>A searcher with a valid ticket opens a restricted record online. Do they see the images?</li>
+</ol></div>
+</section>
+
+<!-- ============ 14 ADMIN ============ -->
+<section class="chapter" style="break-before:auto;margin-top:20px">
+<h2><span class="num">14</span>Administration</h2>
+<p class="lede">The caretaker's keys and the building's control panel.</p>
+<div class="big"><b class="t">The big idea: the caretaker</b>
+The caretaker gives out keys, changes the locks, sets the heating and checks the boiler, but doesn't teach classes. The
+<b>Administrator</b> manages accounts, roles and settings and watches the system's health, but can't describe, release or
+produce records, and can't change their own roles.
+</div>
+<ul>
+  <li><b>Users.</b> <span class="ui">New user</span>: name, email, roles. MARMS emails an activation link and the person chooses their own password (at least 10 characters, with a letter and a number). The Administrator can change roles, deactivate (ending their sessions), unlock, or send a password-reset link.</li>
+  <li><b>Roles &amp; permissions.</b> Change what each role may do. Sensitive roles (Administrator, Senior Archivist) are marked.</li>
+  <li><b>Settings</b> (the control panel): institution details; security (lock after <b>5</b> wrong passwords for <b>15</b> minutes, sign out after <b>25</b> idle minutes); the review rule; reading-room limits (<b>10</b> records per visit, <b>2</b> days' notice); search-room limits (<b>3</b> at a seat, <b>15:00</b>, <b>16:00</b>); all fees; OCR languages and the <b>75%</b> threshold; privacy notice; largest scan (<b>500 MB</b>).</li>
+  <li><b>System health</b>: database, file storage, free disk space, virus scanner and the processing queue. Admins are warned when disk space runs low.</li>
+  <li><b>Audit trail</b>: every action, filterable, exportable as CSV, and checkable for tampering with <span class="ui">Verify</span>.</li>
+</ul>
+<div class="say"><b class="t">Say it in one breath</b><p>The Administrator runs accounts, permissions and settings and keeps an eye on the system, but never describes, releases or hands out records.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol start="48">
+  <li>A new staff member joins. Do they get a password from the Administrator?</li>
+  <li>Name three settings the Administrator can change.</li>
+</ol></div>
+</section>
+
+<!-- ============ 15 UNDER THE HOOD ============ -->
+<section class="chapter">
+<h2><span class="num">15</span>Under the hood: how MARMS keeps things safe</h2>
+<p class="lede">You don't need this to use MARMS, but an expert can explain it.</p>
+
+<h3>The paper chain: the tamper-evident audit trail</h3>
+<div class="big"><b class="t">The big idea</b>
+Make a paper chain where every new link has the <b>fingerprint of the link before it</b> written on it. If someone secretly
+changes an old link, its fingerprint changes, and the next link no longer matches. You can see exactly where the chain was
+broken. MARMS's audit trail is that chain.
+</div>
+<div class="pic">
+<svg viewBox="0 0 620 110" width="580">
+  <g font-family="Menlo, monospace" font-size="9.5" fill="#161616" text-anchor="middle">
+    <g><rect x="5" y="20" width="135" height="64" rx="32" fill="#e7f2ec" stroke="#145a3c" stroke-width="2"/><text x="72" y="44" font-family="Helvetica" font-weight="700">Entry 1</text><text x="72" y="60">fp: 9f2a…</text></g>
+    <g><rect x="160" y="20" width="135" height="64" rx="32" fill="#e7f2ec" stroke="#145a3c" stroke-width="2"/><text x="227" y="40" font-family="Helvetica" font-weight="700">Entry 2</text><text x="227" y="55">prev: 9f2a…</text><text x="227" y="70">fp: 41c0…</text></g>
+    <g><rect x="315" y="20" width="135" height="64" rx="32" fill="#fbeaea" stroke="#9f1d1d" stroke-width="2"/><text x="382" y="40" font-family="Helvetica" font-weight="700" fill="#9f1d1d">Entry 3 (changed!)</text><text x="382" y="55">prev: 41c0…</text><text x="382" y="70" fill="#9f1d1d">fp: d3e8→77b1</text></g>
+    <g><rect x="470" y="20" width="135" height="64" rx="32" fill="#e7f2ec" stroke="#145a3c" stroke-width="2"/><text x="537" y="40" font-family="Helvetica" font-weight="700">Entry 4</text><text x="537" y="55" fill="#9f1d1d">prev: d3e8… ✗</text><text x="537" y="70">no longer matches</text></g>
+    <line x1="140" y1="52" x2="160" y2="52" stroke="#145a3c" stroke-width="3"/><line x1="295" y1="52" x2="315" y2="52" stroke="#145a3c" stroke-width="3"/><line x1="450" y1="52" x2="470" y2="52" stroke="#9f1d1d" stroke-width="3" stroke-dasharray="3 3"/>
+  </g>
+</svg>
+<div class="cap">Each entry stores the fingerprint (SHA-256 hash) of the one before. <b>Verify</b> recomputes the chain and reports where it breaks.</div>
+</div>
+
+<h3>Other protections, explained simply</h3>
+<table>
+  <thead><tr><th style="width:24%">Protection</th><th>Like…</th><th style="width:36%">What MARMS actually does</th></tr></thead>
+  <tbody>
+    <tr><td><b>Passwords</b></td><td>Keeping a fingerprint of a key rather than a copy of the key: you can check a key matches, but nobody can make a key from the fingerprint.</td><td>Passwords are stored only as Argon2 hashes, never as the password itself.</td></tr>
+    <tr><td><b>Lockout and sign-out</b></td><td>A phone that locks after too many wrong PINs, and a door that shuts by itself.</td><td>5 wrong tries lock the account for 15 minutes; 25 idle minutes sign you out, with a warning.</td></tr>
+    <tr><td><b>Permissions on the server</b></td><td>A guard at <i>every</i> door inside the building, not just a "staff only" sign.</td><td>Every request is checked against the user's permissions, whatever the screen shows.</td></tr>
+    <tr><td><b>Virus scanning</b></td><td>Airport security for files.</td><td>Every upload is scanned by ClamAV; an infected file is quarantined and never opened.</td></tr>
+    <tr><td><b>File fingerprints</b></td><td>A seal on an envelope.</td><td>Each scan and recording gets a SHA-256 checksum at upload, kept in the database.</td></tr>
+    <tr><td><b>Fixed steps (workflows)</b></td><td>A board game that only allows legal moves.</td><td>Each record, request or recording has a state machine; illegal moves are refused.</td></tr>
+    <tr><td><b>Backups</b></td><td>A photo album that only adds the <i>new</i> photos each time, while every page still shows the full album.</td><td>The database and files are backed up together; unchanged files aren't copied again, and off-site copies can be encrypted (AES-256).</td></tr>
+  </tbody>
+</table>
+
+<h3>What MARMS is built from</h3>
+<div class="pic">
+<svg viewBox="0 0 620 150" width="580">
+  <g font-family="Helvetica, Arial" font-size="10.5" text-anchor="middle" fill="#161616">
+    <rect x="5" y="40" width="110" height="70" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="60" y="66" font-weight="700">Your browser</text><text x="60" y="82">the screens</text><text x="60" y="96">(React)</text>
+    <use href="#arrow" x="118" y="65" width="26" height="18"/>
+    <rect x="148" y="40" width="110" height="70" rx="10" fill="#fff" stroke="#145a3c" stroke-width="1.5"/><text x="203" y="66" font-weight="700">Web server</text><text x="203" y="82">the front door</text><text x="203" y="96">(Nginx)</text>
+    <use href="#arrow" x="261" y="65" width="26" height="18"/>
+    <rect x="291" y="40" width="110" height="70" rx="10" fill="#0f3d2c"/><text x="346" y="66" font-weight="700" fill="#fff">The API</text><text x="346" y="82" fill="#d6e8dd">the brain and rules</text><text x="346" y="96" fill="#d6e8dd">(Node.js)</text>
+    <path d="M401 60 L440 30" stroke="#d9a521" stroke-width="3"/><path d="M401 75 L440 75" stroke="#d9a521" stroke-width="3"/><path d="M401 90 L440 120" stroke="#d9a521" stroke-width="3"/>
+    <rect x="442" y="8" width="170" height="40" rx="8" fill="#fbf3dc"/><text x="527" y="25" font-weight="700">Database</text><text x="527" y="39">SQL Server: the facts</text>
+    <rect x="442" y="55" width="170" height="40" rx="8" fill="#fbf3dc"/><text x="527" y="72" font-weight="700">File store</text><text x="527" y="86">scans and recordings</text>
+    <rect x="442" y="102" width="170" height="40" rx="8" fill="#fbf3dc"/><text x="527" y="119" font-weight="700">Helpers</text><text x="527" y="133">virus scanner, email, OCR</text>
+  </g>
+</svg>
+<div class="cap">The pieces run in Docker containers, like lunchboxes that can be packed and moved together.</div>
+</div>
+<div class="say"><b class="t">Say it in one breath</b><p>MARMS seals its history in a hash chain, stores passwords only as fingerprints, checks permissions on every action, scans every file for viruses and backs everything up together.</p></div>
+<div class="quiz"><b class="t">Check yourself</b><ol start="50">
+  <li>Why does changing an old audit entry get noticed?</li>
+  <li>If someone stole the database, could they read the passwords? Why not?</li>
+  <li>What happens to an uploaded file that contains a virus?</li>
+</ol></div>
+</section>
+
+<!-- ============ 16 ONE STORY ============ -->
+<section class="chapter">
+<h2><span class="num">16</span>One record's whole story</h2>
+<p class="lede">Put it all together. If you can tell this story, you understand MARMS. (The people are the demonstration accounts; the story is made up.)</p>
+<ol>
+  <li><b>Monday, an accession.</b> The Kumasi Traditional Council sends a box of boundary-dispute files. Archivist <b>Kofi</b> records accession <span class="mono">ACC/2026/0007</span>: a transfer, received today, three lines (one per file). He attaches the transfer letter (virus-checked) and submits.</li>
+  <li><b>Tuesday, approval.</b> Senior Archivist <b>Ama</b> (not Kofi, who submitted it) approves all three lines. Kofi uses <span class="ui">Make records</span> in MAG 1, class 1; MARMS offers the next free references, and each new record gets a system number like <span class="mono">MA/2026/0014</span>.</li>
+  <li><b>Wednesday, description.</b> Kofi describes "Kumawu boundary inquiry": dates 1950–1952, 1 volume, English, shelf in Repository 3. Last year 1952 + 30 = 1982, so it can be <b>open</b>.</li>
+  <li><b>Next week, digitisation.</b> Ama plans batch <span class="mono">DB/2026/0004</span>; Digitisation Officer <b>Yaw</b> captures it. Each scan is virus-checked, fingerprinted, given a viewing copy and read by OCR. Kofi (not Yaw) does the quality review: all seven checks pass. In OCR review a page at 61% confidence is corrected and approved.</li>
+  <li><b>Release.</b> Ama completes the batch and the record goes to <i>Awaiting review</i>, sent in the name of the batch's operator, Yaw. <b>Ama</b>, who did not send it, releases it. It's now <b>Available</b>, and the public can find it by title and by words inside its approved OCR text.</li>
+  <li><b>A searcher.</b> <b>Esi</b> creates an account and applies. Kofi checks her ID and approves; he issues a Searcher's Ticket (Ghanaian, GH¢100). Cashier <b>Kojo</b> takes MoMo, records the transaction ID and prints a receipt. The ticket is valid.</li>
+  <li><b>Online.</b> Esi can now see the scanned pages online, because the record is open. She books a visit for Friday (more than 2 days ahead) for the original and two related files. Kofi approves it with a time.</li>
+  <li><b>Friday at the desk.</b> Attendant <b>Abena</b> signs Esi into the visitors' book. Her three records appear under <i>Waiting to be fetched</i>. Abena fetches and issues them, condition "good". At 14:50 Esi asks for a fourth: refused, because three are already at her seat. She returns one, and Abena fetches the fourth before 15:00.</li>
+  <li><b>End of day.</b> Esi hands everything back; Abena returns each with its condition and signs her out at 15:40. Every hand-over is in the issue log and in Searcher history.</li>
+  <li><b>Behind it all.</b> Every one of these actions is in the audit trail, each entry sealed to the one before. Management's <b>Adwoa</b> can read it all, but change none of it.</li>
+</ol>
+<div class="tip"><b>Practice:</b> tell this story out loud using only the pictures from chapters 1–12. Then do it in the demonstration system with the real accounts.</div>
+</section>
+
+<!-- ============ 17 CHEAT SHEET ============ -->
+<section class="chapter">
+<h2><span class="num">17</span>Cheat sheet: the numbers and words</h2>
+<h3>Numbers people ask about</h3>
+<table>
+  <tbody>
+    <tr><td style="width:15%" class="n">3</td><td>records at a seat at once</td><td style="width:15%" class="n">30 years</td><td>closed after the last year, by default</td></tr>
+    <tr><td class="n">15:00</td><td>last fetch from the store</td><td class="n">16:00</td><td>search room closes</td></tr>
+    <tr><td class="n">10</td><td>records per visit request</td><td class="n">2 days</td><td>notice for a visit</td></tr>
+    <tr><td class="n">5 / 15 min</td><td>wrong passwords before lockout / lock time</td><td class="n">25 min</td><td>idle time before sign-out</td></tr>
+    <tr><td class="n">10 characters</td><td>minimum password, with a letter and a number</td><td class="n">75%</td><td>OCR confidence below which a page is flagged</td></tr>
+    <tr><td class="n">7</td><td>quality checks per digitised record</td><td class="n">2 GB / 500 MB</td><td>largest recording / largest scan</td></tr>
+    <tr><td class="n">GH¢2 / 5</td><td>copy per page A4 / A3</td><td class="n">GH¢350</td><td>authentication (certified copy)</td></tr>
+    <tr><td class="n">GH¢5 / 10 / 25</td><td>binding: comb up to 20 pages / comb 21–50 pages / full</td><td class="n">1 year / 1 day</td><td>ticket / pass</td></tr>
+  </tbody>
+</table>
+<h3>Numbers MARMS gives out</h3>
+<table>
+  <tbody>
+    <tr><td style="width:30%">Record (system number)</td><td class="mono">MA/2026/0013</td><td style="width:22%">Accession</td><td class="mono">ACC/2026/0004</td></tr>
+    <tr><td>Archival reference</td><td class="mono">MAG 1/6/23</td><td>Ticket / Pass</td><td class="mono">TKT/2026/0001 · PASS/2026/0006</td></tr>
+    <tr><td>Digitisation project / batch</td><td class="mono">DP/2026/0001 · DB/2026/0001</td><td>Requests, receipts</td><td>numbered in turn each year</td></tr>
+  </tbody>
+</table>
+<h3>Words</h3>
+<table>
+  <tbody>
+    <tr><td style="width:22%"><b>Accession</b></td><td>One delivery of records: a transfer, donation, deposit or purchase.</td></tr>
+    <tr><td><b>Available</b></td><td>Released into the public finding aids.</td></tr>
+    <tr><td><b>Audit trail</b></td><td>The sealed history of every action.</td></tr>
+    <tr><td><b>Class List</b></td><td>The finding aid listing each group's classes and records; downloadable as Word.</td></tr>
+    <tr><td><b>Depositing body</b></td><td>The council, office or person that hands records over.</td></tr>
+    <tr><td><b>Finding aids</b></td><td>What the public can search: descriptions of available records.</td></tr>
+    <tr><td><b>OCR</b></td><td>Optical Character Recognition: the computer reading words from an image.</td></tr>
+    <tr><td><b>Production</b></td><td>A record fetched for a searcher, issued at the desk and returned.</td></tr>
+    <tr><td><b>Quarantine</b></td><td>Held apart: an accession needing cleaning, or a file with a virus.</td></tr>
+    <tr><td><b>Record group</b></td><td>Records from one creator, with an MAG code.</td></tr>
+    <tr><td><b>Segment</b></td><td>A stretch of a recording, usually one speaker's turn, with Twi and English text.</td></tr>
+    <tr><td><b>Separation of duties</b></td><td>Nobody approves their own work.</td></tr>
+    <tr><td><b>Thirty-year rule</b></td><td>Records stay closed until thirty years after their last date, unless decided otherwise.</td></tr>
+    <tr><td><b>Void</b></td><td>Cancel a receipt with a reason, keeping it on record.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ============ 18 FAQ ============ -->
+<section class="chapter">
+<h2><span class="num">18</span>Questions people will ask you</h2>
+<table>
+  <thead><tr><th style="width:42%">They ask</th><th>You answer</th></tr></thead>
+  <tbody>
+    <tr><td>"Can the Administrator see or change the records?"</td><td>They can see records and set up groups and locations, but cannot describe, release or hand out records. That's deliberate: the person with the account keys shouldn't also control the archive's content.</td></tr>
+    <tr><td>"Why can't I release the record I just finished?"</td><td>Because you sent it for review. A second person, the Senior Archivist, must release it.</td></tr>
+    <tr><td>"Can someone delete a payment?"</td><td>No. Payments are never deleted. A mistaken receipt is voided by the Senior Archivist with a reason, and the void stays visible.</td></tr>
+    <tr><td>"Can the public see everything?"</td><td>No. They see descriptions of available records. Photos only for open records and only with a valid ticket or pass. Never: shelf locations, how a record was acquired, internal notes, or staff-only records.</td></tr>
+    <tr><td>"What stops someone walking out with a record?"</td><td>Every issue and return is logged with condition; a searcher can't sign out while holding records; anything still out at closing is flagged and staff notified; and Searcher history can be matched to CCTV.</td></tr>
+    <tr><td>"What if a record isn't on the shelf?"</td><td>"Not found" at the desk puts it on the missing register; it can't be requested until found or written off.</td></tr>
+    <tr><td>"Could someone quietly change the history?"</td><td>Not without being caught: each audit entry carries the fingerprint of the one before, and Verify finds any break.</td></tr>
+    <tr><td>"Is the OCR text trustworthy?"</td><td>Only approved text is searchable. Pages under 75% confidence are flagged, a person corrects them, and every revision is kept.</td></tr>
+    <tr><td>"Who decides what's restricted?"</td><td>The archivists set access when describing a record; each viewing of a restricted record then needs the Archivist's approval with a reason.</td></tr>
+    <tr><td>"Can the rules be changed?"</td><td>Yes: limits, hours and fees under Settings, and what each role may do under Roles &amp; permissions, both by the Administrator, and both recorded in the audit trail.</td></tr>
+    <tr><td>"Where are the files kept, and what if the server dies?"</td><td>Scans and recordings are in the file store, facts in the SQL Server database. They're backed up together so they match; off-site copies can be encrypted.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ============ 19 ANSWERS ============ -->
+<section class="chapter">
+<h2><span class="num">19</span>Answers to "Check yourself"</h2>
+<ol class="ans" style="columns:2;column-gap:24px;font-size:9.4pt">
+  <li>Manhyia Archives Records Management System.</li>
+  <li>The staff area (archive staff, Cashier, transcribers, management, Administrator) and the public portal (anyone; registered searchers for more).</li>
+  <li>Workflows only offer actions allowed at that moment, to people allowed to take them.</li>
+  <li>The Senior Archivist.</li>
+  <li>No. The Administrator cannot produce (hand out) records.</li>
+  <li>Only the Senior Archivist, by voiding it with a reason.</li>
+  <li>No. The server checks permissions on every action as well.</li>
+  <li>7 = record group MAG 7, 2 = class, 14 = record number in that class.</li>
+  <li>The reference is the record's address (can be edited, must be unique); the system number is given at registration and never changes.</li>
+  <li>2031 (2001 + 30).</li>
+  <li>The Archivist must approve that production, with a reason.</li>
+  <li>Transfer, donation, deposit, purchase.</li>
+  <li>The material needs cleaning or fumigation before it can safely join the archive.</li>
+  <li>Make records creates new records; Link joins the line to a record that already exists.</li>
+  <li>A printed acknowledgement.</li>
+  <li>Received, Being described, Digitisation (optional), Awaiting review, Available, Withdrawn.</li>
+  <li>No. The Senior Archivist (Ama) releases it.</li>
+  <li>Any four of: group, reference, title, kind, dates, extent or volumes, language, location.</li>
+  <li>A Word document laid out like the archive's class lists.</li>
+  <li>A project is the big piece of work; batches are the groups of records scanned within it.</li>
+  <li>No. Someone other than the operator reviews it.</li>
+  <li>All pages present; right way up and straight; pages in order; colour and tone; resolution; in focus; files named correctly.</li>
+  <li>Optical Character Recognition. Its guesses can be wrong, especially on old pages, so a person corrects and approves them.</li>
+  <li>No. Only approved text is searchable.</li>
+  <li>A year; a day.</li>
+  <li>GH¢5; GH¢200.</li>
+  <li>No. It is valid only once paid.</li>
+  <li>MARMS won't allow a fourth record at the seat until one is returned.</li>
+  <li>No. No records are fetched after 15:00.</li>
+  <li>Not found: the request is cancelled and the record goes on the missing register.</li>
+  <li>To prove the state it was handed out in and the state it came back in.</li>
+  <li>Visit, copies, certified copy, remote research, enquiry.</li>
+  <li>Wednesday (at least 2 days ahead).</li>
+  <li>10 × GH¢2 + GH¢350 = GH¢370.</li>
+  <li>So one MoMo payment can't be counted for two things.</li>
+  <li>It goes back to unpaid.</li>
+  <li>No. The Cashier sees payments and nothing else.</li>
+  <li>The issue log, the missing register, stocktaking, searcher history.</li>
+  <li>Missing in a stocktake; not found when fetched at the desk; reported by staff.</li>
+  <li>Missing: not found at all. Elsewhere: found, but in the wrong place.</li>
+  <li>The Senior Archivist.</li>
+  <li>A stretch of the recording, usually one speaker's turn.</li>
+  <li>Waiting for a transcriber, Being transcribed, Transcription in review, Being translated, Translation in review, Completed.</li>
+  <li>The segment shows the reviewer's note (and a banner); they correct it and submit again.</li>
+  <li>Subtitles to play with the video.</li>
+  <li>Yes.</li>
+  <li>No. Restricted records say why their images aren't shown.</li>
+  <li>No. They get an emailed activation link and choose their own.</li>
+  <li>Any three of: security limits, search-room limits and hours, fees, OCR languages/threshold, privacy notice, upload size, institution details.</li>
+  <li>Its fingerprint changes, so the next entry's stored fingerprint no longer matches; Verify reports it.</li>
+  <li>No. Only Argon2 hashes are stored, and a password can't be worked out from its hash.</li>
+  <li>It's quarantined and never processed; it can only be removed.</li>
+</ol>
+<footer class="doc">MARMS 1.0.1.4 · Manhyia Archives · MARMS Explained, December 2026 · Developed by Variable-x Solutions</footer>
+</section>
+
+</body>
+</html>

@@ -27,6 +27,8 @@ const DOCS = [
     pdf: 'MARMS-Infrastructure-and-Cost-Estimate.pdf',
     title: 'MARMS Infrastructure, Storage and Cost Estimate',
   },
+  { source: 'demo-accounts.html', pdf: 'MARMS-Demo-Accounts-and-Roles.pdf', title: 'MARMS Demonstration Accounts and Roles' },
+  { source: 'marms-explained.html', pdf: 'MARMS-Explained.pdf', title: 'MARMS Explained' },
 ];
 
 const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM ? {} : { channel: 'chrome' });

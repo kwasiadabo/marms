@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MARMS — Demonstration Accounts and Roles</title>
+<link rel="stylesheet" href="marms.css">
+<style>
+  header.doc .mark { width: auto; height: 50px; }
+  .cred { display: flex; gap: 8px; margin: 8px 0 4px; }
+  .cred .fact b { font-family: Menlo, Consolas, monospace; font-size: 13pt; }
+  .role { border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 6px; padding: 7px 11px 6px; margin: 8px 0; break-inside: avoid; }
+  .role h3 { margin: 0 0 2px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .role h3 .who { font-weight: 400; font-size: 8.8pt; color: var(--soft); }
+  .role h3 .who .mono { color: var(--ink); }
+  .role p { margin: 3px 0; font-size: 9.4pt; }
+  .role dl { display: grid; grid-template-columns: 22mm 1fr; gap: 2px 8px; margin: 5px 0 2px; font-size: 9pt; }
+  .role dt { color: var(--soft); font-weight: 600; }
+  .role dd { margin: 0; }
+  .role.admin { border-left-color: var(--gold-bright); }
+  .role.public { border-left-color: #9b9384; }
+  table.matrix { font-size: 7.6pt; }
+  table.matrix th { font-size: 7pt; padding: 4px 3px; vertical-align: bottom; }
+  table.matrix td { padding: 2.5px 4px; }
+  table.matrix tbody { break-inside: avoid; }
+  table.matrix td.area { background: var(--green-soft); color: var(--green-dark); font-weight: 700; font-size: 7.6pt; }
+</style>
+</head>
+<body>
+
+<header class="doc">
+  <img class="mark" src="../../frontend/public/brand/logo.png" alt="">
+  <div>
+    <div class="kicker">Manhyia Archives · MARMS 1.0.1.4</div>
+    <h1>Demonstration accounts and roles</h1>
+    <p>How to sign in to the demonstration system, the account for each role, and what each role can and cannot do. December 2026.</p>
+  </div>
+</header>
+
+<div class="warn"><b>For demonstration and training only.</b> These accounts exist only on demonstration and training
+installations, never in production. Anyone holding this sheet can sign in as any of them, so do not enter real
+searchers' details or real payments, and do not share it outside the people trying the system. The records in the
+demonstration are fictional and say so.</div>
+
+<h2>Signing in</h2>
+<div class="cred">
+  <div class="fact"><span>Address (on the demonstration computer)</span><b>http://localhost:8082</b></div>
+  <div class="fact"><span>Password for every account</span><b>ChangeMe!2026</b></div>
+</div>
+<table>
+  <thead><tr><th style="width:24%">Role</th><th style="width:22%">Name</th><th>Email (sign-in)</th><th style="width:22%">Menu</th></tr></thead>
+  <tbody>
+    <tr><td><b>Administrator</b></td><td>System Administrator</td><td class="mono">admin@marms.local</td><td>Accounts, settings, audit</td></tr>
+    <tr><td><b>Senior Archivist</b></td><td>Ama Mensah</td><td class="mono">senior.archivist@marms.local</td><td>Almost everything</td></tr>
+    <tr><td><b>Archivist</b></td><td>Kofi Boateng</td><td class="mono">archivist@marms.local</td><td>Records, search room, review</td></tr>
+    <tr><td><b>Search Room Attendant</b></td><td>Abena Serwaa</td><td class="mono">attendant@marms.local</td><td>Desk, searchers, requests</td></tr>
+    <tr><td><b>Cashier</b></td><td>Kojo Antwi</td><td class="mono">cashier@marms.local</td><td>Cashier only</td></tr>
+    <tr><td><b>Digitisation Officer</b></td><td>Yaw Owusu</td><td class="mono">digitisation@marms.local</td><td>Batches, OCR review</td></tr>
+    <tr><td><b>Transcriber</b></td><td>Afia Pokuaa</td><td class="mono">transcriber@marms.local</td><td>Recordings (Twi)</td></tr>
+    <tr><td><b>Translator</b></td><td>Kwabena Agyei</td><td class="mono">translator@marms.local</td><td>Recordings (English)</td></tr>
+    <tr><td><b>Management</b></td><td>Adwoa Frimpong</td><td class="mono">management@marms.local</td><td>Reports, audit, read only</td></tr>
+    <tr><td><b>Searcher</b> (public)</td><td>Esi Quaye</td><td class="mono">searcher@marms.local</td><td>Public portal</td></tr>
+  </tbody>
+</table>
+<ol>
+  <li>Open the address and choose <span class="ui">Sign in</span> (top right of the public site).</li>
+  <li>Enter one of the email addresses above and the password, then <span class="ui">Sign in</span>.</li>
+  <li>Staff accounts open on their <span class="ui">Dashboard</span>; the searcher account opens on its own page of requests.</li>
+  <li>To change role, open the name menu at the top right and choose <span class="ui">Sign out</span>, then sign in with another account.
+    Using a second browser (or a private window) lets you be two people at once, for example a Cashier and an Attendant.</li>
+</ol>
+<div class="tip"><b>The administrator account must choose a new password at its first sign-in.</b> After that, <span class="mono">ChangeMe!2026</span>
+no longer works for <span class="mono">admin@marms.local</span>: note the new password. If it is lost, the person running the
+demonstration can issue a temporary one with
+<span class="mono">docker compose exec api node scripts/reset-admin.mjs --email admin@marms.local</span>.
+The other accounts keep the password above.</div>
+<p>After five wrong passwords an account is locked for 15 minutes, and anyone idle for 25 minutes is signed out.
+<span class="mono">@marms.local</span> addresses cannot receive email; messages the system would send appear in the demonstration mailbox at
+<span class="mono">http://localhost:8030</span>.</p>
+
+
+<h2>Rules that apply to everyone</h2>
+<ul>
+  <li><b>Separation of duties:</b> nobody releases a record they sent for review, approves an accession they submitted, or reviews
+  their own transcription, translation or digitisation batch.</li>
+  <li><b>Money:</b> payments are never deleted, only voided with a reason, and only by the Senior Archivist.</li>
+  <li><b>Access:</b> records are closed for thirty years after their last date unless decided otherwise; each production of a restricted
+  record needs an Archivist's approval, with a reason.</li>
+  <li><b>Audit:</b> every action in the staff area is recorded in the tamper-evident audit trail.</li>
+</ul>
+
+<h2>The roles explained</h2>
+<p>Each role sees only the menu entries it needs, and the server checks the same permissions on every page and action,
+so a hidden screen cannot be reached by typing its address. These are the default permissions; an Administrator can change
+them under <span class="ui">Roles &amp; permissions</span>.</p>
+
+<div class="role">
+  <h3>Senior Archivist <span class="who">Ama Mensah · <span class="mono">senior.archivist@marms.local</span></span></h3>
+  <p>Heads the archives. Everything the Archivist does, and the decisions that put records in front of the public: releases
+  described records into the finding aids and withdraws them, approves accessions line by line, plans digitisation, sets up
+  recordings and assigns transcribers and translators, and voids receipts issued in error.</p>
+  <dl>
+    <dt>Menu</dt><dd>Dashboard · Accessions, Records, Register a record, Locations, Record groups · Projects &amp; batches, OCR review · Recordings · Desk, Searchers, Requests, Cashier (takings and voids) · Missing register, Stocktaking, Searcher history · Audit trail</dd>
+    <dt>Try</dt><dd>Release a record that is <i>Awaiting review</i> (Dashboard → To approve); approve a submitted accession; assign a recording to the transcriber.</dd>
+    <dt>Cannot</dt><dd>Receive money; manage user accounts or settings; release a record they sent for review themselves, or approve an accession they submitted.</dd>
+  </dl>
+</div>
+
+<div class="role">
+  <h3>Archivist <span class="who">Kofi Boateng · <span class="mono">archivist@marms.local</span></span></h3>
+  <p>Does the archival work day to day: records accessions as they arrive, registers records and describes them (record
+  group, class, reference, access), approves searchers' applications and requests to see restricted records, handles
+  copies and research requests, keeps the missing-records register and carries out stocktaking. Also reviews other
+  people's digitisation batches, OCR text, transcriptions and translations.</p>
+  <dl>
+    <dt>Menu</dt><dd>Dashboard · Accessions, Records, Register a record · Projects &amp; batches, OCR review · Recordings · Desk, Searchers, Requests · Missing register, Stocktaking, Searcher history</dd>
+    <dt>Try</dt><dd>Register a record, describe it and send it for review; approve a searcher's application at <span class="ui">Searchers</span>.</dd>
+    <dt>Cannot</dt><dd>Release or withdraw records; approve accessions; receive or void payments.</dd>
+  </dl>
+</div>
+
+<div class="role">
+  <h3>Search Room Attendant <span class="who">Abena Serwaa · <span class="mono">attendant@marms.local</span></span></h3>
+  <p>Runs the search room floor: keeps the visitors' book, takes walk-in applications for a Searcher's Ticket or Temporary
+  Visitor's Pass, fetches records, issues them to searchers (no more than three at a seat, none fetched after 15:00) and
+  receives them back, noting their condition each time, and prepares copies.</p>
+  <dl>
+    <dt>Menu</dt><dd>Dashboard · Records · Desk, Searchers, Requests · Missing register</dd>
+    <dt>Try</dt><dd>At <span class="ui">Desk</span>, sign a searcher into the visitors' book and issue them a record; then receive it back.</dd>
+    <dt>Cannot</dt><dd>Approve searchers or access to restricted records; register or describe records; handle money.</dd>
+  </dl>
+</div>
+
+<div class="role">
+  <h3>Cashier <span class="who">Kojo Antwi · <span class="mono">cashier@marms.local</span></span></h3>
+  <p>Handles money and nothing else: receives cash and MoMo payments for tickets, passes, copies, certification and research,
+  issues numbered receipts and sees the daily takings. A ticket or pass becomes valid only once the Cashier is paid.</p>
+  <dl>
+    <dt>Menu</dt><dd>Dashboard · Cashier</dd>
+    <dt>Try</dt><dd>Take payment for a ticket that is awaiting payment and print the receipt; check today's takings.</dd>
+    <dt>Cannot</dt><dd>See records or searchers' research; void a receipt (the Senior Archivist does that, with a reason).</dd>
+  </dl>
+</div>
+
+<div class="role">
+  <h3>Digitisation Officer <span class="who">Yaw Owusu · <span class="mono">digitisation@marms.local</span></span></h3>
+  <p>Captures the records in the digitisation batches assigned to them and sends each batch for quality review, reviews the
+  quality of colleagues' batches, and corrects the machine-read (OCR) text page by page so it can be searched.</p>
+  <dl>
+    <dt>Menu</dt><dd>Dashboard · Records · Projects &amp; batches, OCR review</dd>
+    <dt>Try</dt><dd>Open a batch in <span class="ui">Projects &amp; batches</span>, upload scans, and send it for review; correct a page in <span class="ui">OCR review</span>.</dd>
+    <dt>Cannot</dt><dd>Review their own batch; plan projects; describe or release records.</dd>
+  </dl>
+</div>
+
+<div class="role">
+  <h3>Transcriber <span class="who">Afia Pokuaa · <span class="mono">transcriber@marms.local</span></span></h3>
+  <p>Transcribes the video-recorded cases and proceedings assigned to them in Twi, segment by segment, and sends the
+  transcription for review. Segments returned by the reviewer come back with a note.</p>
+  <dl>
+    <dt>Menu</dt><dd>Dashboard · Records · Recordings</dd>
+    <dt>Try</dt><dd>Open an assigned recording, transcribe a segment and send the transcription for review.</dd>
+    <dt>Cannot</dt><dd>Approve their own transcription; translate; set up or assign recordings.</dd>
+  </dl>
+</div>
+
+<div class="role">
+  <h3>Translator <span class="who">Kwabena Agyei · <span class="mono">translator@marms.local</span></span></h3>
+  <p>Translates approved Twi transcriptions into English, segment by segment, and sends the translation for review.</p>
+  <dl>
+    <dt>Menu</dt><dd>Dashboard · Records · Recordings</dd>
+    <dt>Try</dt><dd>Open a recording whose transcription is approved and translate its segments.</dd>
+    <dt>Cannot</dt><dd>Approve their own translation; change the Twi transcription.</dd>
+  </dl>
+</div>
+
+<div class="role">
+  <h3>Management <span class="who">Adwoa Frimpong · <span class="mono">management@marms.local</span></span></h3>
+  <p>For members of the management committee of the Institute of African Studies and Manhyia: reports on holdings,
+  searchers, productions, takings and transcription progress, and the audit trail, read only.</p>
+  <dl>
+    <dt>Menu</dt><dd>Dashboard · Records · Searcher history · Audit trail</dd>
+    <dt>Try</dt><dd>Read the dashboard reports; look up who did what in the <span class="ui">Audit trail</span>.</dd>
+    <dt>Cannot</dt><dd>Change anything.</dd>
+  </dl>
+</div>
+
+<div class="role admin">
+  <h3>Administrator <span class="who">System Administrator · <span class="mono">admin@marms.local</span></span></h3>
+  <p>Looks after the system rather than the archive: user accounts, which permissions each role has, settings and fees,
+  record groups and storage locations, system health and disk space, and the audit trail. Must change the password at the
+  first sign-in.</p>
+  <dl>
+    <dt>Menu</dt><dd>Dashboard · Records, Locations, Record groups · Searcher history · Users, Roles &amp; permissions, Settings, System health, Audit trail</dd>
+    <dt>Try</dt><dd>Create a staff account and give it a role; change the search room's closing time under <span class="ui">Settings</span>.</dd>
+    <dt>Cannot</dt><dd>Describe, release or produce records; approve searchers; handle money.</dd>
+  </dl>
+</div>
+
+<div class="role public">
+  <h3>Searcher (public) <span class="who">Esi Quaye · <span class="mono">searcher@marms.local</span></span></h3>
+  <p>A member of the public registered on the portal. Searches the finding aids, applies for a Searcher's Ticket, and while
+  the ticket or a pass is valid views digitised open records and makes requests: visits, records, copies, certified copies,
+  remote research and enquiries.</p>
+  <dl>
+    <dt>Where</dt><dd>The public site: Search, Help, and their own page of requests and receipts. No staff menu.</dd>
+    <dt>Try</dt><dd>Search the finding aids, open an open record, and book a visit.</dd>
+    <dt>Cannot</dt><dd>See closed or restricted records' images; see anything in the staff area.</dd>
+  </dl>
+</div>
+
+
+<h2>Permissions by role</h2>
+<p>The default permission of every role, as the server checks it. ● means the role has the permission.</p>
+<!-- MATRIX:START (generated from backend/src/config/permissions.js) -->
+<table class="matrix">
+  <thead><tr><th>Permission</th><th>Senior Arch.</th><th>Archivist</th><th>Attendant</th><th>Cashier</th><th>Digitis.</th><th>Transcr.</th><th>Transl.</th><th>Mgmt</th><th>Admin</th><th>Searcher</th></tr></thead>
+  <tbody>
+    <tr><td class="area" colspan="11">Dashboard and reports</td></tr>
+    <tr><td>See the staff dashboard and work queues</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td></tr>
+    <tr><td>See management reports: holdings, searchers, productions, takings and transcription progress</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td></tr>
+  </tbody>
+  <tbody>
+    <tr><td class="area" colspan="11">Records</td></tr>
+    <tr><td>See every record, including closed, restricted and staff-only records and those not yet available</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td></tr>
+    <tr><td>Register records received by the archives</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Arrange and describe records (group, class, reference, access) and send them on in the workflow</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Review described records and release them into the finding aids, or return them for changes</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Withdraw records from the finding aids</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Approve or refuse requests to see restricted records</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+  </tbody>
+  <tbody>
+    <tr><td class="area" colspan="11">Locations</td></tr>
+    <tr><td>Set up the list of storage locations (repositories, bays and shelves)</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td></tr>
+  </tbody>
+  <tbody>
+    <tr><td class="area" colspan="11">Record groups</td></tr>
+    <tr><td>Set up record groups and their classes</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td></tr>
+  </tbody>
+  <tbody>
+    <tr><td class="area" colspan="11">Accessions</td></tr>
+    <tr><td>Record transfers and donations received (accessions) and their boxes and documents</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Review and approve accessions, or query or reject them</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+  </tbody>
+  <tbody>
+    <tr><td class="area" colspan="11">Scans and recordings</td></tr>
+    <tr><td>Upload scans and recordings</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Reorder, re-process and remove scans before a record is available</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+  </tbody>
+  <tbody>
+    <tr><td class="area" colspan="11">Digitisation and OCR</td></tr>
+    <tr><td>Propose and approve digitisation projects, plan batches, and complete or fail them</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Capture the records in a digitisation batch and send it for quality review</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Review the quality of a batch captured by someone else, and approve it or ask for rework</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Correct the machine-read text of scans page by page and approve it for search</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+  </tbody>
+  <tbody>
+    <tr><td class="area" colspan="11">Audio-visual</td></tr>
+    <tr><td>Set up recordings for transcription and translation, and assign transcribers and translators</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Transcribe recordings in Twi, segment by segment</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Translate transcriptions into English, segment by segment</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Review and approve transcriptions and translations</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+  </tbody>
+  <tbody>
+    <tr><td class="area" colspan="11">Search room</td></tr>
+    <tr><td>Take searchers' applications for a Searcher's Ticket or Temporary Visitor's Pass at the desk</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Approve searchers' applications and issue tickets and passes</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Keep the visitors' book and issue records to searchers and receive them back</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Handle copy, certification and remote research requests</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Keep the missing-records register and carry out stocktaking</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+  </tbody>
+  <tbody>
+    <tr><td class="area" colspan="11">Payments</td></tr>
+    <tr><td>Receive cash and MoMo payments and issue receipts</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>Cancel a receipt issued in error, with a reason</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+    <tr><td>See payments and daily takings</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+  </tbody>
+  <tbody>
+    <tr><td class="area" colspan="11">Requests</td></tr>
+    <tr><td>Book visits and request records, copies, certification and research on the public portal</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td></tr>
+    <tr><td>Handle visit, copy, certification and research requests from searchers</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td></tr>
+  </tbody>
+  <tbody>
+    <tr><td class="area" colspan="11">Administration</td></tr>
+    <tr><td>Create, change and deactivate user accounts</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td></tr>
+    <tr><td>Change which permissions each role has</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td></tr>
+    <tr><td>Change system settings, including opening hours and fees</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td></tr>
+    <tr><td>See system health and disk space</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="no">·</td></tr>
+  </tbody>
+  <tbody>
+    <tr><td class="area" colspan="11">Audit</td></tr>
+    <tr><td>Read the audit trail</td><td class="yes">●</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="no">·</td><td class="yes">●</td><td class="yes">●</td><td class="no">·</td></tr>
+  </tbody>
+</table>
+<!-- MATRIX:END -->
+
+<footer class="doc">MARMS 1.0.1.4 · Manhyia Archives · Demonstration accounts and roles, December 2026 · Developed by Variable-x Solutions</footer>
+</body>
+</html>

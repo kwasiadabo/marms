@@ -7,7 +7,7 @@
 import { cn } from '../ui/index.js';
 
 /** Release version. Keep in step with package.json (a unit test checks this). */
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.0.1.4';
 export const DEVELOPED_BY = 'Variable-x Solutions';
 
 /**
