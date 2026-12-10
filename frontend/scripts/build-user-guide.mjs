@@ -21,6 +21,12 @@ const { meta, intro, roles, chapters, glossary } = await import(
   pathToFileURL(path.join(GUIDE, 'guide-content.mjs')).href
 );
 const crest = `data:image/png;base64,${fs.readFileSync(path.join(ROOT, 'frontend/public/brand/ug-crest.png')).toString('base64')}`;
+// Self-hosted Manrope: the @font-face rules with the woff2 files referenced by absolute file URLs, so the PDF renders
+// from local fonts with no request to Google.
+const fontsDir = pathToFileURL(path.join(ROOT, 'frontend/public/fonts/')).href;
+const manropeFaces = fs
+  .readFileSync(path.join(ROOT, 'frontend/public/fonts/manrope.css'), 'utf8')
+  .replaceAll("url('/fonts/", `url('${fontsDir}`);
 
 // sharp lives in the backend workspace; screenshots are downscaled to 1600 px wide (about 240 dpi at print width).
 const sharp = createRequire(path.join(ROOT, 'backend/package.json'))('sharp');
@@ -140,7 +146,7 @@ const chapterHtml = (c, n) => `
   </section>`;
 
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(meta.title)}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>${manropeFaces}</style>
 <style>
   @page { size: A4; margin: 16mm 15mm 18mm; }
   @page :first { margin: 0; }

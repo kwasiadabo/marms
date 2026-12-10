@@ -39,6 +39,15 @@ server {
     try_files $uri =404;
   }
 
+  # Self-hosted fonts (served from this domain instead of Google). The woff2 files are content-specific and effectively
+  # immutable, so they are cached for a year.
+  location /fonts/ {
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    include /etc/nginx/snippets/security-headers.conf;
+    try_files $uri =404;
+  }
+
   location / {
     add_header Cache-Control "no-cache";
     include /etc/nginx/snippets/security-headers.conf;
