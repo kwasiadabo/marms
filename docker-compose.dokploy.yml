@@ -27,6 +27,7 @@ x-app-env: &app-env
   DB_TRUST_SERVER_CERT: "true"
   JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET (64+ random characters)}
   JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET (64+ random characters, different)}
+  AUDIT_HMAC_SECRET: ${AUDIT_HMAC_SECRET:?set AUDIT_HMAC_SECRET (64+ random characters, different again)}
   COOKIE_SECURE: "true"
   TRUST_PROXY: "true"
   PUBLIC_APP_URL: ${PUBLIC_APP_URL:?set PUBLIC_APP_URL, e.g. https://archives.example.org}
