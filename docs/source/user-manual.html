@@ -12,7 +12,7 @@
   <div>
     <div class="kicker">Manhyia Archives · Manhyia Palace, Kumasi</div>
     <h1>MARMS User Manual</h1>
-    <p>The Manhyia Archives Records Management System: how to use it, role by role. Version 1.0, December 2026.</p>
+    <p>The Manhyia Archives Records Management System: how to use it, role by role. Version 1.0.1.4, December 2026.</p>
   </div>
 </header>
 
@@ -61,10 +61,12 @@ actions the rules allow at that moment, to the people allowed to take them.</p>
   <li>Open the portal and choose <span class="ui">Sign in</span>. Staff and searchers use the same page.</li>
   <li>Enter your email address and password. Staff land on the dashboard (<span class="mono">/staff</span>); searchers land on
     <span class="ui">My account</span> (<span class="mono">/my</span>).</li>
-  <li>New staff do not receive a password. The Administrator creates the account and MARMS emails an activation link,
-    where you choose your own. Passwords need at least 10 characters with at least one letter and one number.</li>
+  <li>New staff receive a <b>temporary password</b> from the Administrator, in person or by phone; nothing is emailed.
+    At the first sign-in MARMS asks you to choose your own password before anything else can be opened. Passwords need
+    at least 10 characters with at least one letter and one number.</li>
 </ol>
-<p>A forgotten password is reset from <span class="ui">Forgot password?</span> on the sign-in page; the link also clears a lockout.</p>
+<p>A forgotten password is reset by the Administrator (<span class="ui">Reset password</span> on your user page), who gives
+you a new temporary password; it also clears a lockout. You choose your own again at the next sign-in.</p>
 
 <table>
   <thead><tr><th>Account protection</th><th>Default</th><th>Changed under</th></tr></thead>
@@ -221,10 +223,19 @@ purchase. Archives staff record it on behalf of the <b>depositing body</b>, whic
   <li><b>Decide.</b> Someone other than the person who submitted it approves (accepting or refusing each line), queries it
     with a note (it returns for changes), or rejects it with a reason.</li>
   <li><b>Arrange.</b> For each accepted line, <span class="ui">Make records</span> registers new records in a chosen class,
-    numbered from the next free reference, or <span class="ui">Link</span> joins the line to a record that already exists.
-    Each record shows which accession it came from.</li>
+    numbered from the next free reference, or <span class="ui">Add to a record</span> joins the line to a record that
+    already exists. Each record shows which accession it came from.</li>
   <li><b>Close</b> the accession once every accepted line is arranged, and print the <b>acknowledgement</b> for the depositing body.</li>
 </ol>
+<p><b>Following an accession afterwards.</b> On the accession's <span class="ui">Lines</span> tab each record made from it
+shows where it stands in digitisation: <i>Not sent for digitising</i>, <i>Waiting for a batch</i>, <i>In batch DB/…</i>
+(click to open the batch), <i>Digitised</i> with its number of scans, or <i>Recording</i>. A summary line counts them, and
+<span class="ui">View these records</span> opens the Records list filtered to this accession (the Records page also has an
+<span class="ui">Accession</span> filter).</p>
+<div class="note"><b>Accession or record?</b> An <b>accession</b> is the delivery: what arrived, from whom and when. A
+<b>record</b> is one file, volume or docket on the shelf, described for searchers. One accession usually becomes many records.
+When something new <i>arrives</i>, start with an accession; when something is <i>already here</i> without delivery paperwork
+(backlog, older holdings), use <span class="ui">Register a record</span>.</div>
 
 <h2>6. Registering, describing and releasing records</h2>
 <div class="flow">
@@ -267,6 +278,9 @@ else, and <b>batches</b> (DB/2026/0001) with a capture operator, capture setting
   <div class="step">Passed review</div><span class="arrow">▶</span><div class="step end">Completed</div>
 </div>
 <ul>
+  <li><b>Adding records:</b> <span class="ui">Add records</span> finds records one at a time; <span class="ui">Add from an
+    accession</span> adds every record made from an accession that is ready for scanning in one step. Anything not ready
+    (a recording, a record already in a batch, or one already sent for review) is left out and listed with the reason.</li>
   <li><b>Capturing:</b> the operator uploads each record's scans and marks it captured or skipped. From Processing on, the scans are fixed.</li>
   <li><b>Quality review</b> is done by someone other than the operator: seven checks per record, with pass, fail or rework.</li>
   <li><b>Completing</b> the batch sends each captured record for review (or back to description if incomplete). While a record is in an open batch its own digitisation actions are locked.</li>
@@ -436,8 +450,12 @@ with the video. Transcripts are for staff; they are not shown on the portal.</p>
 
 <h2>16. Administration</h2>
 <h3>Users and roles</h3>
-<p><span class="ui">Users → New user</span>: name, email and roles; MARMS emails an activation link. From a user's page the Administrator
-can change roles, deactivate the account (ending its sessions), unlock it, or send a password-reset link. Under
+<p><span class="ui">Users → New user</span>: name, email and roles. MARMS makes a <b>temporary password</b> (such as
+<span class="mono">k7Pq-3mWx-9Rtz</span>) and shows it <b>once</b>: copy it and give it to the person yourself. It is never
+emailed and cannot be seen again; the person must replace it at their first sign-in. From a user's page the Administrator
+can change roles, suspend, deactivate or reactivate the account, unlock it, sign it out everywhere, or use
+<span class="ui">Reset password</span> to issue a new temporary password (which also unlocks the account and ends its
+sessions, and is recorded in the audit trail). You cannot reset your own password this way. Under
 <span class="ui">Roles &amp; permissions</span> each role's permissions can be changed; sensitive roles (Administrator, Senior Archivist) are marked.</p>
 <h3>Settings</h3>
 <table>
@@ -474,6 +492,6 @@ it can be filtered, exported as CSV and checked for tampering (<span class="ui">
   </tbody>
 </table>
 
-<footer class="doc">MARMS · Manhyia Archives · User manual, version 1.0, December 2026 · Developed by Variable-x Solutions</footer>
+<footer class="doc">MARMS · Manhyia Archives · User manual, version 1.0.1.4, December 2026 · Developed by Variable-x Solutions</footer>
 </body>
 </html>
