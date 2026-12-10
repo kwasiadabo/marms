@@ -40,6 +40,8 @@ export default function defineSystem(sequelize) {
       sensitive: bool(false),
       prevHash: str(64),
       hash: str(64),
+      // 1 = legacy unkeyed SHA-256 chain; 2 = keyed HMAC-SHA256 chain. New events are always written as version 2.
+      hashVersion: int(1, { allowNull: false }),
     },
     {
       timestamps: false,

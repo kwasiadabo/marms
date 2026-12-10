@@ -18,6 +18,18 @@ import crypto from 'node:crypto';
 export const sha256 = (input) => crypto.createHash('sha256').update(input).digest('hex');
 
 /**
+ * Calculates a keyed HMAC-SHA256 of a string or buffer.
+ *
+ * Used to seal the audit trail hash chain: because the key is held outside the database, someone who can write to the
+ * audit table but does not hold the key cannot recompute a valid chain after tampering.
+ *
+ * @param {string|Buffer} key Secret key.
+ * @param {string|Buffer} input Data to authenticate.
+ * @returns {string} The MAC as a lowercase hexadecimal string of 64 characters.
+ */
+export const hmacSha256 = (key, input) => crypto.createHmac('sha256', key).update(input).digest('hex');
+
+/**
  * Generates a cryptographically secure random token suitable for password-reset links, email verification, refresh
  * tokens and CSRF tokens.
  *

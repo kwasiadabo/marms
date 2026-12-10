@@ -29,6 +29,7 @@ const DOCS = [
   },
   { source: 'demo-accounts.html', pdf: 'MARMS-Demo-Accounts-and-Roles.pdf', title: 'MARMS Demonstration Accounts and Roles' },
   { source: 'marms-explained.html', pdf: 'MARMS-Explained.pdf', title: 'MARMS Explained' },
+  { source: 'security-assessment.html', pdf: 'MARMS-Security-Assessment.pdf', title: 'MARMS Security Assessment Report' },
 ];
 
 const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM ? {} : { channel: 'chrome' });

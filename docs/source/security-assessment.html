@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MARMS — Security Assessment Report</title>
+<link rel="stylesheet" href="marms.css">
+<style>
+  header.doc .mark { width: auto; height: 50px; }
+  .meta { display: grid; grid-template-columns: 26mm 1fr; gap: 2px 10px; margin: 10px 0 4px; font-size: 9.2pt; }
+  .meta dt { color: var(--soft); font-weight: 600; }
+  .meta dd { margin: 0; }
+  .sev { display: inline-block; min-width: 46px; text-align: center; border-radius: 4px; padding: 1px 7px; font-size: 7.6pt; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: .03em; }
+  .sev.med { background: var(--gold-bright); color: #3a2a00; }
+  .sev.low { background: #5b7d6a; }
+  .sev.info { background: #9b9384; }
+  .sev.none { background: var(--green); }
+  .sev.done { background: var(--green); }
+  .status-done { color: var(--green); font-weight: 700; }
+  .status-open { color: var(--soft); font-weight: 600; }
+  .finding.resolved { opacity: .97; }
+  .finding .resnote { background: var(--green-soft); border-radius: 4px; padding: 5px 9px; margin: 5px 0 1px; font-size: 9pt; }
+  .finding .resnote b { color: var(--green-dark); }
+  td .sev { vertical-align: middle; }
+  .posture { background: var(--green-soft); border-left: 4px solid var(--green); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; font-size: 9.4pt; }
+  .posture b.t { color: var(--green-dark); }
+  .finding { border: 1px solid var(--line); border-radius: 6px; padding: 8px 11px 6px; margin: 9px 0; break-inside: avoid; }
+  .finding.med { border-left: 4px solid var(--gold-bright); }
+  .finding.low { border-left: 4px solid #5b7d6a; }
+  .finding.info { border-left: 4px solid #9b9384; }
+  .finding h3 { margin: 0 0 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .finding h3 .loc { font-weight: 400; font-size: 8.3pt; color: var(--soft); }
+  .finding p { margin: 4px 0; font-size: 9.4pt; }
+  .finding .fix { font-size: 9.2pt; }
+  .finding .fix b { color: var(--green-dark); }
+  .k { font-weight: 600; }
+  table.sevtable td:first-child { white-space: nowrap; }
+  .scoretiles { display: flex; gap: 7px; margin: 10px 0 6px; }
+  .scoretiles .fact b { font-size: 16pt; }
+</style>
+</head>
+<body>
+
+<header class="doc">
+  <img class="mark" src="../../frontend/public/brand/logo.png" alt="">
+  <div>
+    <div class="kicker">Manhyia Archives · MARMS 1.0.1.4</div>
+    <h1>Security assessment report</h1>
+    <p>A penetration test of the Manhyia Archives Records Management System: source review, local dynamic testing and safe live checks. December 2026.</p>
+  </div>
+</header>
+
+<dl class="meta">
+  <dt>Prepared for</dt><dd>Manhyia Archives</dd>
+  <dt>Prepared by</dt><dd>Variable-x Solutions</dd>
+  <dt>Date</dt><dd>10 December 2026</dd>
+  <dt>Version tested</dt><dd>MARMS 1.0.1.4</dd>
+  <dt>Scope</dt><dd>Local instance (source review and dynamic testing) and the live deployment at <span class="mono">manhyia.variablexsolutions.com</span> (safe, non-destructive checks only)</dd>
+  <dt>Authorisation</dt><dd>Testing of the owner's own application and own server</dd>
+  <dt>Revision</dt><dd>10 December 2026 — findings 1, 2 and 6 remediated and re-tested the same day (see Section 4)</dd>
+</dl>
+
+<div class="warn"><b>Confidential.</b> This report describes security weaknesses of a live system. Share it only with those
+who need it to fix or approve the work. The hostname <span class="mono">marms.variablexsolutions.com</span> given at the
+start does not exist in DNS; the live system runs at <span class="mono">manhyia.variablexsolutions.com</span>, which was
+tested instead.</div>
+
+<h2>1. Summary</h2>
+<p>MARMS is <b>well built from a security standpoint</b>, clearly better than is typical for an application of this size.
+No critical or high-severity application vulnerability was found. The assessment identified two medium-severity issues — a
+design limitation in the audit trail and out-of-date build-time dependencies — together with a few hardening improvements.
+The live deployment passes all of the application's own production safety checks.</p>
+<p><b>Both medium findings, and one of the low findings, were fixed and re-tested on 10 December 2026</b> (Section 4). No
+medium or higher issue now remains open; three low-severity hardening items and one informational observation are
+outstanding.</p>
+
+<div class="scoretiles">
+  <div class="fact"><span>Critical / High</span><b>0</b></div>
+  <div class="fact"><span>Resolved</span><b>3</b></div>
+  <div class="fact"><span>Medium</span><b>2</b></div>
+  <div class="fact"><span>Low (open)</span><b>3</b></div>
+  <div class="fact"><span>Informational</span><b>1</b></div>
+</div>
+
+<table class="sevtable">
+  <thead><tr><th style="width:62px">Severity</th><th>Finding</th><th style="width:19%">Area</th><th style="width:66px">Status</th></tr></thead>
+  <tbody>
+    <tr><td><span class="sev med">Medium</span></td><td>Audit trail integrity relies on an unkeyed hash chain</td><td>Design</td><td class="status-done">Resolved</td></tr>
+    <tr><td><span class="sev med">Medium</span></td><td>Vulnerable development and build-time dependencies</td><td>Dependencies</td><td class="status-done">Resolved</td></tr>
+    <tr><td><span class="sev low">Low</span></td><td>Second, weaker Content-Security-Policy on API responses</td><td>Hardening</td><td class="status-open">Open</td></tr>
+    <tr><td><span class="sev low">Low</span></td><td>Login timing side-channel enables user enumeration</td><td>Authentication</td><td class="status-open">Open</td></tr>
+    <tr><td><span class="sev low">Low</span></td><td>Rate-limit state is in-memory and per-process</td><td>Availability</td><td class="status-open">Open</td></tr>
+    <tr><td><span class="sev low">Low</span></td><td>Insecure defaults not enforced by the production guard</td><td>Configuration</td><td class="status-done">Resolved</td></tr>
+    <tr><td><span class="sev info">Info</span></td><td>No security.txt; self-registration can send mail to typed addresses</td><td>Process</td><td class="status-open">Open</td></tr>
+  </tbody>
+</table>
+
+<h2>2. What is already done right</h2>
+<p>These controls were verified in the source and, where marked, confirmed against the running system. They are the
+reason the risk rating is low.</p>
+<div class="posture">
+<ul>
+  <li><b class="t">Authentication.</b> Argon2id password hashing with sound parameters; refresh-token <b>rotation with reuse detection</b> (a stolen token revokes the whole session family); token-version and a per-request reload from the database, so suspension, role changes and sign-out take effect at once; per-account lockout; a dummy hash for unknown accounts.</li>
+  <li><b class="t">Authorisation.</b> Permission checks enforced on every route on the server, each denial written to the audit trail; record access checked in layers (published, not staff-only, not closed, valid ticket, and an approved production for restricted records). The full-resolution master scan is never exposed to the public.</li>
+  <li><b class="t">Injection.</b> The Sequelize ORM is used throughout; raw SQL appears only in migrations and is parameterised. Input validation strips unknown fields, which closes mass-assignment.</li>
+  <li><b class="t">Files.</b> Upload type is detected from the file's own bytes against an allow-list (no SVG); the storage layer rejects keys that escape its root; downloads carry <span class="mono">X-Content-Type-Options: nosniff</span> and a safe Content-Disposition; every upload is virus-scanned.</li>
+  <li><b class="t">Web.</b> CSRF double-submit protection <b>confirmed enforced</b>; a strict Content-Security-Policy on the application shell (<span class="mono">script-src 'self'</span>); HSTS, X-Frame-Options, Referrer-Policy and Permissions-Policy set; no server version banner; React output-encoding with no raw HTML injection.</li>
+  <li><b class="t">Live deployment (verified).</b> API documentation disabled in production (404); HTTP redirects to HTTPS; TLS 1.0 and 1.1 refused, only 1.2 and 1.3; valid certificate; authentication rate-limiting active; secure cookies, database encryption, malware scanning on and demonstration data off.</li>
+</ul>
+</div>
+
+<h2>3. Findings</h2>
+
+<div class="finding med resolved">
+  <h3>1. Audit trail integrity relies on an unkeyed hash chain <span class="loc"><span class="sev done">Resolved</span> · audit.service.js</span></h3>
+  <p>Each audit entry stores <span class="mono">sha256(previous hash + entry)</span>, with no secret key. The chain
+  detects a single altered row, but anyone able to <i>write</i> the audit table — a database administrator, the
+  <span class="mono">sa</span> account, tampering with a backup, or a host compromise — can recompute every later hash and
+  produce a chain that still passes the "Verify integrity" check. The guarantee is therefore weaker than "sealed, nothing
+  can be quietly changed" implies.</p>
+  <p><b>Current mitigation.</b> The application's own database login is least-privilege and cannot delete audit rows or
+  change the schema, which blocks the application path; it does not bind a database-level actor.</p>
+  <p class="fix"><b>Fix.</b> Key the chain with HMAC-SHA256 using a secret held outside the database (environment or a key
+  store), and/or anchor it externally (sign or publish the latest hash daily). Until then, soften the "sealed audit trail"
+  wording in sales and training material.</p>
+  <p class="resnote"><b>Resolved (10 Dec 2026).</b> The chain is now sealed with HMAC-SHA256 under a secret
+  (<span class="mono">AUDIT_HMAC_SECRET</span>) held outside the database, required and checked by the production guard.
+  New events carry a version marker so existing entries remain verifiable. Confirmed on the running system: the full chain
+  verifies intact, and verification fails under the wrong key. Covered by an automated test.</p>
+</div>
+
+<div class="finding med resolved">
+  <h3>2. Vulnerable development and build-time dependencies <span class="loc"><span class="sev done">Resolved</span> · npm audit</span></h3>
+  <p>The backend reports a critical advisory in <span class="mono">cross-spawn</span> (exploitable only on Windows, so not
+  on the Linux container) and moderate advisories in <span class="mono">minimatch</span> and <span class="mono">glob</span>
+  reached through <span class="mono">swagger-jsdoc</span> (documentation tooling, which is switched off in production). The
+  frontend reports a critical <span class="mono">cross-spawn</span> advisory in its build chain. Real-world exposure is low,
+  but the packages should be current.</p>
+  <p class="fix"><b>Fix.</b> Run <span class="mono">npm audit fix</span> on both applications and update
+  <span class="mono">swagger-jsdoc</span>. Add a routine <span class="mono">npm audit</span> to the build so new advisories
+  surface early.</p>
+  <p class="resnote"><b>Resolved (10 Dec 2026).</b> Patched versions were pinned through package overrides
+  (<span class="mono">cross-spawn</span>, <span class="mono">minimatch</span>, <span class="mono">glob</span>). Both the
+  backend and the frontend now report <b>zero known vulnerabilities</b>, and the documentation tooling still builds.</p>
+</div>
+
+<div class="finding low">
+  <h3>3. A second, weaker Content-Security-Policy on API responses <span class="loc"><span class="sev low">Low</span> · app.js</span></h3>
+  <p>The API's security-header middleware allows <span class="mono">script-src 'unsafe-inline'</span>, while the web server
+  serves the actual pages with a strict policy that the browser enforces. Because pages are governed by the strict policy
+  and API responses are JSON, the impact is negligible, but the two policies should agree.</p>
+  <p class="fix"><b>Fix.</b> Remove <span class="mono">'unsafe-inline'</span> from the API's script-src so the policies match.</p>
+</div>
+
+<div class="finding low">
+  <h3>4. Login timing side-channel enables user enumeration <span class="loc"><span class="sev low">Low</span> · auth.service.js</span></h3>
+  <p>The sign-in message is identical for an unknown account and a wrong password, so the wording leaks nothing. However, a
+  known account with a wrong password performs extra database writes (an update, a login-attempt record and an audit entry)
+  that an unknown account does not, a timing difference an attacker could measure to tell which email addresses exist.
+  Account lockout limits how far this can be pushed.</p>
+  <p class="fix"><b>Fix.</b> Do the same work on both paths — for example record a login attempt whether or not the account
+  exists — so the timings match.</p>
+</div>
+
+<div class="finding low">
+  <h3>5. Rate-limit state is in-memory and per-process <span class="loc"><span class="sev low">Low</span> · rateLimit.js</span></h3>
+  <p>The request rate limiters keep their counters in each process's memory, so the limits reset on restart and are not
+  shared if more than one API instance runs. Per-account lockout still protects individual accounts. Per-address counting
+  behind the reverse proxy is sound: a client cannot spoof its address past the proxy.</p>
+  <p class="fix"><b>Fix.</b> Move the limiters to a shared store (such as Redis) before running more than one API instance.</p>
+</div>
+
+<div class="finding low resolved">
+  <h3>6. Insecure defaults not enforced by the production guard <span class="loc"><span class="sev done">Resolved</span> · env.js</span></h3>
+  <p>The configuration defaults to unencrypted database connections, non-secure cookies and malware scanning off. The live
+  deployment overrides all of these correctly, and the production guard already refuses to start with demonstration data,
+  insecure cookies or scanning disabled — but it does not check that database encryption is on. A future deployment that
+  forgot the settings file could ship insecurely without being stopped.</p>
+  <p class="fix"><b>Fix.</b> Add the database-encryption setting to the production guard, alongside the checks already there.</p>
+  <p class="resnote"><b>Resolved (10 Dec 2026).</b> The production guard now refuses to start unless database-connection
+  encryption is on, so a deployment missing that setting is stopped rather than shipped insecurely.</p>
+</div>
+
+<div class="finding info">
+  <h3>7. No security.txt; self-registration sends mail to typed addresses <span class="loc"><span class="sev info">Info</span> · process</span></h3>
+  <p>There is no <span class="mono">/.well-known/security.txt</span> giving a contact for reporting vulnerabilities (a
+  request for it returns the normal web page). Separately, now that live email is configured, the public self-registration
+  form can send a verification message to any address a visitor types; it is rate-limited to roughly twenty attempts per
+  fifteen minutes.</p>
+  <p class="fix"><b>Fix.</b> Publish a short security.txt with a contact address. Add a CAPTCHA to registration if it is
+  ever abused to send unwanted mail.</p>
+</div>
+
+<h2>4. Remediation performed</h2>
+<p>The following changes were made and re-tested on 10 December 2026, immediately after the assessment. The automated test
+suites (backend and frontend) and the application's linting all pass, and the fixes were confirmed against the running
+system.</p>
+<table>
+  <thead><tr><th style="width:30%">Finding</th><th>What was done</th></tr></thead>
+  <tbody>
+    <tr><td><b>1. Audit trail seal</b></td><td>The hash chain now uses keyed HMAC-SHA256 with a secret held outside the
+    database. New entries carry a version marker so older entries stay verifiable; the production guard requires the key to
+    be present, long enough and distinct from the sign-in secrets. Verified on the running system (the chain verifies, and
+    fails under the wrong key) and covered by a new automated test.</td></tr>
+    <tr><td><b>2. Dependencies</b></td><td>Patched versions pinned through package overrides. Backend and frontend now both
+    report zero known vulnerabilities; the documentation tooling still builds.</td></tr>
+    <tr><td><b>6. Production guard</b></td><td>The guard now also refuses to start without database-connection encryption.</td></tr>
+  </tbody>
+</table>
+<div class="note"><b>Still open (low and informational).</b> Findings 3 (align the API's Content-Security-Policy), 4 (equalise
+sign-in timing), 5 (shared rate-limit store before scaling to several instances) and 7 (publish a security.txt) remain as
+hardening improvements. None is a medium or higher risk.</div>
+<div class="tip"><b>Action required before the next deployment.</b> Because the audit seal key is now mandatory, add
+<span class="mono">AUDIT_HMAC_SECRET</span> (a unique random value of at least 48 characters, different from the sign-in
+secrets) to the live environment before redeploying, or the application will refuse to start.</div>
+
+<h2>5. Method and scope</h2>
+<p>The assessment combined three activities:</p>
+<ul>
+  <li><b>Source and configuration review</b> of the backend and frontend: authentication, authorisation, input handling,
+  file storage and delivery, the audit trail, security headers, and the deployment configuration.</li>
+  <li><b>Dynamic testing of the local instance</b>: security headers, authentication gating, CSRF enforcement, error
+  handling and the sign-in flow.</li>
+  <li><b>Safe checks against the live host</b>: security headers, TLS configuration, whether documentation or debug
+  surfaces are exposed, and the production safety settings. No brute-force, no exploitation and no access to real data were
+  performed against the live system.</li>
+</ul>
+<div class="note"><b>Recommended next step.</b> For an exploitation-grade test — authenticated checks for access-control
+flaws across every module, business-logic abuse in the search-room, Cashier and payment flows, and the file-processing
+pipeline — run it with permission against a <b>staging copy</b>, not production, because those tests touch data and can
+trip account lockouts. Also confirm whether the <span class="mono">marms</span> hostname should exist at all, so there is
+no stale DNS record elsewhere.</div>
+
+<div class="warn"><b>Severity scale.</b> <span class="sev med">Medium</span> a weakness worth fixing on a normal schedule;
+<span class="sev low">Low</span> a minor issue or defence-in-depth improvement; <span class="sev info">Info</span> an
+observation with no direct security impact. No <span class="sev none" style="background:#9f1d1d">Critical</span> or
+<span class="sev none" style="background:#c87f0a">High</span> issue was found.</div>
+
+<footer class="doc">MARMS · Manhyia Archives · Security assessment report, December 2026 · Prepared by Variable-x Solutions · Confidential</footer>
+
+</body>
+</html>

@@ -36,6 +36,9 @@ const schema = z.object({
 
   JWT_ACCESS_SECRET: z.string().min(32),
   JWT_REFRESH_SECRET: z.string().min(32),
+  // Seals the audit trail hash chain (HMAC key). Held outside the database so that a party who can write the audit
+  // table but not read this key cannot forge a consistent chain.
+  AUDIT_HMAC_SECRET: z.string().min(32),
   ACCESS_TOKEN_TTL_MIN: z.coerce.number().default(15),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().default(7),
   COOKIE_SECURE: bool.default(false),
@@ -95,12 +98,15 @@ env.SWAGGER_ENABLED ??= env.NODE_ENV !== 'production';
 if (env.NODE_ENV === 'production') {
   const problems = [];
   const placeholder = /change-?me|placeholder|example|<.*>/i;
-  for (const k of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET']) {
+  for (const k of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET', 'AUDIT_HMAC_SECRET']) {
     if (placeholder.test(env[k]) || env[k].length < 48)
       problems.push(`${k} must be a unique random value of at least 48 characters`);
   }
-  if (env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET)
-    problems.push('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must differ');
+  const secrets = [env.JWT_ACCESS_SECRET, env.JWT_REFRESH_SECRET, env.AUDIT_HMAC_SECRET];
+  if (new Set(secrets).size !== secrets.length)
+    problems.push('JWT_ACCESS_SECRET, JWT_REFRESH_SECRET and AUDIT_HMAC_SECRET must each differ');
+  // The database connection must be encrypted in production, not only on an isolated network.
+  if (!env.DB_ENCRYPT) problems.push('DB_ENCRYPT must be true (encrypt the database connection)');
   if (!env.COOKIE_SECURE) problems.push('COOKIE_SECURE must be true (serve over HTTPS)');
   if (env.SEED_DEMO_DATA) problems.push('SEED_DEMO_DATA must be false');
   // Without a scanner, scans are marked as skipped and could be approved for the portal unscanned.

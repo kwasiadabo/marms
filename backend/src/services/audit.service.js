@@ -6,18 +6,40 @@
  * relevant, the values before and after the change. Passwords, tokens, hashes and storage keys are stripped before
  * anything is written.
  *
- * Each event stores the hash of the previous event and its own hash over its content, forming a chain. Changing or
- * deleting any past event breaks the chain, which `verifyChain` detects. The database also refuses updates and
- * deletes on the table through a trigger.
+ * Each event stores the hash of the previous event and a keyed HMAC over its own content, forming a chain. The HMAC
+ * key (AUDIT_HMAC_SECRET) is held outside the database, so a party who can write the table but cannot read the key
+ * cannot recompute a valid chain after tampering; `verifyChain` detects any break. The database also refuses updates
+ * and deletes on the table through a trigger. Events written before this key was introduced carry hashVersion 1 and
+ * are verified with the original unkeyed SHA-256; events from then on carry hashVersion 2 and use the keyed HMAC.
  *
  * @author Kwasi Adabo Boakye
  */
 
 import { Op } from 'sequelize';
 import { models, sequelize } from '../database/models/index.js';
+import { env } from '../config/env.js';
 import { getContext } from '../utils/context.js';
-import { sha256 } from '../utils/crypto.js';
+import { sha256, hmacSha256 } from '../utils/crypto.js';
 import { logger } from '../config/logger.js';
+
+// The current chain algorithm for new events: keyed HMAC-SHA256.
+const CHAIN_VERSION = 2;
+
+/**
+ * Computes the chain hash of an event under the given algorithm version.
+ *
+ * Version 1 is the legacy unkeyed SHA-256; version 2 is the keyed HMAC-SHA256. Both cover the previous event's hash
+ * followed by this event's canonical payload, so the whole history is linked.
+ *
+ * @param {number} version Algorithm version (1 or 2).
+ * @param {string} prevHash The previous event's hash, or '' for the first event.
+ * @param {object} row The event whose payload is hashed.
+ * @returns {string} The chain hash as 64 hexadecimal characters.
+ */
+function chainHash(version, prevHash, row) {
+  const input = (prevHash || '') + hashPayload(row);
+  return version >= 2 ? hmacSha256(env.AUDIT_HMAC_SECRET, input) : sha256(input);
+}
 
 const SECRET_KEYS = /password|token|secret|hash|storagekey/i;
 
@@ -148,8 +170,9 @@ export async function audit(event, { transaction } = {}) {
       metadata: event.metadata ? scrub(event.metadata) : null,
       sensitive: Boolean(event.sensitive),
       prevHash: last?.hash ?? null,
+      hashVersion: CHAIN_VERSION,
     };
-    row.hash = sha256((row.prevHash || '') + hashPayload(row));
+    row.hash = chainHash(CHAIN_VERSION, row.prevHash, row);
     return models.AuditEvent.create(row, { transaction: t });
   };
   try {
@@ -184,7 +207,7 @@ export async function verifyChain({ limit = 100000 } = {}) {
     if (!rows.length) break;
     for (const r of rows) {
       const e = r.get({ plain: true });
-      const expected = sha256((e.prevHash || '') + hashPayload({ ...e, occurredAt: new Date(e.occurredAt) }));
+      const expected = chainHash(e.hashVersion ?? 1, e.prevHash, { ...e, occurredAt: new Date(e.occurredAt) });
       if (e.prevHash !== prev || e.hash !== expected) return { valid: false, brokenAtSeq: e.seq, checked };
       prev = e.hash;
       checked += 1;
